@@ -93,7 +93,7 @@ Le projet s’inscrit dans plusieurs enjeux :
 
 ## 4. Jalons et phasage initial
 
-### 4.1 Initiation et cadrage (novembre 2025)
+### 4.1 Initialisation et cadrage (novembre 2025)
 
 - Charte de projet validée 
 
@@ -159,7 +159,7 @@ Le projet s’inscrit dans plusieurs enjeux :
 
 Le projet suivra deux approches méthodologiques distinctes selon les phases :
 
-**Phase 1 à 3 (Initiation à Frontend) : Méthode en cascade**
+**Phase 1 à 3 (Initialisation à Frontend) : Méthode en cascade**
 - Planification séquentielle avec validation de chaque étape avant passage à la suivante
 - Diagramme de Gantt pour la planification globale
 - Validation formelle des livrables (maquettes, architecture, frontend) avant progression
