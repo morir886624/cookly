@@ -1,6 +1,6 @@
 ---
 title: [TITRE] - Application Batch Cooking
-author: T. KARCHER, V. KOCHER, M. MORIR
+author: T. KARCHER, V. KOCHER, M. MORIR, L. HEINRICH
 creator: Typora inc.
 subject: Documentation
 header:
