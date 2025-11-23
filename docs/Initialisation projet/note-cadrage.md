@@ -1,6 +1,6 @@
 ---
 title: Note de cadrage - Application Batch Cooking
-author: T. KARCHER, V. KOCHER, M. MORIR
+author: T. KARCHER, V. KOCHER, M. MORIR, L.HEINRICH
 creator: Typora inc.
 subject: Documentation
 header:
@@ -12,8 +12,8 @@ footer: Note de cadrage - Projet CDA - Page ${pageNo} / ${totalPages}
 
 ---
 
-**Date de création :** 14/11/2025 - T. KARCHER, V. KOCHER, M. MORIR 
-**Date de modification :** 14/11/2025 - T. KARCHER, V. KOCHER, M. MORIR 
+**Date de création :** 14/11/2025 - T. KARCHER, V. KOCHER, M. MORIR, L. HEINRICH
+**Date de modification :** 23/11/2025 - T. KARCHER 
 **Matière :** Documentation  
 
 ---
