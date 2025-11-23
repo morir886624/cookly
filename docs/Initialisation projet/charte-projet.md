@@ -1,6 +1,6 @@
 ---
 title: Charte de projet - Application Batch Cooking
-author: T. KARCHER, V. KOCHER, M. MORIR
+author: T. KARCHER, V. KOCHER, M. MORIR, L. HEINRICH
 creator: Typora inc.
 subject: Documentation
 header:
@@ -11,8 +11,8 @@ footer: Charte de projet - Projet CDA - Page ${pageNo} / ${totalPages}
 
 ---
 
-**Date de création :** 07/11/2025 - T. KARCHER  
-**Date de modification :** 07/11/2025 - T. KARCHER  
+**Date de création :** 07/11/2025 - T. KARCHER, V. KOCHER, M. MORIR, L. HEINRICH
+**Date de modification :** 23/11/2025 - T. KARCHER  
 **Projet :** Application web de batch cooking  
 **Formation :** CDA Temps plein 2025 - CCI Campus
 
@@ -115,8 +115,8 @@ Le projet vise à concevoir une application permettant de faire du batch cooking
 ### 6.1. Parties prenantes du projet
 
 - **Sponsors** : F. SCHOSSIG, S. AL AMRI (formateurs CCI Campus)
-- **Chef de projet** : Non identifié à ce stade, ou alternance entre les membres de l'équipe (Vanita, Moeid, Thomas)
-- **Équipe de développement** : Vanita, Moeid, Thomas
+- **Chef de projet** : Non identifié à ce stade, ou alternance entre les membres de l'équipe (Vanita, Moeid, Louis, Thomas)
+- **Équipe de développement** : Vanita, Moeid, Louis, Thomas
 
 ### 6.2. Utilisateurs clés de l'application
 
@@ -124,12 +124,12 @@ L'application définit une hiérarchie de rôles où chaque niveau hérite des d
 
 - **Utilisateur non enregistré** (niveau de base) :
   - consultation des recettes
-  - notation des recettes et avis sur la difficulté
 
 - **Utilisateur enregistré** (+ droits précédents) :
   - soumission de nouvelles recettes
   - enregistrement de préférences personnelles
   - génération de listes de courses
+  - notation des recettes et avis sur la difficulté
 
 - **Modérateur** (+ droits précédents) :
   - signalement de contenu non conforme
