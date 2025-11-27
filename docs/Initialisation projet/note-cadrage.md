@@ -172,7 +172,7 @@ Le projet suivra deux approches méthodologiques distinctes selon les phases :
 
 ### 5.2. Organisation de l'équipe
 
-**Composition** : équipe de 3 développeurs (Vanita, Moeid, Thomas)
+**Composition** : équipe de 3 développeurs (Vanita, Moeid, Louis, Thomas)
 
 **Rôle de chef de projet** : alternance entre les membres de l'équipe ou à définir ultérieurement
 
