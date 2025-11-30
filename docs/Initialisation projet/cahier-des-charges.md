@@ -13,7 +13,7 @@ footer: Cahier des charges - Projet CDA - Page ${pageNo} / ${totalPages}
 ---
 
 **Date de création :** 27/11/2025 - V. KOCHER, M. MORIR, L. HEINRICH, T. KARCHER
-**Date de modification :** 27/11/2025 - T. KARCHER  
+**Date de modification :** 30/11/2025 - T. KARCHER  
 **Projet :** Application web de batch cooking  
 **Formation :** CDA Temps plein 2025 - CCI Campus
 
@@ -37,8 +37,8 @@ Il traduit les orientations stratégiques de la charte de projet et les élémen
 
 Ce document s'appuie sur les documents suivants :
 
-- **Charte de projet** (version du 23/11/2025) : cadre stratégique, objectifs et périmètre global
-- **Note de cadrage** (version du 23/11/2025) : vision opérationnelle, phasage et gestion des risques
+- **[Charte de projet](./charte-projet.md)** (version du 23/11/2025) : cadre stratégique, objectifs et périmètre global
+- **[Note de cadrage](./note-cadrage.md)** (version du 23/11/2025) : vision opérationnelle, phasage et gestion des risques
 - **Sujet CDA** : contraintes techniques et fonctionnalités obligatoires imposées par la formation
 
 ### 1.3 Glossaire
@@ -233,7 +233,7 @@ La liste de courses est générée automatiquement avec :
 
 - Consolidation des ingrédients identiques (ex : 200g farine + 150g farine = 350g farine)
 - Recalcul des quantités selon le nombre de portions choisi
-- Tri par catégorie de courses (rayons du magasin)
+- Tri par catégorie d'ingrédient
 
 #### 3.4.3 Fonctionnalités de la liste
 
@@ -245,10 +245,6 @@ La liste de courses est générée automatiquement avec :
 - Export PDF
 - Envoi par email
 
-**Won't have (cette version) :**
-
-- Ajout manuel d'articles hors recettes
-
 ### 3.5 Recherche et filtres
 
 #### 3.5.1 Recherche textuelle
@@ -257,8 +253,6 @@ La recherche s'effectue sur :
 
 - Titre de la recette
 - Ingrédients
-
-La recherche dans la description n'est pas prévue.
 
 #### 3.5.2 Filtres disponibles
 
@@ -399,7 +393,7 @@ Les mots de passe doivent respecter les critères suivants :
 - Affichage standard pour les pages recettes : ~800-1200px de large
 - Utilisation d'une librairie côté serveur (ex : Sharp pour Node.js)
 
-#### 4.3.3 Placeholder intelligent
+#### 4.3.3 Placeholder intelligent (Could Have)
 
 Si aucune photo n'est fournie, affichage d'un placeholder basé sur le tag principal de la recette.
 
