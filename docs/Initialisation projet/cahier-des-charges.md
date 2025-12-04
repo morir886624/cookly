@@ -367,7 +367,7 @@ Les technologies suivantes sont imposées par le sujet CDA :
 
 Les mots de passe doivent respecter les critères suivants :
 
-- Minimum 8 caractères
+- Minimum 12 caractères
 - Au moins une lettre majuscule
 - Au moins une lettre minuscule
 - Au moins un chiffre
