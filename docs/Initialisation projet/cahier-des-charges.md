@@ -71,7 +71,7 @@ Le projet sera considéré comme réussi si :
 - L'authentification JWT est fonctionnelle et sécurisée
 - L'interface est responsive et accessible (WCAG 2.1 niveau AA)
 - La documentation technique et utilisateur est complète
-- Le projet est livré avant le 20 mars 2026
+- Le projet est livré avant le 15 mars 2026
 
 <div style="page-break-after:always"></div>
 
@@ -135,6 +135,15 @@ En plus des droits du modérateur, l'administrateur peut :
 - Gérer la base d'ingrédients normalisés
 - Créer des recettes officielles
 - Attribuer le badge "sponsored" aux recettes de qualité
+
+**Gestion dynamique des permissions (Should have)**
+
+L'architecture prévoit une gestion flexible des permissions permettant :
+- Stockage des permissions en base de données (non codées en dur)
+- Association configurable entre rôles et permissions
+- Évolutivité du système de droits sans modification du code
+
+**Note :** Pour la V1, une implémentation simplifiée avec permissions fixes par rôle est acceptable, en prévoyant l'architecture permettant une future évolution vers un système dynamique.
 
 ### 3.2 Gestion des recettes
 
@@ -405,6 +414,29 @@ Si aucune photo n'est fournie, affichage d'un placeholder basé sur le tag princ
 - Pseudonyme
 - Préférences utilisateur
 - Contenu créé (recettes, commentaires, notes)
+
+### 4.5 Validation des formulaires et gestion des erreurs
+
+#### 4.5.1 Validation côté client (React)
+
+- Validation en temps réel des champs obligatoires
+- Contrôle du format des données (email, téléphone, etc.)
+- Messages d'erreur contextuels et explicites
+- Désactivation du bouton de soumission tant que le formulaire est invalide
+
+#### 4.5.2 Validation côté serveur (Express)
+
+- Validation systématique de tous les champs côté API
+- Retour d'erreurs structurées (code HTTP + message explicite)
+- Protection contre les injections et données malveillantes
+- Validation des types, longueurs et formats
+
+#### 4.5.3 Gestion cohérente des erreurs
+
+- Format unifié des réponses d'erreur de l'API
+- Affichage des erreurs utilisateur de manière claire dans React
+- Logging des erreurs côté serveur pour débogage
+- Messages d'erreur en français, compréhensibles par l'utilisateur final
 
 #### 4.4.2 Droits des utilisateurs
 

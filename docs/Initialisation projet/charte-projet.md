@@ -175,7 +175,7 @@ Postes de travail personnels, environnement de travail sur VM, technologies prin
 - L'interface est intuitive et utilisable par des profils variés (étudiants, jeunes actifs, débutants)
 - Les rôles utilisateurs (admin, modérateur, utilisateur) sont bien définis et opérationnels
 - Une documentation claire est disponible pour les utilisateurs et les développeurs
-- Le projet est livré dans les délais impartis (avant le 20 mars pour le stage, et le 30 juin pour les examens)
+- Le projet est livré dans les délais impartis (avant le 15 mars pour le stage, et le 30 juin pour les examens)
 - Les formateurs valident le projet comme conforme aux attentes pédagogiques
 - Code versionné avec GitFlow, API REST fonctionnelle, base PostgreSQL opérationnelle
 - Toutes les fonctionnalités obligatoires du cahier des charges sont implémentées (authentification JWT, CRUD complet, filtres multicritères, upload fichiers, gestion des rôles)

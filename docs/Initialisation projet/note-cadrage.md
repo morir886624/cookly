@@ -149,7 +149,7 @@ Le projet s’inscrit dans plusieurs enjeux :
 
 - Déploiement VM de test puis production 
 
-- **Jalon : Livraison finale avant stage (20 mars)**
+- **Jalon : Livraison finale avant stage (15 mars)**
 
      
 
@@ -172,7 +172,7 @@ Le projet suivra deux approches méthodologiques distinctes selon les phases :
 
 ### 5.2. Organisation de l'équipe
 
-**Composition** : équipe de 3 développeurs (Vanita, Moeid, Louis, Thomas)
+**Composition** : équipe de 4 développeurs (Vanita, Moeid, Louis, Thomas)
 
 **Rôle de chef de projet** : alternance entre les membres de l'équipe ou à définir ultérieurement
 
@@ -192,6 +192,11 @@ Le projet suivra deux approches méthodologiques distinctes selon les phases :
 - Git avec GitFlow pour le versionnement
 - Commits sémantiques
 - Branches de développement, test et production
+
+**Pipeline de déploiement** :
+- Environnement de développement : WSL (Windows), Multipass (MacOS) ou Linux local
+- Environnement de test : machine virtuelle dédiée
+- Environnement de production : hébergement fourni par CCI Campus (selon disponibilité)
 
 **Communication** :
 - Réunions d'équipe [fréquence à définir - suggestion : hebdomadaire]
