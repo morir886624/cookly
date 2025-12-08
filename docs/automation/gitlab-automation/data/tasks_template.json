@@ -1,0 +1,23 @@
+{
+  "_readme": "Ce fichier contient les 35 tâches du projet. Structure à suivre pour chaque tâche.",
+  "_example_task": {
+    "id": 1,
+    "titre": "Titre de la tâche",
+    "milestone": "M1",
+    "type": "conception",
+    "labels_domaine": ["recettes", "auth"],
+    "priorite": "P0-critique",
+    "date_debut": "2025-12-02",
+    "date_fin": "2025-12-05",
+    "temps_estime": 8,
+    "objectif": "Description de l'objectif",
+    "criteres_acceptation": [
+      "Critère 1",
+      "Critère 2"
+    ],
+    "ressources": "Outils et ressources utiles (optionnel)",
+    "dependances": "#1 (Nom de la tâche) ou Aucune",
+    "notes": "Notes additionnelles (optionnel)"
+  },
+  "tasks": []
+}

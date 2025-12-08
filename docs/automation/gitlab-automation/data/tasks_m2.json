@@ -1,0 +1,206 @@
+{
+  "milestone": "M2",
+  "nom": "Setup React & Composants de base",
+  "tasks": [
+    {
+      "id": 10,
+      "titre": "Configurer l'environnement de développement",
+      "milestone": "M2",
+      "type": "infrastructure",
+      "labels_domaine": [],
+      "priorite": "P0::critique",
+      "date_debut": "2026-01-10",
+      "date_fin": "2026-01-10",
+      "temps_estime": 4,
+      "objectif": "Configurer l'environnement de développement complet pour le projet.",
+      "criteres_acceptation": [
+        "WSL/Multipass/Linux configuré et fonctionnel",
+        "Node.js LTS installé",
+        "PostgreSQL installé et accessible",
+        "Git configuré avec SSH",
+        "VS Code avec extensions React installées",
+        "Documentation de la procédure dans /docs/technique/installations.md"
+      ],
+      "ressources": "Documentation Node.js, PostgreSQL, VS Code",
+      "dependances": "Aucune",
+      "notes": "Chaque membre doit configurer son propre environnement"
+    },
+    {
+      "id": 11,
+      "titre": "Initialiser le projet React avec Vite",
+      "milestone": "M2",
+      "type": "infrastructure",
+      "labels_domaine": [],
+      "priorite": "P0::critique",
+      "date_debut": "2026-01-10",
+      "date_fin": "2026-01-10",
+      "temps_estime": 2,
+      "objectif": "Initialiser le projet React avec Vite et nettoyer le boilerplate.",
+      "criteres_acceptation": [
+        "Projet créé avec npm create vite@latest frontend -- --template react",
+        "Boilerplate nettoyé (App.css, logo.svg inutiles supprimés)",
+        "Application de base qui démarre sans erreur (npm run dev)",
+        "README.md mis à jour avec les commandes de base",
+        "Premier commit sur la branche develop"
+      ],
+      "ressources": "Documentation Vite",
+      "dependances": "#10 (Configurer environnement)"
+    },
+    {
+      "id": 12,
+      "titre": "Configurer ESLint et Prettier",
+      "milestone": "M2",
+      "type": "infrastructure",
+      "labels_domaine": [],
+      "priorite": "P1::haute",
+      "date_debut": "2026-01-10",
+      "date_fin": "2026-01-11",
+      "temps_estime": 2,
+      "objectif": "Configurer ESLint et Prettier pour garantir la qualité du code.",
+      "criteres_acceptation": [
+        "ESLint configuré avec les règles React recommandées",
+        "Prettier configuré et intégré sans conflits avec ESLint",
+        "VS Code configuré pour auto-format à la sauvegarde",
+        "Scripts npm lint et format fonctionnels",
+        "Configuration conforme aux guidelines Alsacréation"
+      ],
+      "ressources": "Guidelines Alsacréation JavaScript, documentation ESLint/Prettier",
+      "dependances": "#11 (Initialiser projet React)"
+    },
+    {
+      "id": 13,
+      "titre": "Structurer les dossiers selon Atomic Design",
+      "milestone": "M2",
+      "type": "infrastructure",
+      "labels_domaine": [],
+      "priorite": "P0::critique",
+      "date_debut": "2026-01-11",
+      "date_fin": "2026-01-11",
+      "temps_estime": 2,
+      "objectif": "Créer la structure de dossiers selon les principes d'Atomic Design.",
+      "criteres_acceptation": [
+        "Dossiers créés : components/{atoms, molecules, organisms, templates}",
+        "Dossiers créés : pages, services, hooks, context, styles, utils, assets, data",
+        "Fichiers .gitkeep dans les dossiers vides",
+        "README.md dans chaque dossier expliquant son rôle",
+        "Structure documentée dans /docs/technique/architecture.md"
+      ],
+      "ressources": "Documentation Atomic Design, architecture définie en M1",
+      "dependances": "#11 (Initialiser projet React)"
+    },
+    {
+      "id": 14,
+      "titre": "Configurer React Router",
+      "milestone": "M2",
+      "type": "infrastructure",
+      "labels_domaine": [],
+      "priorite": "P0::critique",
+      "date_debut": "2026-01-11",
+      "date_fin": "2026-01-12",
+      "temps_estime": 3,
+      "objectif": "Mettre en place React Router v6 avec toutes les routes principales.",
+      "criteres_acceptation": [
+        "React Router v6 installé",
+        "Routes principales définies : /, /recipes, /recipes/:id, /recipes/new, /login, /signup, /cart, /profile",
+        "Layout de navigation intégré",
+        "Page 404 configurée",
+        "Navigation fonctionnelle entre les pages (même vides)",
+        "Composants de page créés (vides pour l'instant)"
+      ],
+      "ressources": "Documentation React Router v6",
+      "dependances": "#13 (Structurer dossiers)"
+    },
+    {
+      "id": 15,
+      "titre": "Mettre en place la gestion d'état",
+      "milestone": "M2",
+      "type": "infrastructure",
+      "labels_domaine": ["auth"],
+      "priorite": "P1::haute",
+      "date_debut": "2026-01-12",
+      "date_fin": "2026-01-13",
+      "temps_estime": 4,
+      "objectif": "Mettre en place la solution de gestion d'état choisie (Context API ou Zustand).",
+      "criteres_acceptation": [
+        "Décision Context API vs Zustand prise et documentée",
+        "AuthContext créé (ou équivalent Zustand) pour gérer l'authentification",
+        "CartContext créé (ou équivalent) pour gérer le panier",
+        "Hooks personnalisés useAuth et useCart fonctionnels",
+        "Tests basiques de l'état global",
+        "Documentation dans /docs/technique/architecture.md"
+      ],
+      "ressources": "Documentation Context API et/ou Zustand",
+      "dependances": "#13 (Structurer dossiers)"
+    },
+    {
+      "id": 16,
+      "titre": "Créer les composants Atoms",
+      "milestone": "M2",
+      "type": "composant",
+      "labels_domaine": [],
+      "priorite": "P0::critique",
+      "date_debut": "2026-01-13",
+      "date_fin": "2026-01-13",
+      "temps_estime": 8,
+      "objectif": "Créer les composants atomiques (atoms) de base réutilisables.",
+      "criteres_acceptation": [
+        "Button : variants (primary, secondary, danger), sizes (sm, md, lg), état disabled",
+        "Input : types (text, email, password, number, textarea)",
+        "Label : composant label accessible",
+        "Badge : pour tags et statuts",
+        "Tous dans /components/atoms/",
+        "Props documentées avec PropTypes ou TypeScript",
+        "Accessibilité ARIA respectée",
+        "Styles basés sur la charte graphique"
+      ],
+      "ressources": "Charte graphique, maquettes Figma, guidelines accessibilité",
+      "dependances": "#13 (Structurer dossiers)"
+    },
+    {
+      "id": 17,
+      "titre": "Créer les composants Molecules",
+      "milestone": "M2",
+      "type": "composant",
+      "labels_domaine": ["recherche"],
+      "priorite": "P0::critique",
+      "date_debut": "2026-01-13",
+      "date_fin": "2026-01-14",
+      "temps_estime": 10,
+      "objectif": "Créer les composants moléculaires combinant plusieurs atoms.",
+      "criteres_acceptation": [
+        "FormField : combinaison Label + Input + message d'erreur",
+        "SearchBar : input de recherche avec icône",
+        "Card : carte générique réutilisable",
+        "Tous dans /components/molecules/",
+        "Réutilisent les composants Atoms",
+        "Gestion des états (loading, error, success)",
+        "Responsive"
+      ],
+      "ressources": "Composants Atoms, maquettes",
+      "dependances": "#16 (Créer composants Atoms)"
+    },
+    {
+      "id": 18,
+      "titre": "Créer le système de Layout",
+      "milestone": "M2",
+      "type": "composant",
+      "labels_domaine": [],
+      "priorite": "P0::critique",
+      "date_debut": "2026-01-14",
+      "date_fin": "2026-01-14",
+      "temps_estime": 8,
+      "objectif": "Créer les composants de layout (Header, Footer, Container, MainLayout).",
+      "criteres_acceptation": [
+        "Header : logo, navigation principale, menu utilisateur",
+        "Footer : liens, copyright",
+        "Container : wrapper responsive avec max-width",
+        "MainLayout : structure globale Header + children + Footer",
+        "Navigation responsive (menu burger sur mobile)",
+        "Accessibilité : navigation au clavier, skip links",
+        "Intégré dans React Router"
+      ],
+      "ressources": "Maquettes, charte graphique, guidelines accessibilité",
+      "dependances": "#16 (Créer composants Atoms), #14 (React Router)"
+    }
+  ]
+}

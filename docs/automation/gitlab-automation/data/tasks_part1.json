@@ -1,0 +1,114 @@
+{
+  "tasks": [
+    {
+      "id": 1,
+      "titre": "Créer le MCD (Modèle Conceptuel de Données)",
+      "milestone": "M1",
+      "type": "conception",
+      "labels_domaine": ["recettes"],
+      "priorite": "P0-critique",
+      "date_debut": "2025-12-02",
+      "date_fin": "2025-12-05",
+      "temps_estime": 8,
+      "objectif": "Créer le Modèle Conceptuel de Données pour l'application de batch cooking.",
+      "criteres_acceptation": [
+        "Toutes les entités identifiées (User, Recipe, Ingredient, ShoppingList, Comment, Rating, etc.)",
+        "Relations et cardinalités définies et validées",
+        "Attributs principaux listés pour chaque entité",
+        "Diagramme créé avec un outil adapté (Draw.io, Lucidchart, etc.)",
+        "Validation collective de l'équipe"
+      ],
+      "ressources": "Cahier des charges (section modélisation), Cours Merise/MCD",
+      "dependances": "Aucune"
+    },
+    {
+      "id": 2,
+      "titre": "Créer le MLD (Modèle Logique de Données)",
+      "milestone": "M1",
+      "type": "conception",
+      "labels_domaine": ["recettes"],
+      "priorite": "P0-critique",
+      "date_debut": "2025-12-06",
+      "date_fin": "2025-12-08",
+      "temps_estime": 6,
+      "objectif": "Transformer le MCD en Modèle Logique de Données.",
+      "criteres_acceptation": [
+        "Toutes les entités transformées en tables",
+        "Clés primaires définies",
+        "Clés étrangères identifiées avec les bonnes relations",
+        "Types de données précisés (texte, entier, date, etc.)",
+        "Règles de gestion respectées"
+      ],
+      "dependances": "#1 (Créer le MCD)"
+    },
+    {
+      "id": 3,
+      "titre": "Créer le MPD et script SQL PostgreSQL",
+      "milestone": "M1",
+      "type": "conception",
+      "labels_domaine": ["recettes"],
+      "priorite": "P0-critique",
+      "date_debut": "2025-12-09",
+      "date_fin": "2025-12-11",
+      "temps_estime": 8,
+      "objectif": "Créer le Modèle Physique de Données et le script SQL de création de la base PostgreSQL.",
+      "criteres_acceptation": [
+        "Script SQL complet de création des tables",
+        "Contraintes d'intégrité définies (NOT NULL, UNIQUE, CHECK)",
+        "Clés étrangères avec CASCADE ou RESTRICT selon les cas",
+        "Index identifiés pour les performances",
+        "Script testé et fonctionnel sur PostgreSQL",
+        "Script placé dans `/backend/database/migrations/`"
+      ],
+      "dependances": "#2 (Créer le MLD)"
+    },
+    {
+      "id": 4,
+      "titre": "Définir la charte graphique",
+      "milestone": "M1",
+      "type": "design",
+      "labels_domaine": [],
+      "priorite": "P0-critique",
+      "date_debut": "2025-12-02",
+      "date_fin": "2025-12-06",
+      "temps_estime": 10,
+      "objectif": "Créer l'identité visuelle complète de l'application.",
+      "criteres_acceptation": [
+        "Palette de couleurs définie (primaire, secondaire, neutre, états)",
+        "Typographies choisies (titres, corps de texte, code si besoin)",
+        "Logo/nom finalisé",
+        "Système de spacing/grille (8px, 16px, etc.)",
+        "Composants de base stylisés (boutons, inputs, cards)",
+        "Document de charte accessible à toute l'équipe (PDF ou Figma)"
+      ],
+      "ressources": "Inspiration : sites de recettes modernes, Material Design, Tailwind UI. Outils : Figma, Coolors.co, Google Fonts",
+      "dependances": "Aucune"
+    },
+    {
+      "id": 5,
+      "titre": "Créer les wireframes basse fidélité",
+      "milestone": "M1",
+      "type": "design",
+      "labels_domaine": [],
+      "priorite": "P1-haute",
+      "date_debut": "2025-12-07",
+      "date_fin": "2025-12-12",
+      "temps_estime": 12,
+      "objectif": "Créer les wireframes (maquettes basse fidélité) des pages principales.",
+      "criteres_acceptation": [
+        "Page d'accueil / liste recettes wireframée",
+        "Page détail recette wireframée",
+        "Formulaire création recette wireframé",
+        "Page panier / liste de courses wireframée",
+        "Pages authentification wireframées (login, signup, reset)",
+        "Page profil utilisateur wireframée",
+        "Navigation globale définie (header, footer, menu mobile)",
+        "Wireframes pour mobile ET desktop",
+        "Flux de navigation défini",
+        "Validation par l'équipe"
+      ],
+      "ressources": "Outils : Figma, Balsamiq, ou papier-crayon puis scan",
+      "dependances": "#4 (Définir la charte graphique)"
+    }
+  ]
+}
