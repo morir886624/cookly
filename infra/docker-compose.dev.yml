@@ -1,0 +1,31 @@
+
+
+services:
+  # Service pour le mock-api
+  mock-api:
+    build:
+      context: ../mock-api
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"  # port_machine:port_conteneur
+    volumes:
+      - ../mock-api/db.json:/app/db.json  # Pour modifier db.json sans rebuild
+
+  # Service pour le frontend
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    volumes:
+      # Pour le hot reload : monter le code source
+      - ../frontend/src:/app/src
+      - ../frontend/public:/app/public
+      - ../frontend/index.html:/app/index.html
+      - ../frontend/vite.config.js:/app/vite.config.js
+    environment:
+      # URL de l'API depuis le conteneur frontend
+      - VITE_API_URL=http://mock-api:3000
+    depends_on:
+      - mock-api
