@@ -1,0 +1,23 @@
+{
+    "recipes": [
+        {
+            "id": 1,
+            "name": "Pâtes carbo",
+            "preparationTime": 20,
+            "difficulty": 2
+        },
+        {
+            "id": 2,
+            "name": "Salade de tomates",
+            "preparationTime": 10,
+            "difficulty": 1
+        }
+    ],
+    "users": [
+        {
+            "id": 1,
+            "email": "test@example.com",
+            "pseudo": "TestUser"
+        }
+    ]
+}
