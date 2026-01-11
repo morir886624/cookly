@@ -1,13 +1,13 @@
 import { Outlet } from 'react-router-dom';
 import styles from './MainLayout.module.css';
-import Navbar from './Navbar';
-import Footer from './Footer';
+import Navbar from './navbar/Navbar';
+import Footer from './footer/Footer';
 
 const MainLayout = () => {
   return (
     <div className={styles['app-container']}>
       <Navbar />
-      <main>
+      <main className={styles.main}>
         <Outlet />
       </main>
       <Footer />

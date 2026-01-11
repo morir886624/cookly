@@ -1,3 +1,13 @@
 .app-container {
-  /* Add your styles here */
+  padding-bottom: 94px;
+}
+.main {
+  padding: 0 var(--spacing-lg);
+  min-height: 100dvh;
+}
+
+@media screen and (min-width: 768px) {
+  .app-container {
+    padding-bottom: 0;
+  }
 }

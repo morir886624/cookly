@@ -1,0 +1,29 @@
+.footer {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-md);
+  justify-items: center;
+  padding: var(--spacing-lg);
+}
+
+p {
+  text-align: center;
+}
+
+.legals {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr auto;
+  gap: var(--spacing-sm);
+  justify-items: center;
+  align-items: center;
+}
+
+.separator {
+  width: 2px;
+  height: 20px;
+  background-color: var(--color-neutral-300);
+}
+
+a {
+  text-align: center;
+}
