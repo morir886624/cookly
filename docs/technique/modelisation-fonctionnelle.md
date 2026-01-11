@@ -26,19 +26,19 @@ footer: [TITRE] - Projet CDA - Page ${pageNo} / ${totalPages}
 
 ## 1. Diagramme de cas d'utilisation
 
-![](.\assets\Diagramme-cas-utilisation.png)
+![](./assets/Diagramme-cas-utilisation.png)
 
 ## 2. Diagramme de séquence : Authentification (Login)
 
-![](.\assets\dsAuthentification.png)
+![](./assets/dsAuthentification.png)
 
 ## 3. Diagramme de séquence : Création de recette
 
-![](.\assets\dsCreationRecette.png)
+![](./assets/dsCreationRecette.png)
 
 ## 4. Diagramme de séquence : Génération liste de courses
 
-![](.\assets\dsGenerationListeCours.png)
+![](./assets/dsGenerationListeCours.png)
 
 ---
 
