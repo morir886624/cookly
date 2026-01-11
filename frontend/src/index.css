@@ -130,6 +130,15 @@
   /* Breakpoints */
   --breakpoint-tablet: 768px;
   --breakpoint-desktop: 1024px;
+
+  /* Toastify */
+  --toastify-color-light: var(--color-neutral-200);
+  --toastify-color-success: var(--color-success-500);
+  --toastify-color-error: var(--color-error-500);
+  --toastify-color-warning: var(--color-warning-500);
+  --toastify-color-info: var(--color-info-500);
+  --toastify-font-family: var(--font-body);
+  --toastify-toast-bd-radius: var(--radius-sm);
 }
 /* ========================================
    CSS RESET
@@ -153,7 +162,7 @@ body {
   font-family: var(--font-body);
   font-size: var(--font-size-base);
   line-height: 1.6;
-  color: var(--color-neutral-700);
+  color: var(--color-neutral-600);
   background-color: var(--color-neutral-050);
   min-height: 100dvh;
 }
@@ -282,4 +291,38 @@ p:last-child {
 
 .icon {
   color: var(--color-neutral-700);
+}
+
+/* ========================================
+   Toastify
+   ======================================== */
+
+.Toastify__toast {
+  border: solid 2px;
+}
+.Toastify__toast--info {
+  background-color: var(--color-info-100);
+  border-color: var(--color-info-500);
+  color: var(--color-info-500);
+}
+
+.Toastify__toast--warning {
+  background-color: var(--color-warning-100);
+  border-color: var(--color-warning-500);
+  color: var(--color-warning-500);
+}
+
+.Toastify__toast--error {
+  background-color: var(--color-error-100);
+  border-color: var(--color-error-500);
+  color: var(--color-error-500);
+}
+
+.Toastify__toast--success {
+  background-color: var(--color-success-100);
+  border-color: var(--color-success-500);
+  color: var(--color-success-500);
+}
+.Toastify__progress-bar {
+  background: linear-gradient(to right, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.9));
 }
