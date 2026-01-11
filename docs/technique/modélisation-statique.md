@@ -1,19 +1,19 @@
 ---
-title: Dictionnaire de données - Application Batch Cooking
+title: Modélisation statique - Application Batch Cooking
 author: T. KARCHER, V. KOCHER, M. MORIR, L. HEINRICH
 creator: Typora inc.
 subject: Documentation
 header:
-footer: Dictionnaire de données - Projet CDA - Page ${pageNo} / ${totalPages}
+footer: Modélisation statique - Projet CDA - Page ${pageNo} / ${totalPages}
 ---
 
 
-# Dictionnaire de données
+# Modélisation statique
 
 ---
 
-**Date de création :** 10/01/2026 - T. KARCHER  
-**Date de modification :** 10/01/2026 - T. KARCHER  
+**Date de création :** 11/01/2026 - V. KOCHER 
+**Date de modification :** 11/01/2026 - V. KOCHER 
 **Matière :** Documentation  
 
 ---
@@ -26,20 +26,20 @@ footer: Dictionnaire de données - Projet CDA - Page ${pageNo} / ${totalPages}
 
 ## 1. Introduction
 
-Ce document recense l'ensemble des données manipulées par l'application Cookly. Il décrit les attributs, leurs types, leurs contraintes et leurs relations.
+Ce document regroupe les documents concernant la modélisation statique. C'est à dire le dictionnaire de données, les modèles entités-associations et logiques, le diagramme de classes. Les sépcifications de l'API REST sont dans un autre fichier.
 
-<div style="page-break-after:always"></div>
+## 2. Dictionnaire des données
 
-## 2. Tables de référence
+### 2.1 Tables de référence
 
-### 2.1 Tags
+#### 2.1.1 Tags
 
 | Attribut | Type | Contraintes | Description |
 |----------|------|-------------|-------------|
 | tag_id | SERIAL | PRIMARY KEY | Identifiant unique |
 | label | VARCHAR(50) | NOT NULL | Libellé du tag |
 
-### 2.2 Status
+#### 2.1.2 Status
 
 | Attribut | Type | Contraintes | Description |
 |----------|------|-------------|-------------|
@@ -48,7 +48,7 @@ Ce document recense l'ensemble des données manipulées par l'application Cookly
 
 **Valeurs :** draft, pending_validation, validated, masked
 
-### 2.3 Categories
+#### 2.1.3 Categories
 
 | Attribut | Type | Contraintes | Description |
 |----------|------|-------------|-------------|
@@ -57,7 +57,7 @@ Ce document recense l'ensemble des données manipulées par l'application Cookly
 
 **Usage :** Catégories d'ingrédients pour le tri de la liste de courses.
 
-### 2.4 Units
+#### 2.1.4 Units
 
 | Attribut | Type | Contraintes | Description |
 |----------|------|-------------|-------------|
@@ -66,7 +66,7 @@ Ce document recense l'ensemble des données manipulées par l'application Cookly
 
 **Valeurs :** ml, cl, L, g, kg, pièce, tranche, gousse, cuillère à soupe, cuillère à café
 
-### 2.5 Roles
+#### 2.1.5 Roles
 
 | Attribut | Type | Contraintes | Description |
 |----------|------|-------------|-------------|
@@ -77,9 +77,9 @@ Ce document recense l'ensemble des données manipulées par l'application Cookly
 
 <div style="page-break-after:always"></div>
 
-## 3. Utilisateurs et préférences
+### 2.2 Utilisateurs et préférences
 
-### 3.1 Users
+#### 2.2.1 Users
 
 | Attribut | Type | Contraintes | Description |
 |----------|------|-------------|-------------|
@@ -94,7 +94,7 @@ Ce document recense l'ensemble des données manipulées par l'application Cookly
 | updated_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date de modification |
 | role_id | INTEGER | NOT NULL, FK → Roles | Rôle de l'utilisateur |
 
-### 3.2 User_preferences
+#### 2.2.2 User_preferences
 
 | Attribut | Type | Contraintes | Description |
 |----------|------|-------------|-------------|
@@ -106,9 +106,9 @@ Ce document recense l'ensemble des données manipulées par l'application Cookly
 
 <div style="page-break-after:always"></div>
 
-## 4. Recettes
+### 2.3. Recettes
 
-### 4.1 Recipes
+#### 2.3.1 Recipes
 
 | Attribut | Type | Contraintes | Description |
 |----------|------|-------------|-------------|
@@ -133,7 +133,7 @@ Ce document recense l'ensemble des données manipulées par l'application Cookly
 
 **Note :** Les colonnes average_quality, average_difficulty et review_count sont calculées automatiquement par des triggers.
 
-### 4.2 Steps
+#### 2.3.2 Steps
 
 | Attribut | Type | Contraintes | Description |
 |----------|------|-------------|-------------|
@@ -147,9 +147,9 @@ Ce document recense l'ensemble des données manipulées par l'application Cookly
 
 <div style="page-break-after:always"></div>
 
-## 5. Ingrédients
+### 2.4. Ingrédients
 
-### 5.1 Ingredients
+#### 2.4.1 Ingredients
 
 | Attribut | Type | Contraintes | Description |
 |----------|------|-------------|-------------|
@@ -157,7 +157,7 @@ Ce document recense l'ensemble des données manipulées par l'application Cookly
 | name | VARCHAR(50) | NOT NULL | Nom de l'ingrédient |
 | category_id | INTEGER | NOT NULL, FK → Categories | Catégorie pour liste de courses |
 
-### 5.2 Ingredient_units
+#### 2.4.2 Ingredient_units
 
 | Attribut | Type | Contraintes | Description |
 |----------|------|-------------|-------------|
@@ -166,7 +166,7 @@ Ce document recense l'ensemble des données manipulées par l'application Cookly
 
 **Usage :** Définit les unités autorisées pour chaque ingrédient.
 
-### 5.3 Recipe_ingredients
+#### 2.4.3 Recipe_ingredients
 
 | Attribut | Type | Contraintes | Description |
 |----------|------|-------------|-------------|
@@ -179,9 +179,9 @@ Ce document recense l'ensemble des données manipulées par l'application Cookly
 
 <div style="page-break-after:always"></div>
 
-## 6. Avis et signalements
+### 2.5 Avis et signalements
 
-### 6.1 Reviews
+#### 2.5.1 Reviews
 
 | Attribut | Type | Contraintes | Description |
 |----------|------|-------------|-------------|
@@ -199,7 +199,7 @@ Ce document recense l'ensemble des données manipulées par l'application Cookly
 - UNIQUE(recipe_id, user_id) : un seul avis par utilisateur par recette
 - CHECK : au moins un champ rempli (quality_rating, perceived_difficulty ou comment_text)
 
-### 6.2 Recipe_reports
+#### 2.5.2 Recipe_reports
 
 | Attribut | Type | Contraintes | Description |
 |----------|------|-------------|-------------|
@@ -208,7 +208,7 @@ Ce document recense l'ensemble des données manipulées par l'application Cookly
 | reason | TEXT | NOT NULL | Motif du signalement |
 | created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date du signalement |
 
-### 6.3 Review_reports
+#### 2.5.3 Review_reports
 
 | Attribut | Type | Contraintes | Description |
 |----------|------|-------------|-------------|
@@ -219,16 +219,16 @@ Ce document recense l'ensemble des données manipulées par l'application Cookly
 
 <div style="page-break-after:always"></div>
 
-## 7. Relations utilisateur-recette
+### 2.6 Relations utilisateur-recette
 
-### 7.1 Recipe_tags
+#### 2.6.1 Recipe_tags
 
 | Attribut | Type | Contraintes | Description |
 |----------|------|-------------|-------------|
 | recipe_id | INTEGER | PRIMARY KEY, FK → Recipes | Recette |
 | tag_id | INTEGER | PRIMARY KEY, FK → Tags | Tag |
 
-### 7.2 User_favorites
+#### 2.6.2 User_favorites
 
 | Attribut | Type | Contraintes | Description |
 |----------|------|-------------|-------------|
@@ -238,9 +238,9 @@ Ce document recense l'ensemble des données manipulées par l'application Cookly
 
 <div style="page-break-after:always"></div>
 
-## 8. Listes de courses
+### 2.7 Listes de courses
 
-### 8.1 Shopping_lists
+#### 2.7.1 Shopping_lists
 
 | Attribut | Type | Contraintes | Description |
 |----------|------|-------------|-------------|
@@ -250,7 +250,7 @@ Ce document recense l'ensemble des données manipulées par l'application Cookly
 | updated_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date de modification |
 | user_id | INTEGER | NOT NULL, FK → Users | Propriétaire de la liste |
 
-### 8.2 Shopping_lists_recipes
+#### 2.7.2 Shopping_lists_recipes
 
 | Attribut | Type | Contraintes | Description |
 |----------|------|-------------|-------------|
@@ -258,6 +258,20 @@ Ce document recense l'ensemble des données manipulées par l'application Cookly
 | list_id | INTEGER | PRIMARY KEY, FK → Shopping_lists | Liste de courses |
 | servings | INTEGER | NOT NULL, DEFAULT 4 | Nombre de portions |
 
-<div style="page-break-after:always"></div>
+## 3. Modèle entité-associations
+
+![](./assets/modele-entitees-associations.jpg)
+
+
+
+## 4. Modèle logique des données
+
+![](./assets/modele-logique-donnees.jpg)
+
+## 5. Diagramme de classes
+
+![](./assets/diagramme-de-classes.jpg)
+
+---
 
 *Document réalisé dans le cadre de la formation CDA - CCI Campus 2025*

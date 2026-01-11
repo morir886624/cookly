@@ -49,8 +49,8 @@ projet-cda/
 │   └── db.json
 │
 └── infra/
-    └── docker-compose.yml
-``` 
+    └── docker-compose.dev.yml
+```
 ## 1. Configuration environement de dévelopement
 
 ### 1.1 Frontend - Dockerfile
@@ -109,7 +109,7 @@ node_modules
   }
 }
 ```
-### 1.6 Orchestration - docker-compose.yml
+### 1.6 Orchestration - docker-compose.dev.yml
 ``` 
 services:
   mock-api:
