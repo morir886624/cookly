@@ -1,0 +1,16 @@
+.difficultyhats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  width: fit-content;
+}
+
+.hats {
+  display: flex;
+  gap: var(--spacing-sm);
+  color: var(--color-neutral-500);
+}
+
+.filled {
+  color: var(--color-primary-500);
+}
