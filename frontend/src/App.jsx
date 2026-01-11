@@ -1,36 +1,21 @@
 import './App.css';
-
-import { useState, useEffect } from 'react';
-import Test from './components/atoms/test/Test';
+import { Routes, Route } from 'react-router-dom';
+import MainLayout from './layouts/main-layout/MainLayout';
+import HomePage from './pages/home-page/HomePage';
+import LoginPage from './pages/login-page/LoginPage';
+import ShoppingList from './pages/shopping-list/ShoppingList';
+import RecipeDetailPage from './pages/recipe-details/RecipeDetails';
 
 function App() {
-  const [recipes, setRecipes] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    // TODO: Fetch les recettes depuis l'API
-    // URL: `${import.meta.env.VITE_API_URL}/recipes`
-
-    fetch('http://localhost:3000/recipes')
-      .then((res) => res.json())
-      .then((data) => {
-        setRecipes(data);
-        setLoading(false);
-      });
-  }, []);
-
-  if (loading) return <p>Chargement...</p>;
-
   return (
-    <div>
-      <h1>Mes recettes</h1>
-      <ul>
-        {recipes.map((recipe) => (
-          <li key={recipe.id}>{recipe.name}</li>
-        ))}
-      </ul>
-      <Test />
-    </div>
+    <Routes>
+      <Route element={<MainLayout />}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/shopping-list" element={<ShoppingList />} />
+        <Route path="/recipe/:id" element={<RecipeDetailPage />} />
+      </Route>
+    </Routes>
   );
 }
 
