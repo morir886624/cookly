@@ -1,8 +1,9 @@
 .app-container {
   padding-bottom: 94px;
 }
+
 .main {
-  padding: 0 var(--spacing-lg);
+  padding: 0 var(--spacing-4);
   min-height: 100dvh;
 }
 

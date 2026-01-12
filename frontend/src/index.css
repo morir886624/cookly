@@ -25,42 +25,22 @@
 :root {
   /* Primary */
   --color-primary-500: oklch(0.5582 0.165 42.53);
-  --color-primary-400: oklch(
-    from var(--color-primary-500) calc(l + 0.0714) calc(c + 0.0052) calc(h + 2.16)
-  );
-  --color-primary-100: oklch(
-    from var(--color-primary-500) calc(l + 0.4003) calc(c - 0.1447) calc(h + 10.73)
-  );
-  --color-primary-600: oklch(
-    from var(--color-primary-500) calc(l - 0.0671) calc(c - 0.0213) calc(h + 0.51)
-  );
+  --color-primary-400: oklch(from var(--color-primary-500) calc(l + 0.0714) calc(c + 0.0052) calc(h + 2.16));
+  --color-primary-100: oklch(from var(--color-primary-500) calc(l + 0.4003) calc(c - 0.1447) calc(h + 10.73));
+  --color-primary-600: oklch(from var(--color-primary-500) calc(l - 0.0671) calc(c - 0.0213) calc(h + 0.51));
 
   /* Secondary */
   --color-secondary-500: oklch(0.4007 0.0333 245.4);
-  --color-secondary-200: oklch(
-    from var(--color-ref) calc(l + 0.5402) calc(c - 0.0274) calc(h - 5.58)
-  );
+  --color-secondary-200: oklch(from var(--color-ref) calc(l + 0.5402) calc(c - 0.0274) calc(h - 5.58));
 
   /* Neutral */
   --color-neutral-500: oklch(0.5995 0.0228 57.83);
-  --color-neutral-050: oklch(
-    from var(--color-neutral-500) calc(l + 0.3803) calc(c - 0.0183) calc(h + 20.47)
-  );
-  --color-neutral-100: oklch(
-    from var(--color-neutral-500) calc(l + 0.3488) calc(c - 0.0131) calc(h + 14.83)
-  );
-  --color-neutral-200: oklch(
-    from var(--color-neutral-500) calc(l + 0.3016) calc(c - 0.0067) calc(h + 15.84)
-  );
-  --color-neutral-300: oklch(
-    from var(--color-neutral-500) calc(l + 0.0519) calc(c + 0.0006) calc(h + 7.31)
-  );
-  --color-neutral-600: oklch(
-    from var(--color-neutral-500) calc(l - 0.1493) calc(c - 0.0025) calc(h + 18.07)
-  );
-  --color-neutral-700: oklch(
-    from var(--color-neutral-500) calc(l - 0.2546) calc(c - 0.0095) calc(h + 9.53)
-  );
+  --color-neutral-050: oklch(from var(--color-neutral-500) calc(l + 0.3803) calc(c - 0.0183) calc(h + 20.47));
+  --color-neutral-100: oklch(from var(--color-neutral-500) calc(l + 0.3488) calc(c - 0.0131) calc(h + 14.83));
+  --color-neutral-200: oklch(from var(--color-neutral-500) calc(l + 0.3016) calc(c - 0.0067) calc(h + 15.84));
+  --color-neutral-300: oklch(from var(--color-neutral-500) calc(l + 0.0519) calc(c + 0.0006) calc(h + 7.31));
+  --color-neutral-600: oklch(from var(--color-neutral-500) calc(l - 0.1493) calc(c - 0.0025) calc(h + 18.07));
+  --color-neutral-700: oklch(from var(--color-neutral-500) calc(l - 0.2546) calc(c - 0.0095) calc(h + 9.53));
 
   --color-white: #ffffff;
 
@@ -75,14 +55,14 @@
   --color-info-100: oklch(0.9532 0.0218 239.43);
 
   /* Spacing  */
-  --spacing-xs: 0.25px;
-  --spacing-sm: 0.5rem;
-  --spacing-md: 1rem;
-  --spacing-lg: 1.5rem;
-  --spacing-xl: 2rem;
-  --spacing-2xl: 2.5rem;
-  --spacing-3xl: 3rem;
-  --spacing-4xl: 4rem;
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 1rem;
+  --spacing-4: 1.5rem;
+  --spacing-5: 2rem;
+  --spacing-6: 2.5rem;
+  --spacing-7: 3rem;
+  --spacing-8: 4rem;
 
   /* Border radius */
   --radius-sm: 4px;
@@ -96,13 +76,20 @@
     'Source Sans 3', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
     sans-serif;
 
-  --font-size-xs: 0.75rem; /* 12px */
-  --font-size-sm: 0.875rem; /* 14px */
-  --font-size-base: 1rem; /* 16px */
-  --font-size-lg: 1.125rem; /* 18px */
-  --font-size-xl: 1.25rem; /* 20px */
-  --font-size-2xl: 1.5rem; /* 24px */
-  --font-size-3xl: 2rem; /* 32px */
+  --font-size-xs: 0.75rem;
+  /* 12px */
+  --font-size-sm: 0.875rem;
+  /* 14px */
+  --font-size-base: 1rem;
+  /* 16px */
+  --font-size-lg: 1.125rem;
+  /* 18px */
+  --font-size-xl: 1.25rem;
+  /* 20px */
+  --font-size-2xl: 1.5rem;
+  /* 24px */
+  --font-size-3xl: 2rem;
+  /* 32px */
 
   /* Shadows */
   --shadow-button-default: 0 1px 2px rgba(0, 0, 0, 0.05);
@@ -140,6 +127,7 @@
   --toastify-font-family: var(--font-body);
   --toastify-toast-bd-radius: var(--radius-sm);
 }
+
 /* ========================================
    CSS RESET
    ======================================== */
@@ -162,6 +150,7 @@ body {
   font-family: var(--font-body);
   font-size: var(--font-size-base);
   line-height: 1.6;
+  color: var(--color-neutral-600);
   color: var(--color-neutral-600);
   background-color: var(--color-neutral-050);
   min-height: 100dvh;
@@ -238,36 +227,39 @@ h6 {
 
 h1 {
   font-size: var(--font-size-3xl);
-  margin-bottom: var(--spacing-xl); /* 32px */
+  margin-bottom: var(--spacing-5);
+  /* 32px */
 }
 
 h2 {
   font-size: var(--font-size-2xl);
-  margin-bottom: var(--spacing-lg); /* 24px */
+  margin-bottom: var(--spacing-4);
+  /* 24px */
 }
 
 h3 {
   font-size: var(--font-size-xl);
-  margin-bottom: var(--spacing-lg); /* 24px */
+  margin-bottom: var(--spacing-4);
+  /* 24px */
 }
 
 h4 {
   font-size: var(--font-size-lg);
-  margin-bottom: var(--spacing-md);
+  margin-bottom: var(--spacing-3);
 }
 
 h5 {
   font-size: var(--font-size-base);
-  margin-bottom: var(--spacing-md);
+  margin-bottom: var(--spacing-3);
 }
 
 h6 {
   font-size: var(--font-size-sm);
-  margin-bottom: var(--spacing-sm);
+  margin-bottom: var(--spacing-2);
 }
 
 p {
-  margin-bottom: var(--spacing-md);
+  margin-bottom: var(--spacing-3);
 }
 
 .caption {
@@ -300,6 +292,7 @@ p:last-child {
 .Toastify__toast {
   border: solid 2px;
 }
+
 .Toastify__toast--info {
   background-color: var(--color-info-100);
   border-color: var(--color-info-500);
@@ -323,6 +316,7 @@ p:last-child {
   border-color: var(--color-success-500);
   color: var(--color-success-500);
 }
+
 .Toastify__progress-bar {
   background: linear-gradient(to right, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.9));
 }

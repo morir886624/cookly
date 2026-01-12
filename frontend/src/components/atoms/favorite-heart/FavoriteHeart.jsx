@@ -21,7 +21,14 @@ const FavoriteHeart = ({ isFavorited = false }) => {
       );
       return;
     }
-    setIsFav(!isFav);
+    if (isFav) {
+      toast.info('Recette retirée des favoris')
+      setIsFav(!isFav);
+    }
+    if (!isFav) {
+      toast.info('Recette ajoutée favoris')
+      setIsFav(!isFav);
+    }
   };
   return (
     <>

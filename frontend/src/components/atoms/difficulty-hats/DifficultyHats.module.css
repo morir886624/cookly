@@ -1,13 +1,13 @@
 .difficultyhats {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-sm);
+  gap: var(--spacing-2);
   width: fit-content;
 }
 
 .hats {
   display: flex;
-  gap: var(--spacing-sm);
+  gap: var(--spacing-2);
   color: var(--color-neutral-500);
 }
 
