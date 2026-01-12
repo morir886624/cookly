@@ -1,0 +1,25 @@
+.badge {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-1) var(--spacing-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-xs);
+}
+
+.badge p {
+  margin-bottom: 0;
+}
+
+.approved {
+  color: var(--color-secondary-500);
+  border-color: var(--color-secondary-500);
+
+}
+
+.official {
+  color: var(--color-primary-500);
+  border-color: var(--color-primary-500);
+}
