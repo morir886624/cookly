@@ -1,0 +1,148 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
+.label {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-neutral-700);
+}
+
+.required {
+  color: var(--color-error-500);
+  margin-left: 0.25rem;
+}
+
+.wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* ============================
+   INPUT BASE
+============================ */
+
+.input {
+  width: 100%;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-neutral-300);
+  background-color: var(--color-white);
+  padding: var(--spacing-2) var(--spacing-3);
+  font-size: var(--font-size-base);
+  transition: border-color var(--transition-base), box-shadow var(--transition-base);
+  box-shadow: var(--shadow-input-default);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--color-primary-500);
+  box-shadow: var(--shadow-input-focus);
+}
+
+/* ============================
+   VARIANTS
+============================ */
+
+.default {}
+
+.input.error {
+  border-color: var(--color-error-500);
+}
+
+.input.error:focus {
+  border-color: var(--color-error-500);
+  box-shadow: var(--shadow-input-error);
+}
+
+
+/* ============================
+   SIZES
+============================ */
+
+.small .input {
+  padding: var(--spacing-1) var(--spacing-2);
+  font-size: var(--font-size-sm);
+}
+
+.medium .input {
+  padding: var(--spacing-2) var(--spacing-3);
+}
+
+.large .input {
+  padding: var(--spacing-3) var(--spacing-4);
+  font-size: var(--font-size-lg);
+}
+
+/* ============================
+   DISABLED
+============================ */
+
+.disabled {
+  background-color: var(--color-neutral-100);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* ============================
+   PASSWORD TOGGLE
+============================ */
+
+.toggle {
+  position: absolute;
+  right: var(--spacing-2);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+}
+
+.toggle img {
+  width: 20px;
+  height: 20px;
+  opacity: 0.7;
+  transition: opacity var(--transition-fast);
+}
+
+.toggle:hover img {
+  opacity: 1;
+}
+
+
+/* ============================
+   EYE ICONS
+============================ */
+.eye {
+  width: 20px;
+  height: 20px;
+  color: var(--color-neutral-600);
+  opacity: 0.7;
+  transition: color var(--transition-fast), opacity var(--transition-fast);
+}
+
+.eye:hover {
+  opacity: 1;
+}
+
+.eyeActive {
+  width: 20px;
+  height: 20px;
+  color: var(--color-primary-500);
+  opacity: 1;
+  transition: color var(--transition-fast);
+}
+
+.toggle {
+  position: absolute;
+  right: var(--spacing-2);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+}
