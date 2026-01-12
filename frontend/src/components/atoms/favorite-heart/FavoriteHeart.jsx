@@ -6,6 +6,21 @@ import { useNavigate } from 'react-router-dom';
 //TODO: check logique pour qu'un coeur ne puis pas être noté en favoris si l'utilsateur n'est
 // login... potentiel problème d'état si connecté -> favoris -> deconnecté
 // TODO: retriéer valeures hardcodées
+
+/**
+ * FavoriteHeart Component
+ * Heart button to mark a recipe as favorite
+ * Shows toast confirmation and redirects to login if not authenticated
+ * 
+ * @param {boolean} isFavorited - Initial favorite state (default: false)
+ * @returns {JSX.Element}
+ * 
+ * @todo Integrate authentication logic from store
+ * @todo Replace hardcoded isLoggedIn with store value
+ * 
+ * @example
+ * <FavoriteHeart isFavorited={false} />
+ */
 const FavoriteHeart = ({ isFavorited = false }) => {
   const [isFav, setIsFav] = useState(isFavorited);
   const isLoggedIn = false;
