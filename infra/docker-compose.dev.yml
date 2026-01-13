@@ -1,5 +1,3 @@
-
-
 services:
   # Service pour le mock-api
   mock-api:
@@ -7,9 +5,9 @@ services:
       context: ../mock-api
       dockerfile: Dockerfile
     ports:
-      - "3001:3000"  # port_machine:port_conteneur
+      - "3000:3000" # port_machine:port_conteneur
     volumes:
-      - ../mock-api/db.json:/app/db.json  # Pour modifier db.json sans rebuild
+      - ../mock-api/db.json:/app/db.json # Pour modifier db.json sans rebuild
 
   # Service pour le frontend
   frontend:

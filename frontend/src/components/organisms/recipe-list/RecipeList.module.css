@@ -1,3 +1,17 @@
-.recipelist {
-  /* Add your styles here */
+.recipeList {
+  display: grid;
+  grid-template-columns: 1fr; /* Mobile: 1 column */
+  gap: var(--spacing-4);
+}
+
+@media (min-width: 768px) {
+  .recipelist {
+    grid-template-columns: repeat(2, 1fr); /* Tablet: 2 columns */
+  }
+}
+
+@media (min-width: 1024px) {
+  .recipelist {
+    grid-template-columns: repeat(3, 1fr); /* Desktop: 3 columns */
+  }
 }

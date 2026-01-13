@@ -1,3 +1,4 @@
-.homepage {
-  /* Add your styles here */
+.heading {
+  padding: var(--spacing-5) var(--spacing-4);
+  text-align: center;
 }
