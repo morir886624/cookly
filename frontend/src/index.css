@@ -25,22 +25,42 @@
 :root {
   /* Primary */
   --color-primary-500: oklch(0.5582 0.165 42.53);
-  --color-primary-400: oklch(from var(--color-primary-500) calc(l + 0.0714) calc(c + 0.0052) calc(h + 2.16));
-  --color-primary-100: oklch(from var(--color-primary-500) calc(l + 0.4003) calc(c - 0.1447) calc(h + 10.73));
-  --color-primary-600: oklch(from var(--color-primary-500) calc(l - 0.0671) calc(c - 0.0213) calc(h + 0.51));
+  --color-primary-400: oklch(
+    from var(--color-primary-500) calc(l + 0.0714) calc(c + 0.0052) calc(h + 2.16)
+  );
+  --color-primary-100: oklch(
+    from var(--color-primary-500) calc(l + 0.4003) calc(c - 0.1447) calc(h + 10.73)
+  );
+  --color-primary-600: oklch(
+    from var(--color-primary-500) calc(l - 0.0671) calc(c - 0.0213) calc(h + 0.51)
+  );
 
   /* Secondary */
   --color-secondary-500: oklch(0.4007 0.0333 245.4);
-  --color-secondary-200: oklch(from var(--color-ref) calc(l + 0.5402) calc(c - 0.0274) calc(h - 5.58));
+  --color-secondary-200: oklch(
+    from var(--color-ref) calc(l + 0.5402) calc(c - 0.0274) calc(h - 5.58)
+  );
 
   /* Neutral */
   --color-neutral-500: oklch(0.5995 0.0228 57.83);
-  --color-neutral-050: oklch(from var(--color-neutral-500) calc(l + 0.3803) calc(c - 0.0183) calc(h + 20.47));
-  --color-neutral-100: oklch(from var(--color-neutral-500) calc(l + 0.3488) calc(c - 0.0131) calc(h + 14.83));
-  --color-neutral-200: oklch(from var(--color-neutral-500) calc(l + 0.3016) calc(c - 0.0067) calc(h + 15.84));
-  --color-neutral-300: oklch(from var(--color-neutral-500) calc(l + 0.0519) calc(c + 0.0006) calc(h + 7.31));
-  --color-neutral-600: oklch(from var(--color-neutral-500) calc(l - 0.1493) calc(c - 0.0025) calc(h + 18.07));
-  --color-neutral-700: oklch(from var(--color-neutral-500) calc(l - 0.2546) calc(c - 0.0095) calc(h + 9.53));
+  --color-neutral-050: oklch(
+    from var(--color-neutral-500) calc(l + 0.3803) calc(c - 0.0183) calc(h + 20.47)
+  );
+  --color-neutral-100: oklch(
+    from var(--color-neutral-500) calc(l + 0.3488) calc(c - 0.0131) calc(h + 14.83)
+  );
+  --color-neutral-200: oklch(
+    from var(--color-neutral-500) calc(l + 0.3016) calc(c - 0.0067) calc(h + 15.84)
+  );
+  --color-neutral-300: oklch(
+    from var(--color-neutral-500) calc(l + 0.0519) calc(c + 0.0006) calc(h + 7.31)
+  );
+  --color-neutral-600: oklch(
+    from var(--color-neutral-500) calc(l - 0.1493) calc(c - 0.0025) calc(h + 18.07)
+  );
+  --color-neutral-700: oklch(
+    from var(--color-neutral-500) calc(l - 0.2546) calc(c - 0.0095) calc(h + 9.53)
+  );
 
   --color-white: #ffffff;
 
@@ -291,6 +311,13 @@ p:last-child {
 
 .Toastify__toast {
   border: solid 2px;
+}
+
+.Toastify__toast-container .custom-toast {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
 }
 
 .Toastify__toast--info {
