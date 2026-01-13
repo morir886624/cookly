@@ -1,6 +1,7 @@
 import styles from './HomePage.module.css';
 import { useRecipeStore } from '../../stores/recipeStore';
 import { useEffect } from 'react';
+import RecipeList from '@/components/organisms/recipe-list/RecipeList';
 
 const HomePage = () => {
   const recipes = useRecipeStore((state) => state.recipes);
@@ -16,17 +17,15 @@ const HomePage = () => {
   if (error) return <p>Erreur : {error}</p>;
 
   return (
-    <div className={styles.homepage}>
-      <h1>Liste des recettes</h1>
-
-      {recipes.length === 0 && <p>Aucune recette trouvée.</p>}
-
-      <ul>
-        {recipes.map((recipe) => (
-          <li key={recipe.id}>{recipe.title}</li>
-        ))}
-      </ul>
-    </div>
+    <>
+      <div className={styles.heading}>
+        <h1>Découvrez nos recettes</h1>
+        <p>Batch cooking simplifié : recettes + liste de courses automatique</p>
+      </div>
+      <div className={styles.homepage}>
+        <RecipeList recipes={recipes} />
+      </div>
+    </>
   );
 };
 
