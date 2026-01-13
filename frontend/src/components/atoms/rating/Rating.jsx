@@ -4,20 +4,19 @@ import styles from './Rating.module.css';
 /**
  * Rating Component
  * Displays average recipe rating with number of reviews
- * 
+ *
  * @param {number} rating - Average rating (e.g. 4.5)
  * @param {number} totalReviews - Total number of reviews
  * @returns {JSX.Element}
- * 
+ *
  * @todo Replace hardcoded values with store props
- * 
+ *
  * @example
  * <Rating rating={4.5} totalReviews={23} />
  */
-const Rating = () => {
+const Rating = ({ rating, totalReviews }) => {
   // TODO: remove hardcoded variable
-  const rating = 4;
-  const totalReviws = 23;
+
   return (
     <div className={styles.rating}>
       <div className={styles.reviews}>
@@ -27,7 +26,7 @@ const Rating = () => {
         </span>
       </div>
       <div>
-        <p className="caption">( {totalReviws} avis )</p>
+        <p className="caption">( {totalReviews} avis )</p>
       </div>
     </div>
   );

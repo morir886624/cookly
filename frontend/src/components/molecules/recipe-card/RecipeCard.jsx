@@ -5,7 +5,7 @@ import Rating from '@/components/atoms/rating/Rating';
 import FavoriteHeart from '@/components/atoms/favorite-heart/FavoriteHeart';
 import Badge from '@/components/atoms/badge/Badge';
 import { useNavigate } from 'react-router-dom';
-
+//TODO: Check logic for choosibng declared vs perceived difficulty
 const RecipeCard = ({ recipe }) => {
   const navigate = useNavigate();
   const handleClick = () => {
@@ -23,10 +23,13 @@ const RecipeCard = ({ recipe }) => {
         <h2 className={styles.heading}>{recipe?.title || 'Placeholder'}</h2>
 
         <div className={styles.difficultyWrapper}>
-          <DifficultyHats />
+          <DifficultyHats difficulty={recipe.declaredDifficulty} />
         </div>
         <div className={styles.ratingWrapper}>
-          <Rating />
+          <Rating
+            rating={recipe.averageQuality} // ← Extract from recipe
+            totalReviews={recipe.reviewCount}
+          />
         </div>
 
         <div className={styles.favoriteWrapper}>
@@ -34,7 +37,7 @@ const RecipeCard = ({ recipe }) => {
         </div>
         <div className={styles.separator}></div>
         <div className={styles.badgeWrapper}>
-          <Badge />
+          <Badge isOfficial={recipe.isOfficial} isApproved={recipe.isApproved} />
         </div>
       </div>
       <button onClick={handleClick} className={styles.action}>
