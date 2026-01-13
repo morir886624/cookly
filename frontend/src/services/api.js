@@ -28,3 +28,25 @@ export const fetchFoodList = async () => {
     throw err;
   }
 };
+
+  export const fetchTagsList = async () => {
+    try {
+      const response = await fetch(`${API_URL}/tags`, {
+        method: 'GET',
+        headers: {
+          Accept: 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        const text = await response.text();
+        throw new Error(`HTTP ${response.status}: ${text || 'Failed to load tags'}`);
+      }
+
+      const data = await response.json();
+      return data; // Array of tags: [{ id, label }, ...]
+    } catch (err) {
+      console.error('fetchTagsList error:', err);
+      throw err;
+    }
+  };

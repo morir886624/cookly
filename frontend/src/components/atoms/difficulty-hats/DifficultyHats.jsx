@@ -8,7 +8,7 @@ import styles from './DifficultyHats.module.css';
  * @param {number} difficulty - Difficulty level (1-3)
  * @returns {JSX.Element}
  */
-const DifficultyHats = ({ difficulty }) => {
+const DifficultyHats = ({ difficulty = 1}) => {
   const isFilled = (hatIndex) => hatIndex < difficulty;
 
   return (
