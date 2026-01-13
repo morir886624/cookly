@@ -2,7 +2,7 @@
 // src/stores/recipeStore.js
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
-import { fetchFoodList } from '../services/api'; // doit retourner un array
+import { fetchFoodList, fetchTagsList } from '../services/api'; // doit retourner un array
 
 /**
  * Zustand store for managing recipes state.
@@ -37,6 +37,11 @@ import { fetchFoodList } from '../services/api'; // doit retourner un array
 export const useRecipeStore = create(
   devtools((set) => ({
     recipes: [],
+    tags: [],
+    selectedFilters: {
+      tagIds: [],
+      searchText: ""
+    },
     loading: false,
     error: null,
 
@@ -49,6 +54,20 @@ export const useRecipeStore = create(
       } catch (err) {
         set({ error: err.message || 'Impossible de charger les recettes', loading: false });
       }
+    },
+
+    fetchTags: async () => {
+      try {
+        const data = await fetchTagsList();
+        const tags = Array.isArray(data) ? data : (data.tags ?? [])
+        set({ tags })
+      } catch (err) {
+        set({ error: err.message || 'Impossible de charger les tags' })
+      }
+    },
+
+    setSelectedFilters: (filters) => {
+      set({ selectedFilters: filters });
     },
   }))
 );

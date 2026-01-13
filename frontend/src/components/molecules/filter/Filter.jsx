@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
   import Tag from '../../atoms/tag/Tag';
   import styles from './Filter.module.css';
+import Input from '@/components/atoms/input/Input';
 
 // TODO: check logic, remove comments
 
@@ -12,44 +13,50 @@ import { useState, useEffect } from 'react';
    * @param {function} onFilterChange - Callback that passes selected tag IDs to parent
    * @returns {JSX.Element}
    */
-  const Filter = ({ tags, onFilterChange }) => {
-    // Step 1: Track which tags are currently selected (array of tag IDs)
-    const [selectedTags, setSelectedTags] = useState([]);
+  const Filter = ({ tags=[], selectedFilters = {tagIds: [], searchText: ""}, onFilterChange }) => {
 
-    // Step 2: When a tag is clicked, toggle it (add or remove from selectedTags)
-    const handleTagClick = (tagId) => {
-      // If tag already selected, remove it
-      if (selectedTags.includes(tagId)) {
-        setSelectedTags(selectedTags.filter(id => id !== tagId));
-      } else {
-        // If tag not selected, add it
-        setSelectedTags([...selectedTags, tagId]);
-      }
+    const [searchText, setSearchText] = useState(selectedFilters.searchText);
+    const [selectedTagIds, setSelectedTagIds] = useState(selectedFilters.tagIds);
+
+    useEffect(() => {
+      setSearchText(selectedFilters.searchText);
+      setSelectedTagIds(selectedFilters.tagIds);
+    }, [selectedFilters])
+
+  const handleTagClick = (tagId) => {
+    const tagIdNumber = Number(tagId);  // ← CONVERT TO NUMBER
+    const newTagIds = selectedTagIds.includes(tagIdNumber)
+    ? selectedTagIds.filter(id => id !== tagIdNumber)
+    : [...selectedTagIds, tagIdNumber];
+
+      setSelectedTagIds(newTagIds);
+      onFilterChange({ tagIds: newTagIds, searchText});
     };
 
-    // Step 3: Whenever selectedTags changes, notify parent (HomePage)
-    useEffect(() => {
-      onFilterChange(selectedTags);
-    }, [selectedTags, onFilterChange]);
+    const handleSearchChange = (e) => {
+      const newSearchText = e.target.value;
+      setSearchText(newSearchText);
+      onFilterChange({ tagIds: selectedTagIds, searchText: newSearchText});
+    }
 
     return (
       <div className={styles.filter}>
-        {/* Search bar will go here (future) */}
-
-        {/* Scrollable tag container */}
-        <div className={styles.tagContainer}>
-          {/* Step 4: Render each tag, checking if it's in selectedTags */}
+                <Input
+          type="text"
+          placeholder="Recherche par mot-clef"
+          value={searchText}
+          onChange={handleSearchChange}
+        />
+        <div className={styles.tagWrapper}>
           {tags.map(tag => (
-            <Tag
+            <Tag 
               key={tag.id}
               label={tag.label}
-              isActive={selectedTags.includes(tag.id)}
+              isActive={selectedTagIds.includes(Number(tag.id))}
               onClick={() => handleTagClick(tag.id)}
-            />
-          ))}
+              />))}
         </div>
       </div>
     );
   };
-
   export default Filter;

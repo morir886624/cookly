@@ -1,3 +1,29 @@
 .filter {
-  /* Add your styles here */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  background-color: var(--color-neutral-200);
+  padding: var(--spacing-5) 0;
+  gap: var(--spacing-4);
 }
+
+.tagWrapper {
+  display: flex;
+  width: 100%;
+  gap: var(--spacing-3);
+  overflow: hidden;
+  overflow: scroll;
+  white-space: nowrap;
+  -webkit-overflow-scrolling: touch;
+}
+
+  .tagWrapper:-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Hide scrollbar for Firefox */
+  .tagWrapper{
+    scrollbar-width: none;
+  }

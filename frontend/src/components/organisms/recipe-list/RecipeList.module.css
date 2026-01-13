@@ -1,4 +1,5 @@
 .recipeList {
+  padding: 0 var(--spacing-4);
   display: grid;
   grid-template-columns: 1fr; /* Mobile: 1 column */
   gap: var(--spacing-4);
