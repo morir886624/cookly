@@ -2,7 +2,7 @@
 
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
-import { login, register } from '../services/auth';
+import { login, register } from '../services/apiAuth';
 
 export const useLoginStore = create(
   devtools((set) => ({
@@ -26,7 +26,11 @@ export const useLoginStore = create(
         localStorage.setItem('token', data.token);
         localStorage.setItem('user', JSON.stringify(data.user));
       } catch (err) {
-        set({ error: err.message || 'Impossible de se connecter', loading: false });
+        set({
+          error: err.message || 'Impossible de se connecter',
+          loading: false,
+        });
+        return false;
       }
     },
 
@@ -43,8 +47,13 @@ export const useLoginStore = create(
         });
         localStorage.setItem('token', data.token);
         localStorage.setItem('user', JSON.stringify(data.user));
+        return true;
       } catch (err) {
-        set({ error: err.message || 'Impossible de créer le compte', loading: false });
+        set({
+          error: err.message || 'Impossible de créer le compte ?',
+          loading: false,
+        });
+        return false;
       }
     }
   }))
