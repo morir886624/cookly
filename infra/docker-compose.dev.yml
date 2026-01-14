@@ -7,8 +7,7 @@ services:
     ports:
       - "3000:3000" # port_machine:port_conteneur
     volumes:
-      - ../mock-api/db.json:/app/db.json # Pour modifier db.json sans rebuild
-
+      - ../mock-api:/app  # Named volume instead of bind mount
   # Service pour le frontend
   frontend:
     build:

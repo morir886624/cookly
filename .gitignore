@@ -59,3 +59,5 @@ pgdata/
 # Documentation
 /*.md
 /docs/sessions/*.md
+
+db.json
