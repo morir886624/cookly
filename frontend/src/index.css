@@ -75,6 +75,7 @@
   --color-info-100: oklch(0.9532 0.0218 239.43);
 
   /* Spacing  */
+  --spacing-negative-4:-1.5rem;
   --spacing-1: 0.25rem;
   --spacing-2: 0.5rem;
   --spacing-3: 1rem;

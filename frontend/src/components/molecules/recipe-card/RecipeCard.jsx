@@ -9,7 +9,7 @@ import { useNavigate } from 'react-router-dom';
 const RecipeCard = ({ recipe }) => {
   const navigate = useNavigate();
   const handleClick = () => {
-    navigate(`/recipes/${recipe?.id}`);
+    navigate(`/recipes/${recipe.id}`);
   };
   return (
     <div className={styles.recipecard}>

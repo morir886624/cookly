@@ -1,0 +1,27 @@
+.imageHero{
+    width: 100%;
+}
+.sectionHero{
+    position: relative;
+    margin-top: -0.7rem;
+    background-color: var(--color-neutral-050);
+    padding: 2rem;
+    border-radius: 4% 4% 0 0;
+}
+.sectionHero h1{
+    font-size: 1rem;
+    text-align: center;
+}
+.icons, .diffRating{
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 1rem;
+}
+.difficultyWrapper {
+  grid-column: 1;
+  grid-row: 2;
+}
+.ratingWrapper {
+  grid-column: 3;
+  grid-row: 2;
+}
