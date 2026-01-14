@@ -4,7 +4,7 @@ import MainLayout from './layouts/main-layout/MainLayout';
 import HomePage from './pages/home-page/HomePage';
 import LoginPage from './pages/login-page/LoginPage';
 import ShoppingList from './pages/shopping-list/ShoppingList';
-import RecipeDetailPage from './pages/recipe-details/RecipeDetails';
+import RecipeDetails from './components/organisms/recipe-details/RecipeDetails';
 import { ToastContainer } from 'react-toastify';
 
 function App() {
@@ -15,7 +15,7 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/shopping-list" element={<ShoppingList />} />
-          <Route path="/recipe/:id" element={<RecipeDetailPage />} />
+          <Route path="/recipes/:id" element={<RecipeDetails />} />
         </Route>
       </Routes>
       <ToastContainer
