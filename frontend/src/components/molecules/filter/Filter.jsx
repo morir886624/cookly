@@ -24,10 +24,9 @@ import Input from '@/components/atoms/input/Input';
     }, [selectedFilters])
 
   const handleTagClick = (tagId) => {
-    const tagIdNumber = Number(tagId);  // ← CONVERT TO NUMBER
-    const newTagIds = selectedTagIds.includes(tagIdNumber)
-    ? selectedTagIds.filter(id => id !== tagIdNumber)
-    : [...selectedTagIds, tagIdNumber];
+    const newTagIds = selectedTagIds.includes(tagId)
+    ? selectedTagIds.filter(id => id !== tagId)
+    : [...selectedTagIds, tagId];
 
       setSelectedTagIds(newTagIds);
       onFilterChange({ tagIds: newTagIds, searchText});

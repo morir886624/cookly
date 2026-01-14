@@ -27,7 +27,7 @@ const HomePage = () => {
     return recipes.filter(recipe => {
       const matchesTags = selectedFilters.tagIds.length === 0
       ? true
-      : recipe.tagIds.some(tagId => selectedFilters.tagIds.includes(tagId))
+      : selectedFilters.tagIds.every(tagId => recipe.tagIds.includes(tagId))
       const matchesSearch = selectedFilters.searchText === ""
       ? true
       : recipe.title.toLowerCase().includes(selectedFilters.searchText.toLowerCase()) ||

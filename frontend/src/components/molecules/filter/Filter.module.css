@@ -16,6 +16,7 @@
   overflow: hidden;
   overflow: scroll;
   white-space: nowrap;
+  padding: 0 var(--spacing-4);
   -webkit-overflow-scrolling: touch;
 }
 
@@ -23,7 +24,6 @@
     display: none;
   }
 
-  /* Hide scrollbar for Firefox */
   .tagWrapper{
     scrollbar-width: none;
   }
