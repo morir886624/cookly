@@ -20,7 +20,7 @@ const Input = ({
   label,
   required = false,
   type = 'text',
-  variant = 'default',
+  variant,
   size = 'medium',
   disabled = false,
   value,

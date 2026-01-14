@@ -1,3 +1,53 @@
 .loginpage {
-  /* Add your styles here */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 10vh;
+  padding: 20px;
+}
+
+
+.loginForm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 90%;
+  margin: 0 auto;
+  text-align: center;
+}
+
+
+
+form > * {
+  margin-bottom: 16px;
+}
+
+
+.forgottenpassword {
+  align-self: flex-end;
+  font-size: 0.9em;
+  margin-top: -8px;
+  margin-bottom: 16px;
+}
+
+
+.bottomText {
+  text-align: center;
+  font-size: 0.8em;
+  padding: 12px;
+}
+
+
+p, a {
+  font-size: var(--font-size-xs);
+}
+
+.links {
+  color: var(--color-info-500);
+}
+
+.forgottenpassword {
+  color: var(--color-primary-500);
+  float: right;
 }
