@@ -10,15 +10,13 @@ export const login = async ({ email, password }) => {
         const response = await fetch(`${API_URL}/users?email=${email}&password=${password}`);
 
         if (!response.ok) {
-            const text = await response.text();
-            throw new Error(`HTTP ${response.status}: ${text || 'Erreur serveur'}`);
+            throw new Error('Erreur serveur');
         }
 
         const users = await response.json();
 
         if (users.length === 0) {
-            const text = await response.text();
-            throw new Error(`HTTP ${response.status}: ${text || 'Email ou mot de passe incorrect'}`);
+            throw new Error('Email ou mot de passe incorrect');
         }
 
         const user = users[0];
@@ -30,7 +28,7 @@ export const login = async ({ email, password }) => {
         };
     } catch (err) {
         // Log for debugging and rethrow for UI handling
-        console.error('fetchFoodList error:', err);
+        console.error('login error:', err);
         throw err;
     }
 };
@@ -40,13 +38,13 @@ export const login = async ({ email, password }) => {
  */
 export const register = async ({ email, password }) => {
     try{
+        const normalizedEmail = email.trim().toLowerCase();
         // Vérifier si l'utilisateur existe déjà
-        const check = await fetch(`${API_URL}/users?email=${email}`);
+        const check = await fetch(`${API_URL}/users?email=${normalizedEmail}`);
         const existingUsers = await check.json();
 
         if (existingUsers.length > 0) {
-            const text = await response.text();
-            throw new Error(`HTTP ${response.status}: ${text || 'Email déjà utilisé'}`);
+            throw new Error('Email déjà utilisé');
         }
 
         // create user
@@ -56,17 +54,18 @@ export const register = async ({ email, password }) => {
             'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-            email,
-            password,
-            roleId: 1, // default id role : member
-            isActive: true,
-            createdAt: new Date().toISOString(),
+                email: normalizedEmail,
+                password: String(password),
+                roleId: 1, // default id role : member
+                isActive: true,
+                createdAt: new Date().toISOString(),
             }),
         });
 
         if (!response.ok) {
             const text = await response.text();
-            throw new Error(`HTTP ${response.status}: ${text || 'Impossible de créer le compte'}`)
+            console.error('json-server error:', response.status, text);
+            throw new Error('Impossible de créer le compte !')
         }
 
         const user = await response.json();
@@ -77,7 +76,7 @@ export const register = async ({ email, password }) => {
         };
     } catch (err) {
         // Log for debugging and rethrow for UI handling
-        console.error('fetchFoodList error:', err);
+        console.error('register error:', err);
         throw err;
     }
 };
