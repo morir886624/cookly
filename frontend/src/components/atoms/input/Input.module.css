@@ -1,7 +1,9 @@
 .container {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: var(--spacing-1);
+  width: 100%;
 }
 
 .label {
@@ -19,10 +21,11 @@
   position: relative;
   display: flex;
   align-items: center;
+  width: 100%;
 }
 
 /* ============================
-   INPUT BASE
+    INPUT BASE
 ============================ */
 
 .input {
@@ -43,10 +46,9 @@
 }
 
 /* ============================
-   VARIANTS
+    VARIANTS
 ============================ */
 
-.default {}
 
 .input.error {
   border-color: var(--color-error-500);
@@ -59,7 +61,7 @@
 
 
 /* ============================
-   SIZES
+    SIZES
 ============================ */
 
 .small .input {
@@ -77,7 +79,7 @@
 }
 
 /* ============================
-   DISABLED
+    DISABLED
 ============================ */
 
 .disabled {
@@ -87,7 +89,7 @@
 }
 
 /* ============================
-   PASSWORD TOGGLE
+    PASSWORD TOGGLE
 ============================ */
 
 .toggle {
@@ -114,7 +116,7 @@
 
 
 /* ============================
-   EYE ICONS
+    EYE ICONS
 ============================ */
 .eye {
   width: 20px;
