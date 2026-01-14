@@ -18,12 +18,11 @@ services:
       - "5173:5173"
     volumes:
       # Pour le hot reload : monter le code source
-      - ../frontend/src:/app/src
-      - ../frontend/public:/app/public
-      - ../frontend/index.html:/app/index.html
-      - ../frontend/vite.config.js:/app/vite.config.js
+      - ../frontend:/app
+      - /app/node_modules
     environment:
       # URL de l'API depuis le conteneur frontend
       - VITE_API_URL=http://mock-api:3000
+
     depends_on:
       - mock-api
