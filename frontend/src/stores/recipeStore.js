@@ -49,8 +49,14 @@ export const useRecipeStore = create(
       set({ loading: true, error: null });
       try {
         const data = await fetchFoodList();
-        // si l’API retourne un tableau direct:
-        set({ recipes: Array.isArray(data) ? data : (data.recipes ?? []), loading: false });
+        const recipes = Array.isArray(data) ? data : (data.recipes ?? []);
+
+        const normalizeRecipes = recipes.map( recipe => ({
+          ...recipe,
+          tagIds: recipe.tagIds.map(Number)
+        }));
+
+        set({ recipes: normalizeRecipes, loading: false });
       } catch (err) {
         set({ error: err.message || 'Impossible de charger les recettes', loading: false });
       }
@@ -60,7 +66,11 @@ export const useRecipeStore = create(
       try {
         const data = await fetchTagsList();
         const tags = Array.isArray(data) ? data : (data.tags ?? [])
-        set({ tags })
+        const normalizedTags = tags.map(tag => ({
+          ...tag,
+          id: Number(tag.id)
+        }))
+        set({ tags: normalizedTags })
       } catch (err) {
         set({ error: err.message || 'Impossible de charger les tags' })
       }
