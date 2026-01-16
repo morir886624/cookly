@@ -1,3 +1,5 @@
+
+name: cookly-local
 services:
   # Service pour le mock-api
   mock-api:
@@ -7,7 +9,8 @@ services:
     ports:
       - "3000:3000" # port_machine:port_conteneur
     volumes:
-      - ../mock-api:/app  # Named volume instead of bind mount
+      - ../mock-api:/app 
+      - mock-api-node_modules:/app/node_modules
   # Service pour le frontend
   frontend:
     build:
@@ -18,10 +21,13 @@ services:
     volumes:
       # Pour le hot reload : monter le code source
       - ../frontend:/app
-      - /app/node_modules
+      - react-node_modules:/app/node_modules
     environment:
       # URL de l'API depuis le conteneur frontend
       - VITE_API_URL=http://mock-api:3000
 
     depends_on:
       - mock-api
+volumes:
+  react-node_modules:
+  mock-api-node_modules:

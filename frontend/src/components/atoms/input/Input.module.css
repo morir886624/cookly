@@ -1,27 +1,29 @@
-.container {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--spacing-1);
-  width: 100%;
-}
-
-.label {
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  color: var(--color-neutral-700);
-}
-
-.required {
-  color: var(--color-error-500);
-  margin-left: 0.25rem;
-}
-
-.wrapper {
+.inputWrapper {
   position: relative;
   display: flex;
   align-items: center;
   width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+}
+
+/* ============================                                                                                                       
+      SIZE VARIANTS                                                                                                                     
+  ============================ */
+
+.inputWrapper.small .input {
+  padding: var(--spacing-1) var(--spacing-2);
+  font-size: var(--font-size-sm);
+}
+
+.inputWrapper.medium .input {
+  padding: var(--spacing-2) var(--spacing-3);
+  font-size: var(--font-size-base);
+}
+
+.inputWrapper.large .input {
+  padding: var(--spacing-3) var(--spacing-4);
+  font-size: var(--font-size-lg);
 }
 
 /* ============================
@@ -33,25 +35,27 @@
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-neutral-300);
   background-color: var(--color-white);
-  padding: var(--spacing-2) var(--spacing-3);
-  font-size: var(--font-size-base);
-  transition: border-color var(--transition-base), box-shadow var(--transition-base);
+  /* padding: var(--spacing-2) var(--spacing-3); */
+  transition:
+    border-color var(--transition-base),
+    box-shadow var(--transition-base);
   box-shadow: var(--shadow-input-default);
 }
 
 .input:focus {
   outline: none;
+  border-width: 2px;
   border-color: var(--color-primary-500);
   box-shadow: var(--shadow-input-focus);
 }
 
 /* ============================
-    VARIANTS
+  STATUS  VARIANTS
 ============================ */
-
-
 .input.error {
   border-color: var(--color-error-500);
+  border-width: 2px;
+  box-shadow: var(--shadow-input-error);
 }
 
 .input.error:focus {
@@ -59,92 +63,72 @@
   box-shadow: var(--shadow-input-error);
 }
 
-
-/* ============================
-    SIZES
-============================ */
-
-.small .input {
-  padding: var(--spacing-1) var(--spacing-2);
-  font-size: var(--font-size-sm);
+.input.success {
+  border-color: var(--color-success-500);
+  border-width: 2px;
+  box-shadow: var(--shadow-input-success);
 }
 
-.medium .input {
-  padding: var(--spacing-2) var(--spacing-3);
+.input.success:focus {
+  border-color: var(--color-success-500);
+  box-shadow: var(--shadow-input-success);
 }
 
-.large .input {
-  padding: var(--spacing-3) var(--spacing-4);
-  font-size: var(--font-size-lg);
-}
+/* ============================                                                                                                       
+      DISABLED STATE                                                                                                                    
+  ============================ */
 
-/* ============================
-    DISABLED
-============================ */
-
-.disabled {
+.input:disabled {
   background-color: var(--color-neutral-100);
   cursor: not-allowed;
   opacity: 0.6;
 }
 
-/* ============================
-    PASSWORD TOGGLE
-============================ */
+/* ============================                                                                                                       
+      PASSWORD TOGGLE BUTTON                                                                                                            
+  ============================ */
 
-.toggle {
+.passwordToggle {
   position: absolute;
-  right: var(--spacing-2);
+  right: var(--spacing-1);
+  top: var(--spacing-1);
+  bottom: var(--spacing-1);
   background: none;
   border: none;
   cursor: pointer;
   padding: 0;
   display: flex;
   align-items: center;
-}
-
-.toggle img {
-  width: 20px;
-  height: 20px;
-  opacity: 0.7;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  aspect-ratio: 1;
   transition: opacity var(--transition-fast);
 }
 
-.toggle:hover img {
+.passwordToggle:hover:not(:disabled) {
+  background-color: var(--color-neutral-100);
+}
+
+.passwordToggle:hover:not(:disabled) .eyeIcon {
   opacity: 1;
 }
 
+.passwordToggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
 
-/* ============================
-    EYE ICONS
-============================ */
-.eye {
+.eyeIcon {
   width: 20px;
   height: 20px;
   color: var(--color-neutral-600);
   opacity: 0.7;
-  transition: color var(--transition-fast), opacity var(--transition-fast);
+  transition:
+    color var(--transition-fast),
+    opacity var(--transition-fast);
 }
 
-.eye:hover {
-  opacity: 1;
-}
-
-.eyeActive {
-  width: 20px;
-  height: 20px;
+.passwordToggle[aria-pressed='true'] .eyeIcon {
   color: var(--color-primary-500);
   opacity: 1;
-  transition: color var(--transition-fast);
-}
-
-.toggle {
-  position: absolute;
-  right: var(--spacing-2);
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  display: flex;
-  align-items: center;
 }
