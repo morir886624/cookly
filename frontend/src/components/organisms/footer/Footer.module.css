@@ -4,10 +4,12 @@
   gap: var(--spacing-3);
   justify-items: center;
   padding: var(--spacing-4);
+  background-color: var(--color-neutral-200);
 }
 
 p {
   text-align: center;
+  color: var(--color-neutral-700);
 }
 
 .legals {
@@ -26,4 +28,10 @@ p {
 
 a {
   text-align: center;
+  color: #0000ee;
+  text-decoration: underline;
+}
+
+a:visited {
+  color: #681da8;
 }

@@ -7,7 +7,6 @@
   padding: 20px;
 }
 
-
 .loginForm {
   display: flex;
   flex-direction: column;
@@ -17,30 +16,10 @@
   text-align: center;
 }
 
-
-
-form > * {
-  margin-bottom: 16px;
-}
-
-
-.forgottenpassword {
-  align-self: flex-end;
-  font-size: 0.9em;
-  margin-top: -8px;
-  margin-bottom: 16px;
-}
-
-
 .bottomText {
   text-align: center;
   font-size: 0.8em;
   padding: 12px;
-}
-
-
-p, a {
-  font-size: var(--font-size-xs);
 }
 
 .links {

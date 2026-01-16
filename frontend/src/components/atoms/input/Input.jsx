@@ -1,77 +1,110 @@
-import { Eye } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import styles from './Input.module.css';
 
 /**
- * Composant Input
- * @param {string} label - Label du champ de saisie
- * @param {boolean} required - Indique si le champ est requis
- * @param {string} type - Type du champ de saisie (text/password/email/etc...)
- * @param {string} variant - Style du champ de saisie (default/error)
- * @param {string} size - Taille du champ de saisie (small/medium/large)
- * @param {boolean} disabled - Indique si le champ est désactivé
- * @param {string} value - Valeur du champ de saisie
- * @param {function} onChange - Fonction appelée lors du changement de valeur
- * @param {string} placeholder - Texte d’indication du champ de saisie
- * @param {string} className - Classe CSS supplémentaire pour le conteneur
+ * Input Atom Component
+ *
+ * Renders a single input or textarea with visual states and password visibility toggle.
+ * Typically used internally by FormGroup (the public API for form fields).
+ *
+ * @param {object} props
+ *
+ * INPUT RENDERING
+ * @param {string} [props.type='text'] - HTML input type (text/email/password/textarea/tel/number/etc.)
+ * @param {string} props.value - Input value (controlled component)
+ * @param {Function} props.onChange - Handler called on value change
+ * @param {string} [props.id] - Input ID for accessibility (set by FormGroup)
+ * @param {string} [props.placeholder] - Placeholder text
+ *
+ * STYLING & STATE
+ * @param {string} [props.size='medium'] - Field size: 'small' | 'medium' | 'large'
+ * @param {string} [props.status='default'] - Visual status: 'default' | 'error' | 'success'
+ * @param {boolean} [props.disabled=false] - Disable the input
+ *
+ * PASSWORD FIELDS ONLY
+ * @param {Function} [props.onPasswordToggle] - Called when password visibility toggles
+ *
+ * ACCESSIBILITY
+ * Supports any ARIA attributes via props, which are forwarded to the input element
+ * (typically aria-invalid, aria-describedby from FormGroup)
+ *
+ * @returns {JSX.Element} A styled input or textarea element
+ *
+ * @note This is a private component. Use FormGroup for complete form fields with labels and validation.
  */
-
 const Input = ({
-  label,
-  required = false,
   type = 'text',
-  variant,
   size = 'medium',
   disabled = false,
+  status = 'default',
   value,
   onChange,
   placeholder,
-  className,
+  id,
+  onPasswordToggle,
   ...props
 }) => {
   const [showPassword, setShowPassword] = useState(false);
-
+  const isTextarea = type === 'textarea';
   const isPassword = type === 'password';
-  const inputType = isPassword && showPassword ? 'text' : type;
 
+  const displayType = isPassword && showPassword ? 'text' : type;
+
+  const handleTogglePassword = () => {
+    const newState = !showPassword;
+    setShowPassword(newState);
+    onPasswordToggle?.(newState);
+  };
   return (
-    <div className={`${styles.container} ${className || ''}`}>
-      {label && (
-        <label className={`${styles.label} ${variant === 'error' ? styles.error : ''}`}>
-          {label}
-          {required && <span className={styles.required}>*</span>}
-        </label>
-      )}
-
-      <div className={`${styles.wrapper} ${styles[size]}`}>
-        <input
-          type={inputType}
+    <div className={`${styles.inputWrapper} ${styles[size]}`}>
+      {isTextarea ? (
+        <textarea
+          id={id}
           value={value}
           onChange={onChange}
           placeholder={placeholder}
           disabled={disabled}
-          required={required}
-          className={`
-            ${styles.input}
-            ${variant === 'error' ? styles.error : ''}
-            ${disabled ? styles.disabled : ''}
-          `}
+          className={`${styles.input} ${styles[status]}`}
           {...props}
         />
-
-        {isPassword && (
-          <button
-            type="button"
-            className={styles.toggle}
-            title="Afficher/Masquer le mot de passe"
-            onClick={() => setShowPassword(!showPassword)}
-            tabIndex={-1}
+      ) : (
+        <>
+          <input
+            id={id}
+            type={displayType}
+            value={value}
+            onChange={onChange}
+            placeholder={placeholder}
             disabled={disabled}
-          >
-            <Eye className={showPassword ? styles.eyeActive : styles.eye} />
-          </button>
-        )}
-      </div>
+            className={`${styles.input} ${styles[status]}`}
+            {...props}
+          />
+          {isPassword && (
+            <button
+              type="button"
+              className={styles.passwordToggle}
+              onClick={handleTogglePassword}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleTogglePassword();
+                }
+              }}
+              aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+              aria-pressed={showPassword}
+              tabIndex={-1}
+              disabled={disabled}
+            >
+              {showPassword ? (
+                <EyeOff className={styles.eyeIcon} aria-hidden="true" />
+              ) : (
+                <Eye className={styles.eyeIcon} aria-hidden="true" />
+              )}{' '}
+            </button>
+          )}
+        </>
+      )}
     </div>
   );
 };

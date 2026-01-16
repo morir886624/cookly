@@ -42,8 +42,8 @@ Le projet Cookly est organisé selon une architecture multi-services séparant c
 cookly/
 ├── frontend/       # Application React développée avec Vite
 ├── backend/        # API REST Node.js/Express
-├── mock-api/				# API simulée pour développement frontend - temporaire
-├── infra/          # Configuration pour l'environnement de dévelopement
+├── mock-api/		# API simulée pour développement frontend - temporaire
+├── infra/          # Configuration pour l'environnement de développement
 ├── tests/
 ├── docs/           # Documentation des livrables
 ├── .gitignore
@@ -99,12 +99,33 @@ Conventions :
 - Plugin react-refresh pour Vite
 - Désactivation de prop-types (projet sans TypeScript)
 - Warnings sur variables inutilisées et console.log
+- **Plugin JSDoc** : documentation obligatoire pour composants et hooks exportés
+
 
 **Prettier** :
 
 - Formatage automatique du code
 - Règles : guillemets simples, point-virgules, indentation 2 espaces
 - Intégré à ESLint pour éviter les conflits
+
+**JSDoc** :
+
+Documentation obligatoire (niveau warning) pour :
+- Composants React exportés
+- Custom hooks exportés
+
+Exemple :
+```javascript
+/**
+ * Affiche une carte de recette cliquable
+ * @param {Object} props
+ * @param {Recipe} props.recipe - La recette à afficher
+ * @returns {JSX.Element}
+ */
+export const RecipeCard = ({ recipe }) => {
+  return <div>{recipe.title}</div>;
+};
+```
 
 **VSCode** (configuration locale, dépendante du dev) :
 
@@ -154,13 +175,61 @@ npx json-server db.json --host 0.0.0.0
 ```bash
 cd infra
 docker compose -f docker-compose.dev.yml up -d      # Démarre les services
-docker compose -f docker-compose.dev.yml down			  # Arrête les services
-docker compose -f docker-compose.dev.yml logs -f		# Logs en direct
+docker compose -f docker-compose.dev.yml down       # Arrête les services
+docker compose -f docker-compose.dev.yml logs -f	# Logs en direct
 ```
+## 8. Conventions de code
 
-## 8. Conventions Git
+### 8.1 Nommage
 
-### 8.1 Commits sémantiques
+**JavaScript :**
+- Variables et fonctions : `camelCase`
+- Constantes : `UPPER_SNAKE_CASE`
+
+**React :**
+- Composants : `PascalCase`
+- Fichiers composants : `ComponentName/ComponentName.jsx` + `ComponentName.module.css`
+- Custom hooks : `useHookName`
+
+**Fichiers et dossiers :**
+- Dossiers : `kebab-case`
+- Fichiers utilitaires : `camelCase.js`
+
+### 8.2 Documentation
+
+JSDoc obligatoire pour :
+- Composants React exportés
+- Custom hooks exportés
+- Stores et contexts exportés
+
+Configuration et validation : voir section 3.4 (ESLint)
+
+### 8.3 Organisation des fichiers
+
+**Composants (Atomic Design) :**
+- `atoms/` : éléments de base (boutons, inputs)
+- `molecules/` : combinaisons simples (cards, filtres)
+- `organisms/` : sections complètes
+
+**Imports :**
+1. Librairies externes (React, react-router-dom)
+2. Composants et hooks internes
+3. Styles
+
+### 8.4 Gestion des styles
+
+- CSS Modules : un fichier `.module.css` par composant
+- Classes CSS : `camelCase`
+- Variables CSS globales pour tokens de design (couleurs, espacements, rayons)
+
+### 8.5 Gestion des états
+
+- `useState` : états locaux simples
+- Zustand : état global (panier, authentification, filtres)
+
+## 9. Conventions Git
+
+### 9.1 Commits sémantiques
 
 Format : `type: message`
 Types : feat, fix, docs, style, refactor, test, chore
@@ -173,7 +242,7 @@ feat: ajoute la carte recette
 fix: corrige le calcul des portions
 ```
 
-### 8.2 Branches GitFlow
+### 9.2 Branches GitFlow
 
 - main : production
 - develop : développement
@@ -186,7 +255,7 @@ feature/liste-recettes
 feature/creation-recette
 ```
 
-## 9. Mise en route rapide
+## 10. Mise en route rapide
 
 1. Cloner le repo
 2. `cd infra && docker compose -f docker-compose.dev.yml up -d`

@@ -11,7 +11,6 @@ const Footer = () => {
         <NavLink to="/confidentialite">Confidentialité</NavLink>
         <div className={styles.separator}></div>
         <NavLink to="/mentions">Mentions légales</NavLink>
-        <div className={styles.separator}></div>
       </div>
     </div>
   );
