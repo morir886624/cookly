@@ -18,9 +18,12 @@ import FormGroup from '@/components/molecules/form-group/FormGroup';
 const LoginPage = () => {
   const { loginUser, registerUser, error, isAuthenticated } = useLoginStore();
   const navigate = useNavigate();
+
+  // Controlles inputs
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
+  // Auth managemnt from store
   useEffect(() => {
     if (isAuthenticated) {
       toast.info('Connexion réussie');
@@ -28,6 +31,7 @@ const LoginPage = () => {
     }
   }, [isAuthenticated, navigate]);
 
+  // Error management from store
   useEffect(() => {
     if (error) {
       toast.error(error);
@@ -56,6 +60,7 @@ const LoginPage = () => {
           type="email"
           label="Adresse e-mail"
           required={true}
+          value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="exemple@mail.com"
         />

@@ -25,10 +25,11 @@
 
 .message {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--spacing-3);
   color: var(--color-neutral-700);
-  margin-bottom: var(--spacing-3);
+  text-align: left;
+  padding: var(--spacing-3) 0;
 }
 
 .messageError {
