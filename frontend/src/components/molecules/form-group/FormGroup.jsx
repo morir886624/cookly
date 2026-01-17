@@ -1,6 +1,7 @@
 import Input from '@/components/atoms/input/Input';
 import styles from './FormGroup.module.css';
 import { AlertCircle, CheckCircle, Info } from 'lucide-react';
+import { NavLink } from 'react-router-dom';
 
 /**
  * FormGroup Organism Component
@@ -113,9 +114,9 @@ const FormGroup = ({
 
       {/* Password reset */}
       {type === 'password' && showPasswordReset && (
-        <button type="button" className={styles.passwordResetLink} onClick={onPasswordReset}>
+        <NavLink to='/forgot-password' className={styles.passwordResetLink} >
           Mot de passe oublié ?
-        </button>
+        </NavLink>
       )}
 
       {/* Status messages */}

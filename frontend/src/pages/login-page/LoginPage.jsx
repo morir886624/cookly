@@ -4,7 +4,8 @@ import Button from '@/components/atoms/button/Button.jsx';
 import { toast } from 'react-toastify';
 import { useLoginStore } from '@/stores/loginStore';
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
+import FormGroup from '@/components/molecules/form-group/FormGroup';
 
 const LoginPage = () => {
   const { loginUser, registerUser, error, isAuthenticated } = useLoginStore();
@@ -41,27 +42,22 @@ const LoginPage = () => {
       {/* EXAMPLE content - Replace with your actual component JSX */}
       <h1>Connexion</h1>
       <form className={styles.loginForm}>
-        <Input
-          label="Adresse e-mail"
+        <FormGroup
+          id='email'
+          type='email'
+          label='Adresse e-mail'
           required={true}
-          type="email"
-          size="small"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeHolder="exemple@gmail.com"
+          placeholder='exemple@mail.com'
+        />
+        <FormGroup
+          id='password'
+          type='password'
+          label='Mot de passe'
+          required={true}
+          showPasswordReset={true}
         />
        
-          <Input
-            label="Mot de passe"
-            required={true}
-            type="password"
-            size="small"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-          <a href="" className={styles.forgottenpassword}>Mot de passe oublié ?</a>
-       
-        <Button onClick={handleLogin} className={styles.button}>Se connecter</Button>
+        <Button onClick={handleLogin}>Se connecter</Button>
         <h3>ou</h3>
         <div>
           <h5>Pas encore inscrit ?</h5>
