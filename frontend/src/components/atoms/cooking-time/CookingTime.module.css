@@ -1,0 +1,28 @@
+.cookingTime {
+  display: flex;
+  flex-direction: column;
+  padding: var(--spacing-2);
+  width: fit-content;
+}
+
+.top {
+  display: flex;
+  gap: var(--spacing-3);
+  justify-content: center;
+  align-items: center;
+}
+
+.clock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target);
+  aspect-ratio: 1/1;
+}
+
+.clock svg {
+  background-color: var(--color-secondary-500);
+  border-radius: var(--radius-full);
+  color: var(--color-neutral-050);
+  width: var(--spacing-5);
+}

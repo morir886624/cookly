@@ -7,7 +7,7 @@
   background-color: var(--color-neutral-200);
 }
 
-p {
+.footer p {
   text-align: center;
   color: var(--color-neutral-700);
 }
@@ -26,12 +26,12 @@ p {
   background-color: var(--color-neutral-300);
 }
 
-a {
+.footer a {
   text-align: center;
   color: #0000ee;
   text-decoration: underline;
 }
 
-a:visited {
+.footer a:visited {
   color: #681da8;
 }

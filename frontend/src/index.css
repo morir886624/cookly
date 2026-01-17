@@ -38,7 +38,7 @@
   /* Secondary */
   --color-secondary-500: oklch(0.4007 0.0333 245.4);
   --color-secondary-200: oklch(
-    from var(--color-ref) calc(l + 0.5402) calc(c - 0.0274) calc(h - 5.58)
+    from var(--color-secondary-500) calc(l + 0.5402) calc(c - 0.0274) calc(h - 5.58)
   );
 
   /* Neutral */
