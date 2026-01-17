@@ -11,5 +11,8 @@
 
 .active {
   background-color: var(--color-primary-500);
+}
+
+.active p {
   color: var(--color-neutral-050);
 }
