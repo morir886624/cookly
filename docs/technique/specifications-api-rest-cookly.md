@@ -220,6 +220,7 @@ Toutes les erreurs renvoient un objet JSON avec la structure suivante :
 | PATCH  | /recipes/:id       | `{ title, description, prepTime, cookTime, servings, declaredDifficulty, tags, ingredients, steps}`  | `{ message, status }`                                                                                                                                                                               | 200, 400, 401, 403, 404 | Modification d'une recette (repasse en "pending" si published). Ownership ou admin requis.          |
 | DELETE | /recipes/:id       | -                                                                                                    | -                                                                                                                                                                                                   | 204, 401, 403, 404      | Suppression définitive d'une recette. Ownership ou admin requis.                                    |
 | PUT    | /recipes/:id/image | `{ image: file }`                                                                                    | `{ imageUrl }`                                                                                                                                                                                      | 200, 400, 401, 403, 404 | Upload/remplacement de la photo principale (max 5 Mo, JPG/PNG/WebP). Ownership ou admin requis.     |
+| POST   | /recipes/:id/report | `{ reason: string }`                                                                                 | `{ reportId: number, message: string }`                                                                                                                                             | 201, 400, 401, 409      | Signalement d'une recette problématique. Auth requise.                                              |
 
 #### 4.3.1 Notes techniques
 
@@ -245,6 +246,14 @@ Placeholder intelligent basé sur le premier tag si pas d'image. Redimensionneme
 **Modification :** Recette `published` → repasse en `pending` (re-validation requise).
 
 **Délai de correction :** Recette masquée → 2 semaines pour corriger (rappel à J+7). Suppression auto si pas de correction.
+
+**Signalement de recettes :**
+
+Tout utilisateur authentifié peut signaler une recette via `POST /recipes/:id/report`. La gestion du champ `reason` dépend du rôle :
+- **Utilisateur standard** : champ `reason` optionnel (signalement simple)
+- **Modérateur/Admin** : champ `reason` obligatoire (motif de masquage)
+
+Le signalement crée un report avec statut `pending`, visible dans la section modération du profil des modérateurs et admins.
 
 ### 4.4 Ingrédients
 

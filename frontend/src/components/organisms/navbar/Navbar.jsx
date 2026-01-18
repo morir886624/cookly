@@ -47,7 +47,7 @@ const Navbar = () => {
           </li>
           <li>
             <NavLink
-              to="/profil"
+              to="/profile"
               className={({ isActive }) =>
                 isActive ? `${styles['nav-link']} ${styles.active}` : `${styles['nav-link']}`
               }

@@ -7,6 +7,8 @@ import ShoppingList from './pages/shopping-list/ShoppingList';
 import RecipeDetails from './components/organisms/recipe-details/RecipeDetails';
 import { ToastContainer } from 'react-toastify';
 import ForgotPassword from './pages/forgot-password/ForgotPassword';
+import Profile from './pages/profile/Profile';
+import MyRecipes from './pages/my-recipes/MyRecipes';
 
 function App() {
   return (
@@ -17,7 +19,9 @@ function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/shopping-list" element={<ShoppingList />} />
           <Route path="/recipes/:id" element={<RecipeDetails />} />
-          <Route path='/forgot-password' element={<ForgotPassword/>} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/my-recipes" element={<MyRecipes />} />
         </Route>
       </Routes>
       <ToastContainer

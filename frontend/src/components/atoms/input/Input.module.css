@@ -131,3 +131,20 @@
   color: var(--color-primary-500);
   opacity: 1;
 }
+
+/* ============================
+      SEARCH ICON (FILTER VARIANT)
+  ============================ */
+
+.searchIcon {
+  position: absolute;
+  right: var(--spacing-2);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  color: var(--color-neutral-600);
+  opacity: 0.7;
+  pointer-events: none;
+  flex-shrink: 0;
+}
