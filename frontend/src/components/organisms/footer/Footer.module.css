@@ -28,10 +28,10 @@
 
 .footer a {
   text-align: center;
-  color: #0000ee;
+  color: var(--link);
   text-decoration: underline;
 }
 
 .footer a:visited {
-  color: #681da8;
+  color: var(--link--visited);
 }

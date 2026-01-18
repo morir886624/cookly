@@ -1,31 +1,53 @@
 import FormGroup from '@/components/molecules/form-group/FormGroup';
-import styles from './ForgotPassword.module.css'
+import styles from './ForgotPassword.module.css';
 import Button from '@/components/atoms/button/Button';
-import { NavLink } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
 
+/**
+ * Forgot password page.
+ * User comes here if user clicks on "Mot de passe oublié" during login
+ *
+ * @returns {JSX.element}
+ */
 const ForgotPassword = () => {
-    return (
-        <div className={styles.loginPage}>
-            <div className={styles.loginForm}>
-                <h1>Mot de passe oublié ?</h1>
-                <p>Entrer votre adresse e-mail pour recevoir un lien de réinitialisation.</p>
-                <form>
-                    <FormGroup
-                        id='email'
-                        label='Adresse e-mail'
-                        type='email'
-                        required={true}
-                        placeholder='exemple@mail.com'
-                    />
-                    <Button variant='primary' className={styles.buttonSpacing}>Réinitialiser</Button>
-                </form>
-                <NavLink to='/login'>
-                    <Button variant='secondary' className={styles.buttonSpacing}>➔ Retour à la connexion</Button>
-                </NavLink>
+  const navigate = useNavigate();
 
-            </div>
-        </div>
-    )
-}
+  // Controlles inputs
+  const [email, setEmail] = useState('');
+
+  return (
+    <div className={styles.loginPage}>
+      <h1>Mot de passe oublié ?</h1>
+      <p>Entrer votre adresse e-mail pour recevoir un lien de réinitialisation.</p>
+      <form className={styles.loginForm}>
+        <FormGroup
+          id="email"
+          label="Adresse e-mail"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required={true}
+          placeholder="exemple@mail.com"
+        />
+        <Button
+          variant="primary"
+          onClick={() => console.warn('Etablir la route de reset avec email')}
+        >
+          Envoyer le lien
+        </Button>
+        <Button
+          variant="ghost"
+          onClick={() => {
+            navigate('/login');
+          }}
+          className={styles.buttonSpacing}
+        >
+          ➔ Retour à la connexion
+        </Button>
+      </form>
+    </div>
+  );
+};
 
 export default ForgotPassword;
