@@ -1,12 +1,12 @@
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Search } from 'lucide-react';
 import { useState } from 'react';
 import styles from './Input.module.css';
 
 /**
  * Input Atom Component
  *
- * Renders a single input or textarea with visual states and password visibility toggle.
- * Typically used internally by FormGroup (the public API for form fields).
+ * Renders a single input or textarea with visual states, password visibility toggle, and optional search icon.
+ * Typically used internally by FormGroup (the public API for form fields) or standalone for search inputs.
  *
  * @param {object} props
  *
@@ -25,11 +25,14 @@ import styles from './Input.module.css';
  * PASSWORD FIELDS ONLY
  * @param {Function} [props.onPasswordToggle] - Called when password visibility toggles
  *
+ * SEARCH VARIANT
+ * @param {boolean} [props.isFilter=false] - Show search/magnifying glass icon (for search inputs)
+ *
  * ACCESSIBILITY
  * Supports any ARIA attributes via props, which are forwarded to the input element
  * (typically aria-invalid, aria-describedby from FormGroup)
  *
- * @returns {JSX.Element} A styled input or textarea element
+ * @returns {JSX.Element} A styled input or textarea element with optional password/search icon
  *
  * @note This is a private component. Use FormGroup for complete form fields with labels and validation.
  */
@@ -43,6 +46,7 @@ const Input = ({
   placeholder,
   id,
   onPasswordToggle,
+  isFilter = false,
   ...props
 }) => {
   const [showPassword, setShowPassword] = useState(false);
@@ -103,6 +107,7 @@ const Input = ({
               )}{' '}
             </button>
           )}
+          {isFilter && <Search className={styles.searchIcon} aria-hidden="true" />}
         </>
       )}
     </div>

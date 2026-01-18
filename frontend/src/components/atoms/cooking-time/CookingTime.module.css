@@ -21,7 +21,7 @@
 }
 
 .clock svg {
-  background-color: var(--color-secondary-500);
+  background-color: var(--color-neutral-700);
   border-radius: var(--radius-full);
   color: var(--color-neutral-050);
   width: var(--spacing-5);

@@ -1,0 +1,17 @@
+import { Eye, Trash2, EyeOff, Flag, CheckCircle, Ban, Pencil, TriangleAlert } from 'lucide-react';
+
+/**
+ * Maps action labels to Lucide icons and colors
+ * Used by ActionsPopover for consistent styling
+ */
+export const ACTION_ICONS = {
+  Continuer: { icon: Pencil, color: 'var(--color-secondary-500)', size: 24 },
+  Modifier: { icon: Pencil, color: 'var(--color-secondary-500)', size: 24 },
+  'Voir la recette': { icon: Eye, color: 'var(--color-neutral-700)', size: 24 },
+  Supprimer: { icon: Trash2, color: 'var(--color-error-500)', size: 24 },
+  Masquer: { icon: EyeOff, color: 'var(--color-warning-500)', size: 24 },
+  Signaler: { icon: Flag, color: 'var(--color-error-500)', size: 24 },
+  Corriger: { icon: TriangleAlert, color: 'var(--color-warning-500)', size: 24 },
+  Valider: { icon: CheckCircle, color: 'var(--color-success-500)', size: 24 },
+  Bannir: { icon: Ban, color: 'var(--color-error-500)', size: 24 },
+};
