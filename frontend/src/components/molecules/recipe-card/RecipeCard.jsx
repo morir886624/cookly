@@ -37,7 +37,7 @@ const RecipeCard = ({ recipe }) => {
         </div>
         <div className={styles.separator}></div>
         <div className={styles.badgeWrapper}>
-          <Badge isOfficial={recipe.isOfficial} isApproved={recipe.isApproved} />
+          <Badge isOfficial={recipe.isOfficial} isSponsored={recipe.isSponsored} />
         </div>
       </div>
       <button onClick={handleClick} className={styles.action}>
