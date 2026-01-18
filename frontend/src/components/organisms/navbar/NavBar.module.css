@@ -56,7 +56,7 @@
   transition: all var(--transition-base);
 }
 
-nav {
+.navbar nav {
   position: fixed;
   display: flex;
   align-items: center;
@@ -82,7 +82,7 @@ nav {
     width: auto;
   }
 
-  nav {
+  .navbar nav {
     position: relative;
 
     justify-content: flex-end;

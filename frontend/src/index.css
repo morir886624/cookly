@@ -138,6 +138,9 @@
   /* Touch Target */
   --touch-target: 44px;
 
+  /* Photographs containers */
+  --avatar-mobile: 80px;
+
   /* Breakpoints */
   --breakpoint-tablet: 768px;
   --breakpoint-desktop: 1024px;

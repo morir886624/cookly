@@ -1,0 +1,35 @@
+.collapsibleSection {
+  background-color: var(--color-neutral-100);
+  padding: var(--spacing-4);
+}
+
+.collapsibleSection > * {
+  margin-bottom: var(--spacing-5);
+}
+
+.collapsibleSection details::marker {
+  visibility: hidden;
+}
+
+details {
+  padding: var(--spacing-3);
+}
+.collapsibleSection summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.collapsibleSection summary svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--color-neutral-700);
+  fill: var(--color-neutral-700);
+  transition: transform var(--transition-base);
+  transform: rotate(90deg);
+}
+
+details[open] summary svg {
+  transform: rotate(180deg);
+}

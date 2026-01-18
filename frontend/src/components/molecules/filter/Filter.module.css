@@ -9,6 +9,10 @@
   gap: var(--spacing-4);
 }
 
+.filter div:first-child {
+  width: fit-content;
+}
+
 .tagWrapper {
   display: flex;
   width: 100%;
@@ -20,10 +24,10 @@
   -webkit-overflow-scrolling: touch;
 }
 
-  .tagWrapper:-webkit-scrollbar {
-    display: none;
-  }
+.tagWrapper:-webkit-scrollbar {
+  display: none;
+}
 
-  .tagWrapper{
-    scrollbar-width: none;
-  }
+.tagWrapper {
+  scrollbar-width: none;
+}
