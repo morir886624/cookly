@@ -1,5 +1,6 @@
 .difficultyhats {
   display: flex;
+  align-items: center;
   flex-direction: column;
   gap: var(--spacing-2);
   width: fit-content;
