@@ -9,9 +9,7 @@
   gap: var(--spacing-4);
 }
 
-.filter div:first-child {
-  width: fit-content;
-}
+
 
 .tagWrapper {
   display: flex;

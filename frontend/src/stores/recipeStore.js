@@ -1,4 +1,3 @@
-
 // src/stores/recipeStore.js
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
@@ -10,7 +9,7 @@ import { fetchFoodList, fetchTagsList } from '../services/api'; // doit retourne
  * @store useRecipeStore
  *
  * @state
- * @property {Array<Object>} recipes
+ * @property {Array<object>} recipes
  *   List of recipes returned by the API.
  *
  * @property {boolean} loading
@@ -35,13 +34,14 @@ import { fetchFoodList, fetchTagsList } from '../services/api'; // doit retourne
  * }, []);
  */
 export const useRecipeStore = create(
-  devtools((set) => ({
+  devtools((set, get) => ({
     recipes: [],
     tags: [],
     selectedFilters: {
       tagIds: [],
-      searchText: ""
+      searchText: '',
     },
+    recipePortions: {},
     loading: false,
     error: null,
 
@@ -51,9 +51,9 @@ export const useRecipeStore = create(
         const data = await fetchFoodList();
         const recipes = Array.isArray(data) ? data : (data.recipes ?? []);
 
-        const normalizeRecipes = recipes.map( recipe => ({
+        const normalizeRecipes = recipes.map((recipe) => ({
           ...recipe,
-          tagIds: recipe.tagIds.map(Number)
+          tagIds: recipe.tagIds.map(Number),
         }));
 
         set({ recipes: normalizeRecipes, loading: false });
@@ -65,19 +65,52 @@ export const useRecipeStore = create(
     fetchTags: async () => {
       try {
         const data = await fetchTagsList();
-        const tags = Array.isArray(data) ? data : (data.tags ?? [])
-        const normalizedTags = tags.map(tag => ({
+        const tags = Array.isArray(data) ? data : (data.tags ?? []);
+        const normalizedTags = tags.map((tag) => ({
           ...tag,
-          id: Number(tag.id)
-        }))
-        set({ tags: normalizedTags })
+          id: Number(tag.id),
+        }));
+        set({ tags: normalizedTags });
       } catch (err) {
-        set({ error: err.message || 'Impossible de charger les tags' })
+        set({ error: err.message || 'Impossible de charger les tags' });
       }
     },
 
     setSelectedFilters: (filters) => {
       set({ selectedFilters: filters });
+    },
+
+    /**
+     * Store user's portion adjustment for a recipe (persists across page navigation)
+     */
+    setRecipePortions: (recipeId, portions) => {
+      if (portions <= 0) return;
+      set((state) => ({
+        recipePortions: {
+          ...state.recipePortions,
+          [recipeId]: portions,
+        },
+      }));
+    },
+
+    getRecipePortions: (recipeId, recipe) => {
+      const state = get();
+      if (state.recipePortions[recipeId]) {
+        return state.recipePortions[recipeId];
+      }
+      return recipe?.defaultServings || 4;
+    },
+
+    resetRecipePortions: (recipeId) => {
+      set((state) => {
+        const newPortions = { ...state.recipePortions };
+        delete newPortions[recipeId];
+        return { recipePortions: newPortions };
+      });
+    },
+
+    clearPortions: () => {
+      set({ recipePortions: {} });
     },
   }))
 );

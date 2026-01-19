@@ -10,6 +10,7 @@ import ForgotPassword from './pages/forgot-password/ForgotPassword';
 import ResetPassword from './pages/reset-password/ResetPassword';
 import Profile from './pages/profile/Profile';
 import MyRecipes from './pages/my-recipes/MyRecipes';
+import Session from './pages/session/Session';
 
 /**
  *Application starting point
@@ -21,12 +22,16 @@ function App() {
     <>
       <Routes>
         <Route element={<MainLayout />}>
+          {/* Flow principal */}
           <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/shopping-list" element={<ShoppingList />} />
           <Route path="/recipes/:id" element={<RecipeDetails />} />
+          <Route path="/session" element={<Session />} />
+          {/* Authentification */}
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
+          {/* Profile */}
           <Route path="/profile" element={<Profile />} />
           <Route path="/my-recipes" element={<MyRecipes />} />
         </Route>

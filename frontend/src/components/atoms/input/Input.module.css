@@ -10,6 +10,17 @@
 /* ============================                                                                                                       
       SIZE VARIANTS                                                                                                                     
   ============================ */
+.inputWrapper.small {
+  width: clamp(150px, 50vw, 250px);
+}
+
+.inputWrapper.medium {
+  width: clamp(200px, 70vw, 400px);
+}
+
+.inputWrapper.large {
+  width: clamp(300px, 100%, 600px);
+}
 
 .inputWrapper.small .input {
   padding: var(--spacing-1) var(--spacing-2);
