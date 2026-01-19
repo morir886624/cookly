@@ -3,6 +3,3 @@
   flex-direction: column;
   gap: var(--spacing-7);
 }
-.myRecipes > :first-child {
-  margin-top: var(--spacing-7);
-}

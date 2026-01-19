@@ -19,26 +19,28 @@ const HomePage = () => {
     fetchTags();
   }, [fetchRecipes, fetchTags]);
 
-  const handleFilterChange =  (filters) => {
-    setSelectedFilters(filters)
-  }
+  const handleFilterChange = (filters) => {
+    setSelectedFilters(filters);
+  };
 
   const filteredRecipes = useMemo(() => {
-    return recipes.filter(recipe => {
-      const matchesTags = selectedFilters.tagIds.length === 0
-      ? true
-      : selectedFilters.tagIds.every(tagId => recipe.tagIds.includes(tagId))
-      const matchesSearch = selectedFilters.searchText === ""
-      ? true
-      : recipe.title.toLowerCase().includes(selectedFilters.searchText.toLowerCase()) ||
-        recipe.description.toLowerCase().includes(selectedFilters.searchText.toLowerCase());
+    return recipes.filter((recipe) => {
+      const matchesTags =
+        selectedFilters.tagIds.length === 0
+          ? true
+          : selectedFilters.tagIds.every((tagId) => recipe.tagIds.includes(tagId));
+      const matchesSearch =
+        selectedFilters.searchText === ''
+          ? true
+          : recipe.title.toLowerCase().includes(selectedFilters.searchText.toLowerCase()) ||
+            recipe.description.toLowerCase().includes(selectedFilters.searchText.toLowerCase());
 
-        return matchesTags && matchesSearch;
-      });
-  }, [recipes, selectedFilters])
-
+      return matchesTags && matchesSearch;
+    });
+  }, [recipes, selectedFilters]);
 
   if (loading) return <p>Chargement…</p>;
+
   if (error) return <p>Erreur : {error}</p>;
 
   return (
