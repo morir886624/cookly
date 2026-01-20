@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { ChartColumn, Settings, ShieldHalf, Triangle } from 'lucide-react';
 import PortionsCounter from '@/components/atoms/portions-counter/PortionsCounter';
 import { useEffect, useState } from 'react';
+import { toast } from 'react-toastify';
 import { useLoginStore } from '@/stores/loginStore';
 
 /**
@@ -41,7 +42,7 @@ const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
   const [pendingReportsCount, setPendingReportsCount] = useState(1);
   const [usersDefaultServings, setUsersDefaultServings] = useState(defaultServings);
   const navigate = useNavigate();
-
+  const { logoutUser, isAuthenticated } = useLoginStore();
   useEffect(() => {
     const isModerator = user?.role === 'moderator' || user?.role === 'administrator';
     if (isModerator) {
@@ -52,10 +53,21 @@ const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
       fetchPendingReports();
     }
   }, [user]);
+  
+  useEffect(() => {
+    if (!isAuthenticated) {
+      toast.info('Déconnexion');
+      navigate('/');
+    }
+  }, [isAuthenticated, navigate]);
 
   const isModerator = user?.role === 'moderator' || user?.role === 'admin';
   const showModeratorBanner = isModerator && pendingReportsCount > 0;
 
+  const handleLogout = (e) => {
+    e.preventDefault();
+    logoutUser()
+  }
   return (
     <div className={styles.profile}>
       {showModeratorBanner && (
@@ -138,7 +150,7 @@ const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
         <Button variant="secondary"> Modération</Button>
       </div>
       <div className={styles.logoutWrapper}>
-        <Button variant="logout">Se déconnecter</Button>
+        <Button variant="logout" onClick={handleLogout}>Se déconnecter</Button>
       </div>
     </div>
   );
