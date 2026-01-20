@@ -3,6 +3,7 @@ import { useRecipeStore } from '../../stores/recipeStore';
 import { useEffect, useMemo } from 'react';
 import RecipeList from '@/components/organisms/recipe-list/RecipeList';
 import Filter from '@/components/molecules/filter/Filter';
+import filterRecipes from '../../utils/filterRecipes';
 
 const HomePage = () => {
   const recipes = useRecipeStore((state) => state.recipes);
@@ -19,25 +20,15 @@ const HomePage = () => {
     fetchTags();
   }, [fetchRecipes, fetchTags]);
 
+  // eslint-disable-next-line jsdoc/require-jsdoc
   const handleFilterChange = (filters) => {
     setSelectedFilters(filters);
   };
 
-  const filteredRecipes = useMemo(() => {
-    return recipes.filter((recipe) => {
-      const matchesTags =
-        selectedFilters.tagIds.length === 0
-          ? true
-          : selectedFilters.tagIds.every((tagId) => recipe.tagIds.includes(tagId));
-      const matchesSearch =
-        selectedFilters.searchText === ''
-          ? true
-          : recipe.title.toLowerCase().includes(selectedFilters.searchText.toLowerCase()) ||
-            recipe.description.toLowerCase().includes(selectedFilters.searchText.toLowerCase());
-
-      return matchesTags && matchesSearch;
-    });
-  }, [recipes, selectedFilters]);
+  const filteredRecipes = useMemo(
+    () => filterRecipes(recipes, selectedFilters),
+    [recipes, selectedFilters]
+  );
 
   if (loading) return <p>Chargement…</p>;
 
