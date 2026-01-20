@@ -1,0 +1,1010 @@
+{
+  "roles": [
+    {
+      "id": 1,
+      "label": "admin"
+    },
+    {
+      "id": 2,
+      "label": "moderator"
+    },
+    {
+      "id": 3,
+      "label": "user"
+    }
+  ],
+  "users": [
+    {
+      "id": 1,
+      "name": "Marie",
+      "surname": "Dupont",
+      "pseudonyme": "ChefMarie",
+      "email": "marie@example.com",
+      "roleId": 2,
+      "isActive": true,
+      "createdAt": "2025-01-05T10:00:00Z"
+    },
+    {
+      "id": 2,
+      "name": "Jean",
+      "surname": "Durand",
+      "pseudonyme": "JeanCuisine",
+      "email": "jean@example.com",
+      "roleId": 3,
+      "isActive": true,
+      "createdAt": "2025-01-10T14:30:00Z"
+    },
+    {
+      "id": 3,
+      "name": "Sophie",
+      "surname": "Bernard",
+      "pseudonyme": "SophieHealthy",
+      "email": "sophie@example.com",
+      "roleId": 3,
+      "isActive": true,
+      "createdAt": "2025-01-12T09:45:00Z"
+    },
+    {
+      "id": 4,
+      "name": "Pierre",
+      "surname": "Lefevre",
+      "pseudonyme": "PierrePizza",
+      "email": "pierre@example.com",
+      "roleId": 3,
+      "isActive": true,
+      "createdAt": "2025-01-15T11:20:00Z"
+    },
+    {
+      "id": 5,
+      "name": "Admin",
+      "surname": "System",
+      "pseudonyme": "AdminCookly",
+      "email": "admin@cookly.com",
+      "roleId": 1,
+      "isActive": true,
+      "createdAt": "2024-12-01T08:00:00Z"
+    }
+  ],
+  "categories": [
+    {
+      "id": 1,
+      "label": "Légumes"
+    },
+    {
+      "id": 2,
+      "label": "Fruits"
+    },
+    {
+      "id": 3,
+      "label": "Protéines"
+    },
+    {
+      "id": 4,
+      "label": "Féculents"
+    },
+    {
+      "id": 5,
+      "label": "Produits laitiers"
+    },
+    {
+      "id": 6,
+      "label": "Condiments"
+    },
+    {
+      "id": 7,
+      "label": "Épices"
+    }
+  ],
+  "units": [
+    {
+      "id": 1,
+      "label": "g"
+    },
+    {
+      "id": 2,
+      "label": "kg"
+    },
+    {
+      "id": 3,
+      "label": "ml"
+    },
+    {
+      "id": 4,
+      "label": "l"
+    },
+    {
+      "id": 5,
+      "label": "cuillère à café"
+    },
+    {
+      "id": 6,
+      "label": "cuillère à soupe"
+    },
+    {
+      "id": 7,
+      "label": "pièce"
+    },
+    {
+      "id": 8,
+      "label": "verre"
+    }
+  ],
+  "tags": [
+    {
+      "id": 1,
+      "label": "Végétarien"
+    },
+    {
+      "id": 2,
+      "label": "Vegan"
+    },
+    {
+      "id": 3,
+      "label": "Sans gluten"
+    },
+    {
+      "id": 4,
+      "label": "Rapide"
+    },
+    {
+      "id": 5,
+      "label": "Économique"
+    },
+    {
+      "id": 6,
+      "label": "Plat"
+    },
+    {
+      "id": 7,
+      "label": "Dessert"
+    },
+    {
+      "id": 8,
+      "label": "Réconfortant"
+    },
+    {
+      "id": 9,
+      "label": "Petit-déjeuner"
+    },
+    {
+      "id": 10,
+      "label": "Gourmand"
+    }
+  ],
+  "status": [
+    {
+      "id": 1,
+      "label": "draft"
+    },
+    {
+      "id": 2,
+      "label": "pending_validation"
+    },
+    {
+      "id": 3,
+      "label": "validated"
+    },
+    {
+      "id": 4,
+      "label": "masked"
+    }
+  ],
+  "recipes": [
+    {
+      "id": 1,
+      "title": "Pâtes carbonara",
+      "preparationTime": 10,
+      "cookingTime": 15,
+      "defaultServings": 4,
+      "declaredDifficulty": 2,
+      "description": "Un grand classique italien simple et rapide à réaliser. La vraie recette italienne sans crème !",
+      "photoUrl": "https://images.unsplash.com/photo-1612874742237-6526221588e3?w=800",
+      "isOfficial": false,
+      "isSponsored": false,
+      "averageQuality": 4.7,
+      "averageDifficulty": 2.0,
+      "reviewCount": 3,
+      "userId": 1,
+      "statusId": 3,
+      "createdAt": "2025-01-02T14:30:00Z",
+      "tagIds": [
+        4,
+        5,
+        6
+      ],
+      "ingredients": [
+        {
+          "name": "Pâtes",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "name": "Œufs",
+          "quantity": 4,
+          "unit": "pièce"
+        },
+        {
+          "name": "Parmesan",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "name": "Poivre",
+          "quantity": 1,
+          "unit": "cuillère à café"
+        }
+      ],
+      "steps": [
+        {
+          "order": 1,
+          "description": "Faire cuire les pâtes dans une grande casserole d'eau salée selon les instructions du paquet."
+        },
+        {
+          "order": 2,
+          "description": "Pendant ce temps, battre les œufs avec le parmesan râpé et le poivre."
+        },
+        {
+          "order": 3,
+          "description": "Égoutter les pâtes en conservant un verre d'eau de cuisson."
+        },
+        {
+          "order": 4,
+          "description": "Mélanger rapidement les pâtes chaudes avec la préparation aux œufs hors du feu. Ajouter un peu d'eau de cuisson si nécessaire pour obtenir une texture crémeuse."
+        }
+      ],
+      "author": {
+        "id": 1,
+        "pseudonyme": "ChefMarie"
+      }
+    },
+    {
+      "id": 2,
+      "title": "Salade d'été complète",
+      "preparationTime": 15,
+      "cookingTime": 0,
+      "defaultServings": 2,
+      "declaredDifficulty": 1,
+      "description": "Une salade fraîche et équilibrée, parfaite pour les journées chaudes. Riche en protéines et pleine de saveurs.",
+      "photoUrl": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800",
+      "isOfficial": false,
+      "isSponsored": false,
+      "averageQuality": 4.5,
+      "averageDifficulty": 1.0,
+      "reviewCount": 2,
+      "userId": 1,
+      "statusId": 3,
+      "createdAt": "2025-01-03T09:15:00Z",
+      "tagIds": [
+        4,
+        6
+      ],
+      "ingredients": [
+        {
+          "name": "Salade verte",
+          "quantity": 1,
+          "unit": "pièce"
+        },
+        {
+          "name": "Tomates",
+          "quantity": 3,
+          "unit": "pièce"
+        },
+        {
+          "name": "Thon",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "name": "Œufs",
+          "quantity": 2,
+          "unit": "pièce"
+        },
+        {
+          "name": "Citron",
+          "quantity": 1,
+          "unit": "pièce"
+        },
+        {
+          "name": "Huile d'olive",
+          "quantity": 3,
+          "unit": "cuillère à soupe"
+        }
+      ],
+      "steps": [
+        {
+          "order": 1,
+          "description": "Faire durcir les œufs dans l'eau bouillante pendant 10 minutes, puis les refroidir."
+        },
+        {
+          "order": 2,
+          "description": "Laver et couper la salade et les tomates."
+        },
+        {
+          "order": 3,
+          "description": "Disposer tous les ingrédients dans un saladier."
+        },
+        {
+          "order": 4,
+          "description": "Préparer une vinaigrette avec le citron et l'huile d'olive, puis assaisonner."
+        }
+      ],
+      "author": {
+        "id": 1,
+        "pseudonyme": "ChefMarie"
+      }
+    },
+    {
+      "id": 3,
+      "title": "Buddha bowl végétarien",
+      "preparationTime": 20,
+      "cookingTime": 25,
+      "defaultServings": 2,
+      "declaredDifficulty": 2,
+      "description": "Un bol coloré et équilibré avec quinoa, légumes rôtis et sauce tahini. Healthy et délicieux !",
+      "photoUrl": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800",
+      "isOfficial": true,
+      "isSponsored": false,
+      "averageQuality": 4.8,
+      "averageDifficulty": 2.5,
+      "reviewCount": 5,
+      "userId": 1,
+      "statusId": 3,
+      "createdAt": "2025-01-01T16:45:00Z",
+      "tagIds": [
+        1,
+        3,
+        6
+      ],
+      "ingredients": [
+        {
+          "name": "Quinoa",
+          "quantity": 200,
+          "unit": "g"
+        },
+        {
+          "name": "Patate douce",
+          "quantity": 2,
+          "unit": "pièce"
+        },
+        {
+          "name": "Pois chiches",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "name": "Avocat",
+          "quantity": 1,
+          "unit": "pièce"
+        },
+        {
+          "name": "Épinards frais",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "name": "Tahini",
+          "quantity": 3,
+          "unit": "cuillère à soupe"
+        },
+        {
+          "name": "Citron",
+          "quantity": 1,
+          "unit": "pièce"
+        }
+      ],
+      "steps": [
+        {
+          "order": 1,
+          "description": "Préchauffer le four à 200°C. Couper les patates douces en cubes et les faire rôtir avec les pois chiches pendant 25 minutes."
+        },
+        {
+          "order": 2,
+          "description": "Cuire le quinoa selon les instructions du paquet."
+        },
+        {
+          "order": 3,
+          "description": "Préparer la sauce tahini en mélangeant le tahini, le jus de citron, un peu d'eau et du sel."
+        },
+        {
+          "order": 4,
+          "description": "Assembler les bowls : quinoa, épinards frais, patates douces rôties, pois chiches, avocat tranché."
+        },
+        {
+          "order": 5,
+          "description": "Arroser de sauce tahini et déguster !"
+        }
+      ],
+      "author": {
+        "id": 1,
+        "pseudonyme": "ChefMarie"
+      }
+    },
+    {
+      "id": 4,
+      "title": "Tiramisu maison",
+      "preparationTime": 30,
+      "cookingTime": 0,
+      "defaultServings": 6,
+      "declaredDifficulty": 3,
+      "description": "Un classique italien décadent avec mascarpone, café et cacao. Parfait pour épater vos convives !",
+      "photoUrl": "https://images.unsplash.com/photo-1571115764595-644a1f56b24c?w=800",
+      "isOfficial": false,
+      "isSponsored": true,
+      "averageQuality": 4.9,
+      "averageDifficulty": 3.2,
+      "reviewCount": 8,
+      "userId": 3,
+      "statusId": 3,
+      "createdAt": "2024-12-28T15:00:00Z",
+      "tagIds": [
+        7,
+        10
+      ],
+      "ingredients": [
+        {
+          "name": "Œufs",
+          "quantity": 5,
+          "unit": "pièce"
+        },
+        {
+          "name": "Sucre",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "name": "Mascarpone",
+          "quantity": 500,
+          "unit": "g"
+        },
+        {
+          "name": "Café fort",
+          "quantity": 300,
+          "unit": "ml"
+        },
+        {
+          "name": "Biscuits de Savoie",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "name": "Cacao en poudre",
+          "quantity": 30,
+          "unit": "g"
+        },
+        {
+          "name": "Rhum",
+          "quantity": 50,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        {
+          "order": 1,
+          "description": "Séparer les blancs des jaunes d'œufs. Fouetter les jaunes avec le sucre jusqu'à obtenir un mélange pâle."
+        },
+        {
+          "order": 2,
+          "description": "Ajouter progressivement le mascarpone au mélange de jaunes, en remuant doucement."
+        },
+        {
+          "order": 3,
+          "description": "Monter les blancs en neige et les incorporer délicatement à la crème."
+        },
+        {
+          "order": 4,
+          "description": "Préparer un mélange de café chaud avec le rhum."
+        },
+        {
+          "order": 5,
+          "description": "Tremper rapidement les biscuits dans le mélange café-rhum et disposer une couche au fond du plat."
+        },
+        {
+          "order": 6,
+          "description": "Étaler la moitié de la crème mascarpone sur les biscuits."
+        },
+        {
+          "order": 7,
+          "description": "Répéter l'opération avec une deuxième couche de biscuits et le reste de la crème."
+        },
+        {
+          "order": 8,
+          "description": "Couvrir et réfrigérer au moins 4 heures (idéalement une nuit)."
+        },
+        {
+          "order": 9,
+          "description": "Au moment de servir, saupoudrer généreusement de cacao en poudre."
+        }
+      ],
+      "author": {
+        "id": 3,
+        "pseudonyme": "SophieHealthy"
+      }
+    },
+    {
+      "id": 5,
+      "title": "Ratatouille provençale",
+      "preparationTime": 25,
+      "cookingTime": 40,
+      "defaultServings": 4,
+      "declaredDifficulty": 2,
+      "description": "Un plat méditerranéen coloré et savoureux mettant en valeur les légumes de saison.",
+      "photoUrl": "https://images.unsplash.com/photo-1605521209113-9f0e39e95cda?w=800",
+      "isOfficial": false,
+      "isSponsored": false,
+      "averageQuality": 4.6,
+      "averageDifficulty": 2.1,
+      "reviewCount": 4,
+      "userId": 2,
+      "statusId": 3,
+      "createdAt": "2025-01-08T10:15:00Z",
+      "tagIds": [
+        1,
+        4,
+        8
+      ],
+      "ingredients": [
+        {
+          "name": "Aubergine",
+          "quantity": 1,
+          "unit": "pièce"
+        },
+        {
+          "name": "Courgette",
+          "quantity": 2,
+          "unit": "pièce"
+        },
+        {
+          "name": "Poivron rouge",
+          "quantity": 1,
+          "unit": "pièce"
+        },
+        {
+          "name": "Poivron jaune",
+          "quantity": 1,
+          "unit": "pièce"
+        },
+        {
+          "name": "Tomates",
+          "quantity": 5,
+          "unit": "pièce"
+        },
+        {
+          "name": "Oignons",
+          "quantity": 2,
+          "unit": "pièce"
+        },
+        {
+          "name": "Ail",
+          "quantity": 3,
+          "unit": "pièce"
+        },
+        {
+          "name": "Huile d'olive",
+          "quantity": 100,
+          "unit": "ml"
+        },
+        {
+          "name": "Herbes de Provence",
+          "quantity": 2,
+          "unit": "cuillère à café"
+        },
+        {
+          "name": "Sel et poivre",
+          "quantity": 1,
+          "unit": "pièce"
+        }
+      ],
+      "steps": [
+        {
+          "order": 1,
+          "description": "Laver tous les légumes et les couper en dés de taille similaire."
+        },
+        {
+          "order": 2,
+          "description": "Faire revenir les oignons hachés dans l'huile d'olive jusqu'à obtenir une douce couleur dorée."
+        },
+        {
+          "order": 3,
+          "description": "Ajouter l'ail et les laisser cuire 1-2 minutes pour parfumer."
+        },
+        {
+          "order": 4,
+          "description": "Ajouter progressivement les aubergines et courgettes, et faire cuire 10 minutes."
+        },
+        {
+          "order": 5,
+          "description": "Ajouter les poivrons et laisser cuire 10 minutes supplémentaires."
+        },
+        {
+          "order": 6,
+          "description": "Verser les tomates concassées, ajouter les herbes de Provence, saler et poivrer."
+        },
+        {
+          "order": 7,
+          "description": "Laisser mijoter 20 minutes jusqu'à ce que tous les légumes soient tendres."
+        },
+        {
+          "order": 8,
+          "description": "Rectifier l'assaisonnement et servir chaud ou tiède."
+        }
+      ],
+      "author": {
+        "id": 2,
+        "pseudonyme": "JeanCuisine"
+      }
+    },
+    {
+      "id": 6,
+      "title": "Crêpes bretonne sucre-sel",
+      "preparationTime": 15,
+      "cookingTime": 30,
+      "defaultServings": 4,
+      "declaredDifficulty": 1,
+      "description": "Des crêpes légères et délicieuses, faciles à réaliser pour les débutants. Parfaites avec un verre de cidre !",
+      "photoUrl": "https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=800",
+      "isOfficial": true,
+      "isSponsored": false,
+      "averageQuality": 4.4,
+      "averageDifficulty": 1.2,
+      "reviewCount": 6,
+      "userId": 4,
+      "statusId": 3,
+      "createdAt": "2025-01-06T12:00:00Z",
+      "tagIds": [
+        4,
+        9,
+        10
+      ],
+      "ingredients": [
+        {
+          "name": "Farine",
+          "quantity": 250,
+          "unit": "g"
+        },
+        {
+          "name": "Œufs",
+          "quantity": 3,
+          "unit": "pièce"
+        },
+        {
+          "name": "Lait",
+          "quantity": 500,
+          "unit": "ml"
+        },
+        {
+          "name": "Beurre",
+          "quantity": 50,
+          "unit": "g"
+        },
+        {
+          "name": "Sucre",
+          "quantity": 30,
+          "unit": "g"
+        },
+        {
+          "name": "Sel",
+          "quantity": 1,
+          "unit": "pincée"
+        }
+      ],
+      "steps": [
+        {
+          "order": 1,
+          "description": "Verser la farine dans un grand saladier et faire un puits au centre."
+        },
+        {
+          "order": 2,
+          "description": "Casser les œufs dans le puits et commencer à mélanger progressivement en incorporant la farine."
+        },
+        {
+          "order": 3,
+          "description": "Ajouter progressivement le lait en remuant pour obtenir une pâte lisse sans grumeaux."
+        },
+        {
+          "order": 4,
+          "description": "Ajouter le beurre fondu, le sucre et une pincée de sel. Laisser reposer 30 minutes."
+        },
+        {
+          "order": 5,
+          "description": "Chauffer une crêpière ou une poêle antiadhésive à feu moyen-élevé."
+        },
+        {
+          "order": 6,
+          "description": "Verser un trait de pâte et faire tourner la poêle pour répartir uniformément."
+        },
+        {
+          "order": 7,
+          "description": "Faire cuire 1-2 minutes de chaque côté jusqu'à obtenir une belle couleur dorée."
+        },
+        {
+          "order": 8,
+          "description": "Empiler les crêpes et servir chaudes avec les accompagnements de votre choix."
+        }
+      ],
+      "author": {
+        "id": 4,
+        "pseudonyme": "PierrePizza"
+      }
+    },
+    {
+      "id": 7,
+      "title": "Risotto aux champignons",
+      "preparationTime": 20,
+      "cookingTime": 25,
+      "defaultServings": 4,
+      "declaredDifficulty": 3,
+      "description": "Un plat fin et élégant qui demande de la patience. Brassage constant pour un résultat crémeux.",
+      "photoUrl": "https://images.unsplash.com/photo-1569718212e3-cda59fe50883?w=800",
+      "isOfficial": false,
+      "isSponsored": false,
+      "averageQuality": 4.7,
+      "averageDifficulty": 3.0,
+      "reviewCount": 7,
+      "userId": 1,
+      "statusId": 3,
+      "createdAt": "2025-01-04T13:30:00Z",
+      "tagIds": [
+        1,
+        8,
+        6
+      ],
+      "ingredients": [
+        {
+          "name": "Riz arborio",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "name": "Champignons de Paris",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "name": "Oignons",
+          "quantity": 2,
+          "unit": "pièce"
+        },
+        {
+          "name": "Ail",
+          "quantity": 2,
+          "unit": "pièce"
+        },
+        {
+          "name": "Bouillon de légumes",
+          "quantity": 1,
+          "unit": "l"
+        },
+        {
+          "name": "Vin blanc sec",
+          "quantity": 200,
+          "unit": "ml"
+        },
+        {
+          "name": "Beurre",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "name": "Parmesan râpé",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "name": "Huile d'olive",
+          "quantity": 30,
+          "unit": "ml"
+        },
+        {
+          "name": "Persil frais",
+          "quantity": 1,
+          "unit": "pièce"
+        }
+      ],
+      "steps": [
+        {
+          "order": 1,
+          "description": "Nettoyer les champignons et les couper en lamelles. Faire revenir à feu vif dans de l'huile d'olive, puis réserver."
+        },
+        {
+          "order": 2,
+          "description": "Faire bouillir le bouillon et le maintenir à frémissement dans une casserole."
+        },
+        {
+          "order": 3,
+          "description": "Faire revenir les oignons et l'ail hachés dans le beurre jusqu'à translucides."
+        },
+        {
+          "order": 4,
+          "description": "Verser le riz et remuer 2 minutes pour bien l'enrober."
+        },
+        {
+          "order": 5,
+          "description": "Déglacer avec le vin blanc et laisser totalement absorber."
+        },
+        {
+          "order": 6,
+          "description": "Ajouter progressivement le bouillon chaud, une louche à la fois, en remuant constamment."
+        },
+        {
+          "order": 7,
+          "description": "Continuer jusqu'à ce que le riz soit tendre mais avec du grain, environ 18-20 minutes."
+        },
+        {
+          "order": 8,
+          "description": "Ajouter les champignons réservés, puis finir avec le beurre et le parmesan."
+        },
+        {
+          "order": 9,
+          "description": "Servir immédiatement garni de persil frais."
+        }
+      ],
+      "author": {
+        "id": 1,
+        "pseudonyme": "ChefMarie"
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "id": 1,
+      "qualityRating": 5,
+      "perceivedDifficulty": 2,
+      "commentText": "Très facile et délicieux ! J'ai suivi la recette à la lettre et c'était un succès.",
+      "createdAt": "2025-01-10T15:20:00Z",
+      "updatedAt": "2025-01-10T15:20:00Z",
+      "isEdited": false,
+      "recipeId": 1,
+      "userId": 2
+    },
+    {
+      "id": 2,
+      "qualityRating": 4,
+      "perceivedDifficulty": 2,
+      "commentText": "Bonne recette, mais j'ai dû adapter les quantités pour 6 personnes.",
+      "createdAt": "2025-01-11T12:45:00Z",
+      "updatedAt": "2025-01-11T12:45:00Z",
+      "isEdited": false,
+      "recipeId": 1,
+      "userId": 3
+    },
+    {
+      "id": 3,
+      "qualityRating": 5,
+      "perceivedDifficulty": 3,
+      "commentText": "Un classique parfait pour un dîner entre amis. Les instructions sont claires et précises.",
+      "createdAt": "2025-01-12T18:30:00Z",
+      "updatedAt": "2025-01-12T18:30:00Z",
+      "isEdited": false,
+      "recipeId": 3,
+      "userId": 4
+    },
+    {
+      "id": 4,
+      "qualityRating": 4,
+      "perceivedDifficulty": 1,
+      "commentText": "Super simple et rafraîchissante ! Parfait pour l'été.",
+      "createdAt": "2025-01-13T14:10:00Z",
+      "updatedAt": "2025-01-13T14:10:00Z",
+      "isEdited": false,
+      "recipeId": 2,
+      "userId": 4
+    },
+    {
+      "id": 5,
+      "qualityRating": 5,
+      "perceivedDifficulty": 3,
+      "commentText": "Un tiramisu authentique et délicieux. Le secret est dans la qualité du mascarpone !",
+      "createdAt": "2025-01-14T19:00:00Z",
+      "updatedAt": "2025-01-14T19:00:00Z",
+      "isEdited": false,
+      "recipeId": 4,
+      "userId": 2
+    },
+    {
+      "id": 6,
+      "qualityRating": 5,
+      "perceivedDifficulty": 2,
+      "commentText": "Absolument délicieux et les instructions sont très bien détaillées.",
+      "createdAt": "2025-01-15T11:25:00Z",
+      "updatedAt": "2025-01-15T11:25:00Z",
+      "isEdited": false,
+      "recipeId": 4,
+      "userId": 3
+    }
+  ],
+  "user_preferences": [
+    {
+      "id": 1,
+      "defaultServings": 4,
+      "createdAt": "2025-01-05T10:00:00Z",
+      "updatedAt": "2025-01-05T10:00:00Z",
+      "userId": 1
+    },
+    {
+      "id": 2,
+      "defaultServings": 2,
+      "createdAt": "2025-01-10T14:30:00Z",
+      "updatedAt": "2025-01-10T14:30:00Z",
+      "userId": 2
+    },
+    {
+      "id": 3,
+      "defaultServings": 4,
+      "createdAt": "2025-01-12T09:45:00Z",
+      "updatedAt": "2025-01-12T09:45:00Z",
+      "userId": 3
+    },
+    {
+      "id": 4,
+      "defaultServings": 6,
+      "createdAt": "2025-01-15T11:20:00Z",
+      "updatedAt": "2025-01-15T11:20:00Z",
+      "userId": 4
+    }
+  ],
+  "user_favorites": [
+    {
+      "recipeId": 1,
+      "userId": 2,
+      "createdAt": "2025-01-10T15:30:00Z"
+    },
+    {
+      "recipeId": 3,
+      "userId": 2,
+      "createdAt": "2025-01-11T09:15:00Z"
+    },
+    {
+      "recipeId": 4,
+      "userId": 3,
+      "createdAt": "2025-01-12T14:45:00Z"
+    },
+    {
+      "recipeId": 1,
+      "userId": 4,
+      "createdAt": "2025-01-13T16:20:00Z"
+    },
+    {
+      "recipeId": 5,
+      "userId": 4,
+      "createdAt": "2025-01-14T11:00:00Z"
+    },
+    {
+      "recipeId": 7,
+      "userId": 1,
+      "createdAt": "2025-01-15T13:30:00Z"
+    }
+  ],
+  "shopping_lists": [
+    {
+      "id": 1,
+      "name": "Courses pour la semaine",
+      "createdAt": "2025-01-16T10:00:00Z",
+      "updatedAt": "2025-01-16T10:00:00Z",
+      "userId": 2
+    },
+    {
+      "id": 2,
+      "name": "Ingrédients pour le dîner",
+      "createdAt": "2025-01-15T18:30:00Z",
+      "updatedAt": "2025-01-15T18:30:00Z",
+      "userId": 3
+    }
+  ],
+  "shopping_lists_recipes": [
+    {
+      "recipeId": 1,
+      "listId": 1,
+      "servings": 4
+    },
+    {
+      "recipeId": 5,
+      "listId": 1,
+      "servings": 4
+    },
+    {
+      "recipeId": 4,
+      "listId": 2,
+      "servings": 6
+    }
+  ]
+}

@@ -61,7 +61,6 @@ Configuration CORS requise :
 - Environnement de développement : `http://localhost:5173`
 - Methods : `GET, POST, PUT, PATCH, DELETE, OPTIONS`
 - Headers : `Origin, X-Requested-With, Content-Type, Accept, Authorization`
--
 
 ### 1.3 Authentification
 
