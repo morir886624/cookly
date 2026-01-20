@@ -12,7 +12,7 @@ footer: Configuration de l'environnement de développement - Projet CDA - Page $
 ---
 
 **Date de création :** 10/01/2026 - T. KARCHER
-**Date de modification :** 16/01/2026 - T. KARCHER
+**Date de modification :** 20/01/2026 - T. KARCHER
 **Matière :** Documentation
 
 ---
@@ -162,6 +162,8 @@ npx json-server db.json --host 0.0.0.0
 
 - Node.js 20+ (LTS)
 - Express 5.2.1
+- Prisma ORM 7.2.0 (avec adapter PostgreSQL)
+- PostgreSQL 17 (via Docker)
 - Babel 7.28+ (transpilation ES modules)
 - ESLint 9.39+ (linting)
 - Jest 30.2+ (testing)
@@ -182,7 +184,7 @@ src/
 ├── server.js        # Démarrage du serveur
 ├── config/
 │   ├── env.js       # Variables d'environnement
-│   └── database.js  # Connexion BDD (future)
+│   └── database.js  # Connexion PostgreSQL (Prisma)
 ├── middleware/
 │   ├── auth.js      # Authentification JWT
 │   ├── errorHandler.js
@@ -199,6 +201,10 @@ src/
 └── utils/
     ├── response.js  # Format API standardisé
     └── errors.js    # Erreurs personnalisées
+
+prisma/
+├── schema.prisma    # Schéma de données Prisma
+└── generated/       # Client Prisma généré (gitignored)
 ```
 
 Conventions :
@@ -263,7 +269,7 @@ JWT_SECRET=votre-clé-secrète-très-longue-et-aléatoire
 JWT_EXPIRE=1h
 REFRESH_TOKEN_EXPIRE=7d
 
-# Database (future)
+# Database (PostgreSQL via Docker)
 DATABASE_URL=postgresql://user:password@localhost:5432/cookly
 
 # CORS
@@ -273,11 +279,18 @@ ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000
 LOG_LEVEL=debug
 ```
 
+**Connexion PostgreSQL :**
+
+- `user:password` : identifiants Docker (configurés dans `docker-compose.dev.yml`)
+- `localhost:5432` : accessible depuis la machine hôte
+- `cookly` : nom de la base de données
+
 **Sécurité :**
 
 - `.env` n'est **jamais** commité (voir `.gitignore`)
 - `.env.example` fourni comme template
 - JWT_SECRET minimum 32 caractères
+- Credentials PostgreSQL différentes en production
 
 ### 5.7 Scripts
 
@@ -320,15 +333,43 @@ Standardisé via `src/utils/response.js` :
 
 ## 6. Base de données PostgreSQL
 
-À compléter
+### 6.1 Stack
+
+- PostgreSQL 17 (Alpine)
+- Prisma ORM 7.2.0
+- Adapter : `@prisma/adapter-pg` + `pg`
+
+### 6.2 Initialisation
+
+La base de données est automatiquement initialisée au premier démarrage Docker :
+
+1. **Schéma** : `/backend/database/database_schema.sql` exécuté
+2. **Données test** : `/backend/database/database_seed.sql` exécuté
+3. **Client Prisma** : généré via `prisma/schema.prisma`
+
+### 6.3 Accès local
+
+```bash
+psql postgresql://user:password@localhost:5432/cookly
+```
+
+### 6.4 Prisma commands
+
+```bash
+cd backend
+npx prisma db pull       # Introspect la base (génère schema.prisma)
+npx prisma generate     # Génère le client Prisma
+npx prisma studio      # Interface web pour explorer les données
+```
 
 ## 7. Environnement Docker
 
 ### 7.1 Services
 
-- frontend : React + Vite (port 5173)
-- backend : Node.js/Express (port 5000)
-- mock-api : json-server (port 3000)
+- **postgres** : PostgreSQL 17 (port 5432)
+- **backend** : Node.js/Express (port 5000)
+- **frontend** : React + Vite (port 5173)
+- **mock-api** : json-server (port 3000, optionnel)
 
 ### 7.2 Commandes
 
@@ -336,8 +377,16 @@ Standardisé via `src/utils/response.js` :
 cd infra
 docker compose -f docker-compose.dev.yml up -d      # Démarre les services
 docker compose -f docker-compose.dev.yml down       # Arrête les services
+docker compose -f docker-compose.dev.yml down -v    # Arrête et supprime volumes
 docker compose -f docker-compose.dev.yml logs -f    # Logs en direct
+docker compose -f docker-compose.dev.yml logs -f postgres  # Logs PostgreSQL
 ```
+
+### 7.3 Troubleshooting
+
+- `postgres failed to start` : vérifier les logs - généralement problème de schéma SQL
+- `backend cannot connect` : vérifier `.env` DATABASE_URL = `postgresql://user:password@localhost:5432/cookly`
+- Reconstruire : `docker compose -f docker-compose.dev.yml up -d --build`
 
 ## 8. Conventions de code
 
@@ -431,19 +480,60 @@ feature/creation-recette
 
 ## 10. Mise en route rapide
 
-**Frontend + Mock API :**
+### 10.1 Installation locale (une fois)
 
-1. Cloner le repo
-2. `cd infra && docker compose -f docker-compose.dev.yml up -d`
-3. Accéder à http://localhost:5173
-4. L'API mock tourne sur http://localhost:3000
+```bash
+# Backend
+cd backend
+npm install
+cp .env.example .env
 
-**Backend (développement local) :**
+# Frontend
+cd ../frontend
+npm install
+```
 
-1. `cd backend && npm install`
-2. Créer `.env` basé sur `.env.example`
-3. `npm test` pour vérifier la setup
-4. `npm run dev` une fois les routes implémentées
+### 10.2 Lancer les services
+
+```bash
+cd infra
+docker compose -f docker-compose.dev.yml up -d
+```
+
+Services disponibles:
+- Frontend: http://localhost:5173
+- Backend: http://localhost:5000
+- PostgreSQL: localhost:5432
+
+### 10.3 Générer Prisma client
+
+```bash
+cd backend
+npx prisma generate
+```
+
+Cela crée le dossier `prisma/generated/` avec le client Prisma (auto-généré à chaque changement de `prisma/schema.prisma`).
+
+### 10.4 Développement
+
+**Backend:**
+```bash
+npm run dev        # nodemon
+npm run lint
+npm test
+```
+
+**Frontend:**
+```bash
+npm run dev
+npm run lint
+```
+
+**Database:**
+```bash
+npx prisma studio    # Interface web
+psql postgresql://user:password@localhost:5432/cookly
+```
 
 ---
 
