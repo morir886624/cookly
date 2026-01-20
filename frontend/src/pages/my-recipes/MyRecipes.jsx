@@ -19,6 +19,7 @@ const MyRecipes = () => {
 
   // TODO: Move to store.fetchRecipesByStatus(status) for lazy loading + caching
   const recipes = useRecipeStore((state) => state.recipes);
+  const recipesNumber = Object.keys(recipes).length;
   // Currently filters all recipes client-side
   const publishedRecipes = recipes.filter((r) => r.statusId === 3);
   const pendingRecipes = recipes.filter((r) => r.statusId === 2);
@@ -36,6 +37,11 @@ const MyRecipes = () => {
     setSelectedFilters(filters);
   };
 
+  const filteredRecipes = useMemo(
+    () => filterRecipes(recipes, selectedFilters),
+    [recipes, selectedFilters]
+  );
+
   // Actions set-up (3 dots popover menu)
   const { handleRecipeAction } = useRecipeActions('myRecipes');
   // eslint-disable-next-line jsdoc/require-jsdoc
@@ -52,7 +58,8 @@ const MyRecipes = () => {
         <PageHeader
           title="Mes recettes"
           subtitle="recettes créées"
-          count="3"
+          // TODO: rendre dynamique
+          count={recipesNumber}
           actionButton={{
             text: 'Crééer un recette',
             // eslint-disable-next-line jsdoc/require-jsdoc

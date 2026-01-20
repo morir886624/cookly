@@ -10,6 +10,7 @@ import ForgotPassword from './pages/forgot-password/ForgotPassword';
 import ResetPassword from './pages/reset-password/ResetPassword';
 import Profile from './pages/profile/Profile';
 import MyRecipes from './pages/my-recipes/MyRecipes';
+import MyFavorites from './pages/my-favorites/MyFavorites';
 import Session from './pages/session/Session';
 
 /**
@@ -34,6 +35,7 @@ function App() {
           {/* Profile */}
           <Route path="/profile" element={<Profile />} />
           <Route path="/my-recipes" element={<MyRecipes />} />
+          <Route path="/favorites" element={<MyFavorites />} />
         </Route>
       </Routes>
       <ToastContainer
