@@ -1,5 +1,24 @@
 name: cookly-local
 services:
+  #  PostrgeSQL database
+  postgres:
+    image: postgres:17-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: cookly
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ../backend/database/database_schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ../backend/database/database_seed.sql:/docker-entrypoint-initdb.d/02-seed.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
   # Services pour le backend express
   backend:
     build:
@@ -12,6 +31,10 @@ services:
       - backend-node_modules:/app/node_modules
     environment:
       - NODE_ENV=development
+      - DATABASE_URL=postgresql://user:password@postgres:5432/cookly
+    depends_on:
+      postgres:
+        condition: service_healthy
   # Service pour le mock-api
   mock-api:
     build:
@@ -43,3 +66,4 @@ volumes:
   react-node_modules:
   mock-api-node_modules:
   backend-node_modules:
+  postgres-data:

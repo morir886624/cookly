@@ -60,3 +60,9 @@ pgdata/
 /*.md
 /docs/sessions/*
 
+# Prisma generated client                                                                      
+generated/                                                                                                                                                                          
+# Prisma cache                                                                                 
+.prisma/     
+
+package-lock.json
