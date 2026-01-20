@@ -17,6 +17,7 @@ Installer les dépendances :
 ```bash
 cd backend
 npm install
+cp .env.example .env
 
 cd ../frontend
 npm install
