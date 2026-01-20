@@ -1,6 +1,17 @@
-
 name: cookly-local
 services:
+  # Services pour le backend express
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    volumes:
+      - ../backend:/app
+      - backend-node_modules:/app/node_modules
+    environment:
+      - NODE_ENV=development
   # Service pour le mock-api
   mock-api:
     build:
@@ -9,7 +20,7 @@ services:
     ports:
       - "3000:3000" # port_machine:port_conteneur
     volumes:
-      - ../mock-api:/app 
+      - ../mock-api:/app
       - mock-api-node_modules:/app/node_modules
   # Service pour le frontend
   frontend:
@@ -31,3 +42,4 @@ services:
 volumes:
   react-node_modules:
   mock-api-node_modules:
+  backend-node_modules:
