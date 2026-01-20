@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Button from '../button/Button';
+import { useLoginStore } from '@/stores/loginStore';
 //TODO: check logique pour qu'un coeur ne puis pas être noté en favoris si l'utilsateur n'est
 // login... potentiel problème d'état si connecté -> favoris -> deconnecté
 // TODO: retriéer valeures hardcodées
@@ -24,7 +25,8 @@ import Button from '../button/Button';
  */
 const FavoriteHeart = ({ isFavorited = false }) => {
   const [isFav, setIsFav] = useState(isFavorited);
-  const isLoggedIn = false;
+  const { isAuthenticated } = useLoginStore();
+  const isLoggedIn = isAuthenticated;
   const navigate = useNavigate();
   const handleClick = () => {
     if (!isLoggedIn) {

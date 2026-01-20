@@ -4,13 +4,16 @@ import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { login, register } from '../services/apiAuth';
 
+const storedToken = localStorage.getItem('token');
+const storedUser = localStorage.getItem('user');
+
 export const useLoginStore = create(
   devtools((set) => ({
-    user: null,             
-    token: null,            
-    isAuthenticated: false, 
-    loading: false,         
-    error: null,            
+    user: storedUser ? JSON.parse(storedUser) : null,
+    token: storedToken || null,
+    isAuthenticated: !!storedToken,
+    loading: false,
+    error: null,
 
     // Action : Login
     loginUser: async ({ email, password }) => {
@@ -41,6 +44,7 @@ export const useLoginStore = create(
         const data = await register({ email, password });
         set({
           user: data.user,
+          pseudonyme: `user${Date.now()}`,
           token: data.token,
           isAuthenticated: true,
           loading: false,
@@ -55,6 +59,21 @@ export const useLoginStore = create(
         });
         return false;
       }
+    },
+    
+    logoutUser: () => {
+      // Nettoyage du localStorage
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+
+      // Reset du store
+      set({
+        user: null,
+        token: null,
+        isAuthenticated: false,
+        loading: false,
+        error: null,
+      });
     }
   }))
 );
