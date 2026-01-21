@@ -2,7 +2,7 @@
 
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
-import { login, register } from '../services/apiAuth';
+import { login, register } from '../services/api';
 
 const storedToken = localStorage.getItem('token');
 const storedUser = localStorage.getItem('user');
@@ -60,7 +60,7 @@ export const useLoginStore = create(
         return false;
       }
     },
-    
+
     logoutUser: () => {
       // Nettoyage du localStorage
       localStorage.removeItem('token');
@@ -74,6 +74,6 @@ export const useLoginStore = create(
         loading: false,
         error: null,
       });
-    }
+    },
   }))
 );
