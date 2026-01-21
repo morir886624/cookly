@@ -19,6 +19,9 @@ cd backend
 npm install
 cp .env.example .env
 
+# Generer Prisma client:
+npx prisma generate
+
 cd ../frontend
 npm install
 ```
@@ -36,12 +39,7 @@ Accèss:
 - Backend: http://localhost:5000
 - PostgreSQL: localhost:5432
 
-Generer Prisma client:
 
-```bash
-cd backend
-npx prisma generate
-```
 
 Voir [Configuration de l'environnement de travail](./docs/technique/configuration-environnement-de-travail.md) pour plus d'informations.
 
