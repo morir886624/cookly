@@ -1,106 +1,81 @@
-.ingredientListItem {
+.shoppingList {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+}
 
-  background-color: var(--color-neutral-100);
-  padding: var(--spacing-2) var(--spacing-3);
-  border-radius: var(--radius-md);
+.shoppingList > :first-child {
+  margin: var(--spacing-5) var(--spacing-4);
+}
 
+.pageHeader {
+  margin-left: 12px;
+}
+
+.listContainer {
+  display: flex;
+  flex-direction: column;
   gap: var(--spacing-3);
-  width: 100%;
+  margin-bottom: var(--spacing-5);
 }
 
-/* LEFT SECTION: Checkbox + Name */
-.leftSection {
+.ingredientsList {
+  padding: var(--spacing-3) var(--spacing-4);
   display: flex;
-  align-items: center;
-  gap: var(--spacing-3);
-  flex: 1 0 0;
-}
-
-/* NATIVE CHECKBOX */
-.checkbox {
-  width: 16px;
-  height: 16px;
-  min-width: 16px;
-  min-height: 16px;
-  cursor: pointer;
-
-  /* Remove default browser styling */
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-
-  /* Custom styling */
-  border: 2px solid var(--color-neutral-600);
-  border-radius: var(--radius-sm);
-  background-color: transparent;
-  padding: 0;
-  margin: 0;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  transition:
-    background-color var(--transition-fast),
-    border-color var(--transition-fast);
-}
-
-.checkbox:hover {
-  background-color: var(--color-neutral-200);
-}
-
-.checkbox:checked {
-  background-color: var(--color-neutral-700);
-  border-color: var(--color-neutral-700);
-}
-
-/* Checkmark */
-.checkbox:checked::after {
-  content: '✓';
-  color: var(--color-white);
-  font-size: 12px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-}
-
-.checkbox:focus {
-  outline: 2px solid var(--color-primary-500);
-  outline-offset: 2px;
-}
-
-/* NAME */
-.name {
-  font-size: var(--font-size-base);
-  font-weight: 400;
-  color: var(--color-neutral-700);
-  margin: 0;
-  padding: 0;
-}
-
-/* STRIKETHROUGH (when checked) */
-.strikethrough {
-  text-decoration: line-through;
-  color: rgba(92, 84, 73, 0.7);
-}
-
-/* RIGHT SECTION: Quantity + Unit */
-.rightSection {
-  display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: var(--spacing-2);
-
-  font-size: var(--font-size-base);
-  font-weight: 400;
-  color: var(--color-neutral-700);
 }
 
-.rightSection p {
-  margin: 0;
-  padding: 0;
+.emptyState {
+  display: flex;
+  text-align: center;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  background-color: var(--color-neutral-100);
+  padding: var(--spacing-4) clamp(var(--spacing-3), 6vw, var(--spacing-6));
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+  margin: 0 var(--spacing-4);
+}
+
+.shoppingList details {
+  padding: var(--spacing-2) var(--spacing-3);
+  background-color: var(--color-neutral-100);
+}
+
+.shoppingList details::marker {
+  visibility: hidden;
+}
+
+.shoppingList details {
+  padding: var(--spacing-3);
+}
+.shoppingList summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.shoppingList summary svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--color-neutral-700);
+  fill: var(--color-neutral-700);
+  transition: transform var(--transition-base);
+  transform: rotate(90deg);
+}
+
+details[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  row-gap: var(--spacing-5);
+}
+
+.actions :last-child {
+  grid-column: 1 / -1;
+  justify-self: center;
 }

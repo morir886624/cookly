@@ -5,6 +5,8 @@ import SessionRecipeCard from '@/components/molecules/recipe-card/SessionRecipeC
 import { useSessionStore } from '@/stores/sessionStore';
 import { toast } from 'react-toastify';
 import Button from '@/components/atoms/button/Button';
+import { fetchCategories } from '@/services/api';
+import useShoppingListStore from '@/stores/shoppingListStore';
 
 /**
  * Session Page - Shopping session management
@@ -26,7 +28,7 @@ const Session = () => {
   const removeRecipeFromSession = useSessionStore((s) => s.removeRecipeFromSession);
   const finalizeSession = useSessionStore((s) => s.finalizeSession);
   const addRecipeToSession = useSessionStore((s) => s.addRecipeToSession);
-
+  const clearSession = useSessionStore((s) => s.clearSession);
   // eslint-disable-next-line jsdoc/require-jsdoc
   const handlePortionChange = (recipeId, newPortion) => {
     updateSessionRecipePortions(recipeId, newPortion);
@@ -38,7 +40,7 @@ const Session = () => {
     removeRecipeFromSession(recipeId);
 
     toast.info(
-      <>
+      <div className="custom-toast">
         <span>Recette retirée</span>
         <Button
           variant="ghost"
@@ -50,15 +52,23 @@ const Session = () => {
         >
           Annuler
         </Button>
-      </>,
+      </div>,
       { autoClose: 5000 }
     );
   };
 
-  const handleGenerateList = () => {
-    const success = finalizeSession();
-    if (success) {
+  const handleGenerateList = async () => {
+    try {
+      const categories = await fetchCategories();
+      console.log(categories);
+      const { generateListFromSessionRecipes } = useShoppingListStore.getState();
+      generateListFromSessionRecipes(sessionRecipes, categories);
+      finalizeSession();
+      clearSession();
       navigate('/shopping-list');
+      toast.success('Liste générée !');
+    } catch (err) {
+      toast.error('Erreur: ' + err.message);
     }
   };
 
@@ -68,23 +78,15 @@ const Session = () => {
     <div className={styles.session}>
       <PageHeader
         title="Ma session"
-        subtitle="recettes créées"
-        count={sessionRecipes.length}
+        subtitle={`${sessionRecipes.length} recette${sessionRecipes.length > 1 ? 's' : ''} — ${totalPortions} portions total`}
         actionButton={{
           text: 'Générer ma liste',
           onClick: handleGenerateList,
           variant: 'primary',
+          disabled: sessionRecipes.length === 0,
         }}
       />
-      {/* Session Summary */}
-      {sessionRecipes.length > 0 && (
-        <div className={styles.summary}>
-          <p>
-            {sessionRecipes.length} recette{sessionRecipes.length > 1 ? 's' : ''} — {totalPortions}
-            portions total
-          </p>
-        </div>
-      )}
+
       {/* Recipe Cards Grid */}
       {sessionRecipes.length > 0 ? (
         <div className={styles.recipeGrid}>
@@ -99,9 +101,10 @@ const Session = () => {
           ))}
         </div>
       ) : (
-        <p className={styles.emptyState}>
-          Aucune recette sélectionnée. Commencez par ajouter une recette.
-        </p>
+        <div className={styles.emptyState}>
+          <h3>Aucune recette sélectionnée pour le moment.</h3>
+          <Button onClick={() => navigate('/')}>Voir les recettes</Button>
+        </div>
       )}
     </div>
   );

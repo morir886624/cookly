@@ -1,7 +1,5 @@
 import { create } from 'zustand';
-import { devtools } from 'zustand/middleware';
-
-const STORAGE_KEY = 'shoppingList_v1';
+import { devtools, persist } from 'zustand/middleware';
 
 /**
  * Zustand store for managing shopping list state.
@@ -17,262 +15,259 @@ const STORAGE_KEY = 'shoppingList_v1';
  * 5. Reinitialize clears checks, but keeps items
  */
 const useShoppingListStore = create(
-  devtools((set, get) => ({
-    // State
-    items: [],
-    categories: [],
-    summary: {
-      totalItems: 0,
-      checkedItems: 0,
-      recipesCount: 0,
-      lastUpdated: null,
-    },
-    loading: false,
-    error: null,
+  persist(
+    devtools((set, get) => ({
+      // State
+      items: [],
+      categories: [],
+      summary: {
+        totalItems: 0,
+        checkedItems: 0,
+        recipesCount: 0,
+        lastUpdated: null,
+      },
+      loading: false,
+      error: null,
 
-    // Actions
+      // Actions
 
-    /**
-     * Generate shopping list from session recipes
-     * Consolidates ingredients: if multiple recipes have "Pâtes (400g)",
-     * they merge into one item with totalQuantity: 800g
-     *
-     * @param {Array} sessionRecipes - Array of recipe objects from sessionStore
-     * @param {Array} categoriesLookup - Array of category objects for labels
-     */
-    generateListFromSessionRecipes: (sessionRecipes, categoriesLookup = []) => {
-      set({ loading: true, error: null });
+      /**
+       * Generate shopping list from session recipes
+       * Consolidates ingredients: if multiple recipes have "Pâtes (400g)",
+       * they merge into one item with totalQuantity: 800g
+       *
+       * @param {Array} sessionRecipes - Array of recipe objects from sessionStore
+       * @param {Array} categoriesLookup - Array of category objects for labels
+       */
+      generateListFromSessionRecipes: (sessionRecipes, categoriesLookup = []) => {
+        set({ loading: true, error: null });
 
-      try {
-        if (!sessionRecipes || sessionRecipes.length === 0) {
+        try {
+          if (!sessionRecipes || sessionRecipes.length === 0) {
+            set({
+              items: [],
+              categories: [],
+              summary: { totalItems: 0, checkedItems: 0, recipesCount: 0, lastUpdated: null },
+              loading: false,
+            });
+            return;
+          }
+
+          // Step one : extract ingredients
+          const allIngredients = [];
+          sessionRecipes.forEach((item) => {
+            if (item.recipe && item.recipe.ingredients && Array.isArray(item.recipe.ingredients)) {
+              item.recipe.ingredients.forEach((ingredient) => {
+                allIngredients.push({
+                  ...ingredient,
+                  recipeId: item.recipe.id,
+                  recipeName: item.recipe.title,
+                });
+              });
+            }
+          });
+
+          // Step 2 Consolidate by name + unit = catId
+          const ingredientMap = new Map();
+
+          allIngredients.forEach((ingredient) => {
+            const key = `${ingredient.name}|${ingredient.unit}|${ingredient.categoryId}`;
+
+            if (ingredientMap.has(key)) {
+              // Add quantity to existing
+              const existing = ingredientMap.get(key);
+              existing.totalQuantity += ingredient.quantity;
+              existing.sources.push({
+                recipeId: ingredient.recipeId,
+                recipeName: ingredient.recipeName,
+                quantity: ingredient.quantity,
+              });
+            } else {
+              // Create new
+              const itemId = `${ingredient.name.toLowerCase().replace(/\s+/g, '-')}-${ingredient.categoryId}`;
+
+              ingredientMap.set(key, {
+                id: itemId,
+                name: ingredient.name,
+                totalQuantity: ingredient.quantity,
+                unit: ingredient.unit,
+                categoryId: ingredient.categoryId,
+                isChecked: false,
+                sources: [
+                  {
+                    recipeId: ingredient.recipeId,
+                    recipeName: ingredient.recipeName,
+                    quantity: ingredient.quantity,
+                  },
+                ],
+              });
+            }
+          });
+
+          // Step 3 Convert Map to Array
+          const consolidatedItems = Array.from(ingredientMap.values());
+
+          // Step 4 Group by categoryId
+          const categoryMap = new Map();
+
+          categoriesLookup.forEach((cat) => {
+            categoryMap.set(Number(cat.id), {
+              categoryId: Number(cat.id),
+              label: cat.label,
+              items: [],
+              checkedCount: 0,
+              totalCount: 0,
+            });
+          });
+
+          consolidatedItems.forEach((item) => {
+            if (categoryMap.has(Number(item.categoryId))) {
+              const category = categoryMap.get(Number(item.categoryId));
+              category.items.push(item);
+              category.totalCount += 1;
+              if (item.isChecked) category.checkedCount += 1;
+            }
+          });
+
+          const categories = Array.from(categoryMap.values()).filter((cat) => {
+            return cat.totalCount > 0;
+          });
+
+          // Step 5 do the summary
+          const checkedCount = consolidatedItems.filter((item) => item.isChecked).length;
+
+          const summary = {
+            totalItems: consolidatedItems.length,
+            checkedItems: checkedCount,
+            recipesCount: sessionRecipes.length,
+            lastUpdated: new Date().toISOString(),
+          };
+
           set({
-            items: [],
-            categories: [],
-            summary: { totalItems: 0, checkedItems: 0, recipesCount: 0, lastUpdated: null },
+            items: consolidatedItems,
+            categories,
+            summary,
             loading: false,
           });
-          return;
-        }
-
-        // Step one : extract ingredients
-        const allIngredients = [];
-        sessionRecipes.forEach((recipe) => {
-          if (recipe.ingredients && Array.isArray(recipe.ingredients)) {
-            recipe.ingredients.forEach((ingredient) => {
-              allIngredients.push({
-                ...ingredient,
-                recipeId: recipe.id,
-                recipeName: recipe.title,
-              });
-            });
-          }
-        });
-
-        // Step 2 Consolidate by name + unit = catId
-        const ingredientMap = new Map();
-
-        allIngredients.forEach((ingredient) => {
-          const key = `${ingredient.name}|${ingredient.unit}|${ingredient.categoryId}`;
-
-          if (ingredientMap.has(key)) {
-            // Add quantity to existing
-            const existing = ingredientMap.get(key);
-            existing.totalQuantity += ingredient.quantity;
-            existing.sources.push({
-              recipeId: ingredient.recipeId,
-              recipeName: ingredient.recipeName,
-              quantity: ingredient.quantity,
-            });
-          } else {
-            // Create new
-            const itemId = `${ingredient.name.toLowerCase().replace(/\s+/g, '-')}-${ingredient.categoryId}`;
-
-            ingredientMap.set(key, {
-              id: itemId,
-              name: ingredient.name,
-              totalQuantity: ingredient.quantity,
-              unit: ingredient.unit,
-              categoryId: ingredient.categoryId,
-              isChecked: false,
-              sources: [
-                {
-                  recipeId: ingredient.recipeId,
-                  recipeName: ingredient.recipeName,
-                  quantity: ingredient.quantity,
-                },
-              ],
-            });
-          }
-        });
-
-        // Step 3 Convert Map to Array
-        const consolidatedItems = Array.from(ingredientMap.values());
-
-        const savedState = localStorage.getItem(STORAGE_KEY);
-        const savedChecks = savedState ? JSON.parse(savedState).items || {} : {};
-
-        consolidatedItems.forEach((item) => {
-          if (savedChecks[item.id] !== undefined) {
-            item.isChecked = savedChecks[item.id];
-          }
-        });
-
-        // Step 4 Group by categoryId
-        const categoryMap = new Map();
-
-        categoriesLookup.forEach((cat) => {
-          categoryMap.set(cat.id, {
-            categoryId: cat.id,
-            label: cat.label,
-            items: [],
-            checkedCount: 0,
-            totalCount: 0,
+        } catch (error) {
+          console.error('Error generating shopping list:', error);
+          set({
+            error: error.message || 'Erreur lors de la génération de la liste',
+            loading: false,
           });
-        });
+        }
+      },
 
-        consolidatedItems.forEach((item) => {
-          if (categoryMap.has(item.categoryId)) {
-            const category = categoryMap.get(item.categoryId);
-            category.items.push(item);
-            category.totalCount += 1;
-            if (item.isChecked) category.checkedCount += 1;
-          }
-        });
-
-        const categories = Array.from(categoryMap.values()).filter((cat) => {
-          return cat.totalCount > 0;
-        });
-
-        // Step 5 do the summary
-        const checkedCount = consolidatedItems.filter((item) => item.isChecked).length;
-
-        const summary = {
-          totalItems: consolidatedItems.length,
-          checkedItems: checkedCount,
-          recipesCount: sessionRecipes.length,
-          lastUpdated: new Date().toISOString(),
-        };
-
-        set({
-          items: consolidatedItems,
-          categories,
-          summary,
-          loading: false,
-        });
-      } catch (error) {
-        console.error('Error generating shopping list:', error);
-        set({
-          error: error.message || 'Erreur lors de la génération de la liste',
-          loading: false,
-        });
-      }
-    },
-
-    /**
-     * Toggle checkbox state for an item
-     * Updates both store state and localStorage
-     *
-     * @param {string} itemId - ID of the item to toggle
-     */
-    toggleItemChecked: (itemId) => {
-      set((state) => {
-        // Update items array
-        const updatedItems = state.items.map((item) =>
-          item.id === itemId ? { ...item, isChecked: !item.isChecked } : item
-        );
-
-        // Update categories array
-        const updatedCategories = state.categories.map((category) => ({
-          ...category,
-          items: category.items.map((item) =>
+      /**
+       * Toggle checkbox state for an item
+       * Updates both store state and localStorage
+       *
+       * @param {string} itemId - ID of the item to toggle
+       */
+      toggleItemChecked: (itemId) => {
+        set((state) => {
+          // Update items array
+          const updatedItems = state.items.map((item) =>
             item.id === itemId ? { ...item, isChecked: !item.isChecked } : item
-          ),
-          checkedCount: category.items.reduce((count, item) => count + (item.isChecked ? 1 : 0), 0),
-        }));
+          );
 
-        // Recalculate checked items count
-        const checkedCount = updatedItems.filter((item) => item.isChecked).length;
+          // Update categories array
+          const updatedCategories = state.categories.map((category) => {
+            const updatedCategoryItems = category.items.map((item) =>
+              item.id === itemId ? { ...item, isChecked: !item.isChecked } : item
+            );
 
-        // Save to localStorage
-        const checkedState = {};
-        updatedItems.forEach((item) => {
-          checkedState[item.id] = item.isChecked;
+            return {
+              ...category,
+              items: updatedCategoryItems,
+              checkedCount: updatedCategoryItems.reduce(
+                (count, item) => count + (item.isChecked ? 1 : 0),
+                0
+              ),
+            };
+          });
+
+          // Recalculate checked items count
+          const checkedCount = updatedItems.filter((item) => item.isChecked).length;
+
+          const checkedState = {};
+          updatedItems.forEach((item) => {
+            checkedState[item.id] = item.isChecked;
+          });
+
+          return {
+            items: updatedItems,
+            categories: updatedCategories,
+            summary: {
+              ...state.summary,
+              checkedItems: checkedCount,
+            },
+          };
         });
+      },
 
-        localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify({
-            items: checkedState,
-            lastUpdated: new Date().toISOString(),
-          })
-        );
-
-        return {
-          items: updatedItems,
-          categories: updatedCategories,
-          summary: {
-            ...state.summary,
-            checkedItems: checkedCount,
-          },
-        };
-      });
-    },
-
-    /**
-     * Reinitialises list, clears checked items
-     *  */
-    reinitializeList: () => {
-      set((state) => {
-        const reinitializedItems = state.items.map((item) => ({
-          ...item,
-          isChecked: false,
-        }));
-
-        const reinitializedCategories = state.categories.map((category) => ({
-          ...category,
-          items: category.items.map((item) => ({
+      /**
+       * Reinitialises list, clears checked items
+       *  */
+      reinitializeList: () => {
+        set((state) => {
+          const reinitializedItems = state.items.map((item) => ({
             ...item,
             isChecked: false,
-          })),
-          checkedCount: 0,
-        }));
+          }));
 
-        localStorage.removeItem(STORAGE_KEY);
+          const reinitializedCategories = state.categories.map((category) => ({
+            ...category,
+            items: category.items.map((item) => ({
+              ...item,
+              isChecked: false,
+            })),
+            checkedCount: 0,
+          }));
 
-        return {
-          items: reinitializedItems,
-          categories: reinitializedCategories,
-          summary: {
-            ...state.summary,
-            checkedItems: 0,
-          },
-        };
-      });
-    },
+          return {
+            items: reinitializedItems,
+            categories: reinitializedCategories,
+            summary: {
+              ...state.summary,
+              checkedItems: 0,
+            },
+          };
+        });
+      },
 
-    /**
-     *Clear entire list
-     */
-    clearList: () => {
-      localStorage.removeItem(STORAGE_KEY);
-      set({
-        items: [],
-        categories: [],
-        summary: { totalItems: 0, checkedItems: 0, recipesCount: 0, lastUpdated: null },
-      });
-    },
+      /**
+       *Clear entire list
+       */
+      clearList: () => {
+        set({
+          items: [],
+          categories: [],
+          summary: { totalItems: 0, checkedItems: 0, recipesCount: 0, lastUpdated: null },
+        });
+      },
 
-    /**
-     * Helper : Get summary text for UI
-     */
-    getSummaryText: () => {
-      const state = get();
-      const { recipesCount, totalItems, checkedItems } = state.summary;
-      if (totalItems === 0) {
-        return 'Sélectionner des recettes pour générer une liste';
-      }
-      return `Basée sur ${recipesCount} recettes${recipesCount > 1 ? 's' : ''} • ${checkedItems}/${totalItems} ingrédients cochés`;
-    },
-  }))
+      /**
+       * Helper : Get summary text for UI
+       */
+      getSummaryText: () => {
+        const state = get();
+        const { recipesCount, totalItems, checkedItems } = state.summary;
+        if (totalItems === 0) {
+          return 'Sélectionner des recettes pour générer une liste';
+        }
+        return `Basée sur ${recipesCount} recettes${recipesCount > 1 ? 's' : ''} • ${checkedItems}/${totalItems} ingrédients cochés`;
+      },
+    })),
+    {
+      name: 'shopping-list',
+      // eslint-disable-next-line jsdoc/require-jsdoc
+      partialize: (state) => ({
+        items: state.items,
+        categories: state.categories,
+        summary: state.summary,
+      }),
+    }
+  )
 );
 export default useShoppingListStore;

@@ -6,6 +6,9 @@
   box-shadow: var(--shadow-button-default);
   transition: var(--transition-base);
   border: 2px solid transparent;
+  width: fit-content;
+  min-width: 180px;
+  margin: auto;
 }
 
 .button:hover {

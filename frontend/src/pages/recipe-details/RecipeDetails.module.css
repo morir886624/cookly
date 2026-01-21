@@ -16,13 +16,6 @@
 .titles {
   text-align: center;
 }
-.titles h1 {
-  font-size: var(--font-size-2xl);
-  text-align: center;
-  margin: var(--spacing-3) 0;
-  padding: 0 0 var(--spacing-2) 0;
-  margin: 0;
-}
 
 .icons,
 .tags {
@@ -82,10 +75,13 @@
 
 .buttonClose,
 .favorite {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border-radius: var(--radius-full);
-  background-color: rgba(229, 221, 211, 0.8);
+  background-color: var(--color-neutral-200);
   color: var(--color-secondary-500);
-  border: none;
+
   width: var(--spacing-7);
   height: var(--spacing-7);
   padding: 0;

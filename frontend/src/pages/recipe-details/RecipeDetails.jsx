@@ -14,7 +14,9 @@ import Button from '@/components/atoms/button/Button';
 import DetailsSlider from '@/components/atoms/details-slider/DetailsSlider';
 import IngredientListItem from '@/components/atoms/ingredient-list-item/IngredientListItem';
 import { useNavigate } from 'react-router-dom';
-import { Triangle } from 'lucide-react';
+import { Triangle, Undo2 } from 'lucide-react';
+import { useSessionStore } from '@/stores/sessionStore';
+import { toast } from 'react-toastify';
 
 /**
  * RecipeDetails Page Component
@@ -46,6 +48,8 @@ const RecipeDetails = () => {
   const numericId = Number(id);
 
   const navigate = useNavigate();
+  const { addRecipeToSession } = useSessionStore();
+
   const handleClick = () => {
     navigate(`/`);
   };
@@ -89,11 +93,6 @@ const RecipeDetails = () => {
     }
   }, [recipe, loading, error, fetchRecipes]);
 
-  // ---------------------- Early returns ----------------------
-  if (loading) return <p>Loading…</p>;
-  if (error) return <p>Error: {error}</p>;
-  if (!recipe) return <p>Recipe not found.</p>;
-
   // ---------------------- Computed values ----------------------
   // eslint-disable-next-line jsdoc/require-jsdoc
   const handleInc = () => setPortions((p) => p + 1);
@@ -114,6 +113,16 @@ const RecipeDetails = () => {
   // eslint-disable-next-line jsdoc/require-jsdoc
   const handleTabChange = (tab) => setActiveTab(tab);
 
+  const handleAddRecipetoSession = () => {
+    addRecipeToSession(recipe, portions);
+    toast.info('Recette ajoutée a la session');
+  };
+
+  // ---------------------- Early returns ----------------------
+  if (loading) return <p>Chargement</p>;
+  if (error) return <p>Erreur: {error}</p>;
+  if (!recipe) return <p>Recette non trouvée</p>;
+
   // ---------------------- Render ----------------------
   return (
     <section>
@@ -131,9 +140,9 @@ const RecipeDetails = () => {
       {/* Header section */}
       <section className={styles.sectionHero}>
         <div className={styles.icons}>
-          <Button onClick={handleClick} aria-label="Close recipe" className={styles.buttonClose}>
-            X
-          </Button>
+          <button onClick={handleClick} aria-label="Close recipe" className={styles.buttonClose}>
+            <Undo2 />
+          </button>
           <Badge isOfficial={recipe.isOfficial} isApproved={recipe.isApproved} />
           <span className={styles.favorite}>
             <FavoriteHeart />
@@ -151,7 +160,7 @@ const RecipeDetails = () => {
           {/* Title */}
           <div className={styles.titles}>
             <h1>{recipe.title}</h1>
-            <p>{recipe.author?.pseudonyme}</p>
+            <p>Par {recipe.author?.pseudonyme}</p>
           </div>
 
           {/* Metadata row */}
@@ -174,18 +183,7 @@ const RecipeDetails = () => {
         </div>
 
         <div className={styles.tags}>
-          <Button
-            onClick={() =>
-              navigate('/session', {
-                state: {
-                  recipeId: recipe.id,
-                  portions: portions,
-                },
-              })
-            }
-          >
-            Ajouter à la session
-          </Button>
+          <Button onClick={handleAddRecipetoSession}>Ajouter à la session</Button>
         </div>
 
         {/* Details slider */}

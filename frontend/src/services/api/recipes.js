@@ -1,6 +1,4 @@
-// src/services/api.js
-
-const API_URL = 'http://localhost:3000'; // base URL directe
+import { API_URL } from './config';
 
 export const fetchRecipes = async () => {
   try {
