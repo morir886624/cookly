@@ -11,7 +11,7 @@
   visibility: hidden;
 }
 
-details {
+.collapsibleSection details {
   padding: var(--spacing-3);
 }
 .collapsibleSection summary {

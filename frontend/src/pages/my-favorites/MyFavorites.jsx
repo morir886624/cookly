@@ -26,6 +26,9 @@ const MyFavorites = () => {
     setSelectedFilters(filters);
   };
 
+  // TODO: à coder en vrai
+  const summary = '3 recettes en favoris';
+
   const filteredRecipes = useMemo(
     () => filterRecipes(recipes, selectedFilters),
     [recipes, selectedFilters]
@@ -41,8 +44,7 @@ const MyFavorites = () => {
       <div className={styles.myFavorites}>
         <PageHeader
           title="Mes favoris"
-          subtitle="recettes en favoris"
-          count={3}
+          subtitle={summary}
           actionButton={{
             text: "Découvrir d'autres recettes",
             // eslint-disable-next-line jsdoc/require-jsdoc

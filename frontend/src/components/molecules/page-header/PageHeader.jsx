@@ -11,7 +11,6 @@ import styles from './PageHeader.module.css';
  *
  * @param {object} props
  * @param {string} props.title - Page title (e.g., "Mes recettes")
- * @param {number} props.count - Dynamic count from API (e.g., 3)
  * @param {string} props.subtitle - Contextual subtitle (e.g., "recettes créées")
  * @param {object} [props.actionButton] - Optional action button config with { text, onClick, variant }
  *
@@ -21,7 +20,6 @@ import styles from './PageHeader.module.css';
  * <PageHeader
  *   title="Mes recettes"
  *   subtitle="recettes créées"
- *   count={3}
  *   actionButton={{
  *     text: "Créer une recette",
  *     onClick: () => navigate('/recipe-creation'),
@@ -29,18 +27,16 @@ import styles from './PageHeader.module.css';
  *   }}
  * />
  */
-const PageHeader = ({ title, subtitle, actionButton, count }) => {
-  const { onClick, text, variant = 'primary' } = actionButton || {};
+const PageHeader = ({ title, subtitle, actionButton }) => {
+  const { onClick, text, variant = 'primary', disabled } = actionButton || {};
 
   return (
     <div className={styles.pageHeader}>
       {/* EXAMPLE content - Replace with your actual component JSX */}
       <h1>{title}</h1>
-      <p>
-        {count} {subtitle}
-      </p>
+      <p>{subtitle}</p>
       {actionButton && (
-        <Button variant={variant} onClick={onClick}>
+        <Button variant={variant} onClick={onClick} disabled={disabled}>
           {' '}
           {text}
         </Button>
