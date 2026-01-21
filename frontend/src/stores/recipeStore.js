@@ -1,7 +1,7 @@
 // src/stores/recipeStore.js
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
-import { fetchFoodList, fetchTagsList } from '../services/api'; // doit retourner un array
+import { fetchRecipes, fetchTags } from '../services/api'; // doit retourner un array
 
 /**
  * Zustand store for managing recipes state.
@@ -48,7 +48,7 @@ export const useRecipeStore = create(
     fetchRecipes: async () => {
       set({ loading: true, error: null });
       try {
-        const data = await fetchFoodList();
+        const data = await fetchRecipes();
         const recipes = Array.isArray(data) ? data : (data.recipes ?? []);
 
         const normalizeRecipes = recipes.map((recipe) => ({
@@ -64,7 +64,7 @@ export const useRecipeStore = create(
 
     fetchTags: async () => {
       try {
-        const data = await fetchTagsList();
+        const data = await fetchTags();
         const tags = Array.isArray(data) ? data : (data.tags ?? []);
         const normalizedTags = tags.map((tag) => ({
           ...tag,
