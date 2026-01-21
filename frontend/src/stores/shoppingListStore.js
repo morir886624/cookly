@@ -71,6 +71,9 @@ const useShoppingListStore = create(
           const ingredientMap = new Map();
 
           allIngredients.forEach((ingredient) => {
+            // TODO: Fix duplicate key issue when same ingredient appears with different units
+            // Currently itemId only uses name + categoryId, causing duplicates if units differ
+            // Should include unit in ID generation: `${name}-${unit}-${categoryId}`gsw
             const key = `${ingredient.name}|${ingredient.unit}|${ingredient.categoryId}`;
 
             if (ingredientMap.has(key)) {
