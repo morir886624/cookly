@@ -44,3 +44,25 @@ npx prisma generate
 ```
 
 Voir [Configuration de l'environnement de travail](./docs/technique/configuration-environnement-de-travail.md) pour plus d'informations.
+
+## Troubleshooting
+
+En cas de problème après modification de la configuration, essayez les commandes suiovantes (de la moins déstructrice à laplus destructrice):
+
+```bash
+#1. Redémarrage Doux
+docker compose -f infra/docker-compose.dev.yml restart
+
+# 2. Reconstruire les Images (no-cache)
+docker compose -f infra/docker-compose.dev.yml build --no-cache
+
+# 3. Reconstruire & Redémarrer (reconstruit les images, récréé les conteneurs)
+docker compose -f infra/docker-compose.dev.yml up -d --build --no-cache
+
+# 4. Supprimer Conteneurs + Volumes, Reconstruction Complète (garde les images)
+docker compose -f infra/docker-compose.dev.yml down -v && docker compose -f infra/docker-compose.dev.yml up -d --build --no-cache
+
+# 5. Option Nucléaire (supprime TOUT ce qui est lié au projet)
+docker compose -f infra/docker-compose.dev.yml down -v && docker compose -f infra/docker-compose.dev.yml build --no-cache --force-rm && docker compose -f
+ infra/docker-compose.dev.yml up -d
+```
