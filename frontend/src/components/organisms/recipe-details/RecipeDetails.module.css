@@ -3,19 +3,31 @@
 }
 .sectionHero{
     position: relative;
-    margin-top: -0.7rem;
+    margin-top: var(--spacing-negative-4);
     background-color: var(--color-neutral-050);
-    padding: 2rem;
-    border-radius: 4% 4% 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    gap: var(--spacing-5);
+    display: grid;
 }
-.sectionHero h1{
-    font-size: 1rem;
+.heroRecette{
+    display: grid;
+    row-gap: var(--spacing-3);
+}
+.titles{
     text-align: center;
 }
-.icons, .diffRating{
+.titles h1{
+    font-size: var(--font-size-2xl);
+    text-align: center;
+    margin: var(--spacing-3) 0;
+    padding: 0 0 var(--spacing-2) 0;
+    margin: 0;
+}
+
+.icons, .tags{
     display: flex;
     justify-content: space-around;
-    margin-bottom: 1rem;
+    margin-bottom: var(--spacing-1);
 }
 .difficultyWrapper {
   grid-column: 1;
@@ -24,4 +36,73 @@
 .ratingWrapper {
   grid-column: 3;
   grid-row: 2;
+  
+}
+.tags{
+    justify-content: center;
+    gap: var(--spacing-3);
+}
+.diffRating{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: var(--spacing-3);
+    row-gap: var(--spacing-3);
+    place-items: center;
+}
+.icons{
+    padding: var(--spacing-4);
+}
+.DetailsSlider{
+    display: grid;
+    padding: var(--spacing-5) var(--spacing-4) var(--spacing-4);
+    gap: var(--spacing-2);
+    background-color: var(--color-neutral-100);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.DetailsSliderElements{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: var(--spacing-2);
+
+}
+.ingredients, .steps{
+    width: 268px;
+}
+.buttonClose, .favorite{
+    border-radius: var(--radius-full);
+    background-color: rgba(229, 221, 211, 0.8);
+    color: var( --color-secondary-500);
+    border: none;
+    width: var(--spacing-7);
+    height: var(--spacing-7);
+    padding: 0;
+    font-size: var( --font-size-2xl);
+    text-align: center;
+}
+.steps{
+    list-style: numbers;
+    padding: 0 var(--spacing-3);
+}
+.steps li{
+    margin: var(--spacing-2) var(--spacing-3);
+}
+.signaler {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-1);
+    font-family: 'Lora', serif;
+    text-decoration: underline;
+    color: var(--color-neutral-700);
+    font-weight: 600;
+    font-size: var(--font-size-lg);
+    cursor: pointer;
+}
+.triangle{
+    transform: rotate(90deg);
+    stroke: none;
+    fill: var(--color-primary-500);
+    width: 24px;
+    height: 24px;
 }
