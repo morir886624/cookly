@@ -6,7 +6,7 @@ services:
     ports:
       - "5432:5432"
     environment:
-      POSTGRES_USER: user
+      POSTGRES_USER: cookly
       POSTGRES_PASSWORD: password
       POSTGRES_DB: cookly
     volumes:
@@ -14,7 +14,7 @@ services:
       - ../backend/database/database_schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
       - ../backend/database/database_seed.sql:/docker-entrypoint-initdb.d/02-seed.sql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U user"]
+      test: ["CMD-SHELL", "pg_isready -U cookly"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -31,7 +31,8 @@ services:
       - backend-node_modules:/app/node_modules
     environment:
       - NODE_ENV=development
-      - DATABASE_URL=postgresql://user:password@postgres:5432/cookly
+      # URL pour backend -> DB dans le container (@postgres plutôt que localhost)
+      - DATABASE_URL=postgresql://cookly:password@postgres:5432/cookly
     depends_on:
       postgres:
         condition: service_healthy
