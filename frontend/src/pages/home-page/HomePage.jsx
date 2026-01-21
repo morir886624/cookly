@@ -4,6 +4,7 @@ import { useEffect, useMemo } from 'react';
 import RecipeList from '@/components/organisms/recipe-list/RecipeList';
 import Filter from '@/components/molecules/filter/Filter';
 import filterRecipes from '../../utils/filterRecipes';
+import LoadingCard from '@/components/molecules/loading-card/LoadingCard';
 
 const HomePage = () => {
   const recipes = useRecipeStore((state) => state.recipes);
@@ -30,8 +31,6 @@ const HomePage = () => {
     [recipes, selectedFilters]
   );
 
-  if (loading) return <p>Chargement…</p>;
-
   if (error) return <p>Erreur : {error}</p>;
 
   return (
@@ -41,9 +40,13 @@ const HomePage = () => {
         <h1>Découvrez nos recettes</h1>
         <p>Batch cooking simplifié : recettes + liste de courses automatique</p>
       </div>
-      <div className={styles.homepage}>
-        <RecipeList recipes={filteredRecipes} />
-      </div>
+      {loading ? (
+        <LoadingCard height={180} count={3} />
+      ) : (
+        <div className={styles.homepage}>
+          <RecipeList recipes={filteredRecipes} />
+        </div>
+      )}
     </>
   );
 };
