@@ -4,7 +4,7 @@ import MainLayout from './layouts/main-layout/MainLayout';
 import HomePage from './pages/home-page/HomePage';
 import LoginPage from './pages/login-page/LoginPage';
 import ShoppingList from './pages/shopping-list/ShoppingList';
-import RecipeDetails from './components/organisms/recipe-details/RecipeDetails';
+import RecipeDetails from './pages/recipe-details/RecipeDetails';
 import { ToastContainer } from 'react-toastify';
 import ForgotPassword from './pages/forgot-password/ForgotPassword';
 import ResetPassword from './pages/reset-password/ResetPassword';

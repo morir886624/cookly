@@ -3,7 +3,7 @@
   align-items: center;
   justify-content: space-between;
   background-color: var(--color-neutral-100);
-  padding: var(--spacing-2) var(--spacing-3);
+  padding: var(--spacing-2) 0;
   border-radius: var(--radius-md);
   gap: var(--spacing-3);
   width: 100%;
