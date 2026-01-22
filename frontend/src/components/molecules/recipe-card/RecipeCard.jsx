@@ -42,44 +42,45 @@ const RecipeCard = ({ recipe, actions, onAction, hideDetails = false, onDetailsC
       <div className={styles.photo}>
         <img src={recipe?.photoUrl} alt={recipe?.title || 'Pas de photo à afficher'}></img>
       </div>
-      <div className={styles.description}>
-        <h2 className={styles.heading}>{recipe?.title || 'Erreur de chargement'}</h2>
+      <div className={styles.core}>
+        <div className={styles.description}>
+          <h2 className={styles.heading}>{recipe?.title || 'Erreur de chargement'}</h2>
+          <div className={styles.difficultyWrapper}>
+            <DifficultyHats difficulty={recipe.declaredDifficulty} />
+          </div>
+          <div className={styles.separator}></div>
+          <div className={styles.ratingWrapper}>
+            <Rating
+              rating={recipe.averageQuality} // ← Extract from recipe
+              totalReviews={recipe.reviewCount}
+            />
+          </div>
 
-        <div className={styles.difficultyWrapper}>
-          <DifficultyHats difficulty={recipe.declaredDifficulty} />
+          {!hideDetails && (
+            <>
+              <div className={styles.favoriteWrapper}>
+                <FavoriteHeart />
+              </div>
+              <div className={styles.badgeWrapper}>
+                <Badge isOfficial={recipe.isOfficial} isSponsored={recipe.isSponsored} />
+              </div>
+            </>
+          )}
         </div>
-        <div className={styles.separator}></div>
-        <div className={styles.ratingWrapper}>
-          <Rating
-            rating={recipe.averageQuality} // ← Extract from recipe
-            totalReviews={recipe.reviewCount}
+        {actions ? (
+          <ActionsPopover
+            actions={actions}
+            entityId={recipe.id}
+            onAction={onAction}
+            isOpen={isPopoverOpen}
+            setIsOpen={setIsPopoverOpen}
           />
-        </div>
-
-        {!hideDetails && (
-          <>
-            <div className={styles.favoriteWrapper}>
-              <FavoriteHeart />
-            </div>
-            <div className={styles.badgeWrapper}>
-              <Badge isOfficial={recipe.isOfficial} isSponsored={recipe.isSponsored} />
-            </div>
-          </>
+        ) : (
+          <button onClick={handleClick} className={styles.action}>
+            <ChevronRight />
+          </button>
         )}
       </div>
-      {actions ? (
-        <ActionsPopover
-          actions={actions}
-          entityId={recipe.id}
-          onAction={onAction}
-          isOpen={isPopoverOpen}
-          setIsOpen={setIsPopoverOpen}
-        />
-      ) : (
-        <button onClick={handleClick} className={styles.action}>
-          <ChevronRight />
-        </button>
-      )}
     </div>
   );
 };

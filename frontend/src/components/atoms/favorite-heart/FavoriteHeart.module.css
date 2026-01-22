@@ -2,7 +2,9 @@
   width: var(--touch-target);
   height: var(--touch-target);
   color: var(--color-primary-500);
-  place-items: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .favoriteheart.filled {
