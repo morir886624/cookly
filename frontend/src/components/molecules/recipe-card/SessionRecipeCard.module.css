@@ -1,18 +1,27 @@
 .sessionRecipeCard {
-  padding: var(--spacing-2) var(--spacing-3);
+  padding-right: var(--spacing-3);
   background-color: var(--color-neutral-200);
   display: flex;
+  gap: var(--spacing-4);
   align-items: center;
-  justify-content: space-evenly;
+  justify-content: space-between;
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-card);
   transition: all var(--transition-slow);
+  border: 1px solid var(--color-neutral-300);
+
+}
+
+.core {
+  flex: 1;
+  align-items: center;
+
 }
 
 
 .photo {
-  width: 60px;
-  height: 60px;
+  width: max(var(--recipe-card-mobile-min-width), 20%);
+  height: 100%;
   border-radius: var(--radius-sm);
   overflow: hidden;
 }
@@ -24,9 +33,14 @@
 }
 
 .heading {
-  grid-column: 1 / span 3;
-  grid-row: 1;
   text-align: center;
+}
+
+.core {
+  padding: var(--spacing-3) 0;
+  display: flex;
+  justify-content: space-evenly;
+
 }
 
 .action {
@@ -51,5 +65,26 @@
 .removing {
   transform: translateX(-100%);
   opacity: 0;
+}
+
+@media screen and (min-width: 768px) {
+  .sessionRecipeCard {
+    flex-direction: column;
+    padding-right: 0;
+    gap: var(--spacing-3);
+  }
+
+  .core {
+    padding-right: var(--spacing-4);
+    padding-left: var(--spacing-4);
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .photo {
+    width: 100%;
+    height: var(--recipe-card-tablet-height);
+  }
+
 
 }

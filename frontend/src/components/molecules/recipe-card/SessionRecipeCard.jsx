@@ -52,17 +52,19 @@ const SessionRecipeCard = ({ recipe, portions, onPortionChange, onRemove }) => {
       <div className={styles.photo}>
         <img src={recipe?.photoUrl} alt={recipe?.title || 'Pas de photo à afficher'}></img>
       </div>
-      <div className={styles.description}>
-        <h2 className={styles.heading}>{recipe?.title || 'Erreur de chargement'}</h2>
-        <PortionsCounter
-          portions={portions}
-          onDecrement={handleDecrement}
-          onIncrement={handleIncrement}
-        />
+      <div className={styles.core}>
+        <div className={styles.description}>
+          <h2 className={styles.heading}>{recipe?.title || 'Erreur de chargement'}</h2>
+          <PortionsCounter
+            portions={portions}
+            onDecrement={handleDecrement}
+            onIncrement={handleIncrement}
+          />
+        </div>
+        <button onClick={handleRemove} className={styles.action}>
+          <X />
+        </button>
       </div>
-      <button onClick={handleRemove} className={styles.action}>
-        <X />
-      </button>
     </div>
   );
 };
