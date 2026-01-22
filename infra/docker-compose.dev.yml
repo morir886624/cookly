@@ -1,6 +1,6 @@
 name: cookly-local
 services:
-  #  PostrgeSQL database
+  #  PostgreSQL database
   postgres:
     image: postgres:17-alpine
     ports:
@@ -13,6 +13,8 @@ services:
       - postgres-data:/var/lib/postgresql/data
       - ../backend/database/database_schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
       - ../backend/database/database_seed.sql:/docker-entrypoint-initdb.d/02-seed.sql
+    networks:
+      - cookly-network # ← Ajouté
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U cookly"]
       interval: 5s
@@ -31,21 +33,40 @@ services:
       - backend-node_modules:/app/node_modules
     environment:
       - NODE_ENV=development
-      # URL pour backend -> DB dans le container (@postgres plutôt que localhost)
       - DATABASE_URL=postgresql://cookly:password@postgres:5432/cookly
+      - SMTP_HOST=mailpit # ← Ajouté
+      - SMTP_PORT=1025 # ← Ajouté
+    networks:
+      - cookly-network # ← Ajouté
     depends_on:
       postgres:
         condition: service_healthy
+      mailpit: # ← Ajouté
+        condition: service_started
+
   # Service pour le mock-api
   mock-api:
     build:
       context: ../mock-api
       dockerfile: Dockerfile
     ports:
-      - "3000:3000" # port_machine:port_conteneur
+      - "3000:3000"
     volumes:
       - ../mock-api:/app
       - mock-api-node_modules:/app/node_modules
+    networks:
+      - cookly-network # ← Ajouté
+
+  # Service pour le mail dev
+  mailpit: # ← Corrigé (tu avais écrit "maiplpit")
+    image: axllent/mailpit:latest
+    container_name: cookly-mailpit
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    networks:
+      - cookly-network
+
   # Service pour le frontend
   frontend:
     build:
@@ -54,17 +75,21 @@ services:
     ports:
       - "5173:5173"
     volumes:
-      # Pour le hot reload : monter le code source
       - ../frontend:/app
       - react-node_modules:/app/node_modules
     environment:
-      # URL de l'API depuis le conteneur frontend
       - VITE_API_URL=http://mock-api:3000
-
+    networks:
+      - cookly-network # ← Ajouté
     depends_on:
       - mock-api
+
 volumes:
   react-node_modules:
   mock-api-node_modules:
   backend-node_modules:
   postgres-data:
+
+networks:
+  cookly-network:
+    driver: bridge
