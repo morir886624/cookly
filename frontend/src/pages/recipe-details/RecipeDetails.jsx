@@ -3,6 +3,7 @@ import styles from './RecipeDetails.module.css';
 import { useEffect, useState } from 'react';
 import { NavLink, useParams } from 'react-router-dom';
 import { useRecipeStore } from '@/stores/recipeStore';
+import { useReviewStore } from '@/stores/reviewStore';
 import FavoriteHeart from '@/components/atoms/favorite-heart/FavoriteHeart';
 import Badge from '@/components/atoms/badge/Badge';
 import DifficultyHats from '@/components/atoms/difficulty-hats/DifficultyHats';
@@ -14,34 +15,15 @@ import Button from '@/components/atoms/button/Button';
 import DetailsSlider from '@/components/atoms/details-slider/DetailsSlider';
 import IngredientListItem from '@/components/atoms/ingredient-list-item/IngredientListItem';
 import { useNavigate } from 'react-router-dom';
+
 import { Triangle, Undo2 } from 'lucide-react';
 import { useSessionStore } from '@/stores/sessionStore';
 import { toast } from 'react-toastify';
+import ReviewCard from '@/components/molecules/recipe-review/ReviewCard';
+
 
 /**
  * RecipeDetails Page Component
- *
- * Displays the full details of a recipe, including:
- * - Hero image
- * - Tags, title, author
- * - Metadata (portions, preparation time, difficulty, rating)
- * - A tabbed interface for ingredients, steps, and reviews
- *
- * Core behaviors:
- * - Retrieves recipe ID from URL via `useParams`
- * - Loads recipes from the global store if missing
- * - Manages portion scaling
- * - Manages active tab state (ingredients | steps | reviews)
- *
- * Local State:
- * @state {number} portions - Current number of servings displayed
- * @state {'ingredients'|'etapes'|'avis'} activeTab - Currently selected tab
- *
- * @returns {JSX.Element} The complete recipe details page
- *
- * @example
- * // Route usage:
- * <Route path="/recipe/:id" element={<RecipeDetails />} />
  */
 const RecipeDetails = () => {
   const { id } = useParams();
@@ -54,25 +36,37 @@ const RecipeDetails = () => {
     navigate(`/`);
   };
 
-  // ---------------------- Store slices (hooks must remain unconditional) ----------------------
+  // ---------------------- Recipe Store ----------------------
   const recipes = useRecipeStore((s) => s.recipes);
   const tags = useRecipeStore((s) => s.tags);
   const loading = useRecipeStore((s) => s.loading);
   const error = useRecipeStore((s) => s.error);
   const fetchRecipes = useRecipeStore((s) => s.fetchRecipes);
 
+  // ---------------------- Review Store ----------------------
+  const reviewsByRecipe = useReviewStore((s) => s.reviewsByRecipe);
+  const reviewsLoading = useReviewStore((s) => s.loading);
+  const reviewsError = useReviewStore((s) => s.error);
+  const fetchReviews = useReviewStore((s) => s.fetchReviews);
+  const clearError = useReviewStore((s) => s.clearError);
+
   // Find the current recipe
   const recipe = recipes.find((r) => Number(r.id) === numericId);
+
+  // Get reviews for this recipe
+  const reviews = reviewsByRecipe[numericId] || [];
+
+  // Debug: Log reviews data
+  console.log('Recipe ID:', numericId);
+  console.log('Reviews from store:', reviews);
+  console.log('Reviews loading:', reviewsLoading);
+  console.log('Reviews error:', reviewsError);
 
   // ---------------------- Local state ----------------------
   const [portions, setPortions] = useState(() =>
     Number.isFinite(recipe?.defaultServings) ? recipe.defaultServings : 1
   );
 
-  /**
-   * Active tab for the details slider.
-   * Allowed values: 'ingredients' | 'etapes' | 'avis'
-   */
   const [activeTab, setActiveTab] = useState('ingredients');
 
   /**
@@ -85,7 +79,6 @@ const RecipeDetails = () => {
 
   /**
    * Fetch recipes if the user lands directly on this page
-   * and the store is still empty.
    */
   useEffect(() => {
     if (!recipe && !loading && !error) {
@@ -93,13 +86,27 @@ const RecipeDetails = () => {
     }
   }, [recipe, loading, error, fetchRecipes]);
 
+
+  /**
+   * Fetch reviews when the "avis" tab is activated
+   */
+  useEffect(() => {
+    if (activeTab === 'avis' && numericId) {
+      console.log('Fetching reviews for recipe:', numericId);
+      fetchReviews(numericId);
+    }
+  }, [activeTab, numericId, fetchReviews]);
+
+  // ---------------------- Early returns ----------------------
+  if (loading) return <p>Loading…</p>;
+  if (error) return <p>Error: {error}</p>;
+  if (!recipe) return <p>Recipe not found.</p>;
+
+
   // ---------------------- Computed values ----------------------
-  // eslint-disable-next-line jsdoc/require-jsdoc
   const handleInc = () => setPortions((p) => p + 1);
-  // eslint-disable-next-line jsdoc/require-jsdoc
   const handleDec = () => setPortions((p) => (p > 1 ? p - 1 : 1));
 
-  // eslint-disable-next-line jsdoc/require-jsdoc
   const formatMinutes = (m) => `${Number(m ?? 0)} min`;
   const preparationTimeStr = formatMinutes(recipe.preparationTime);
 
@@ -108,10 +115,10 @@ const RecipeDetails = () => {
       ? tags.filter((t) => recipe.tagIds.includes(t.id))
       : [];
 
-  const totalTime = (recipe.preparationTime ?? 0) + (recipe.cookingTime ?? 0);
-
-  // eslint-disable-next-line jsdoc/require-jsdoc
-  const handleTabChange = (tab) => setActiveTab(tab);
+  const handleTabChange = (tab) => {
+    console.log('Tab changed to:', tab);
+    setActiveTab(tab);
+  };
 
   const handleAddRecipetoSession = () => {
     addRecipeToSession(recipe, portions);
@@ -153,7 +160,7 @@ const RecipeDetails = () => {
           {/* Tags */}
           <div className={styles.tags}>
             {recipeTags.map((t) => (
-              <Tag key={t.id} label={t.label} isActive={false} onClick={() => {}} />
+              <Tag key={t.id} label={t.label} isActive={false} onClick={() => { }} />
             ))}
           </div>
 
@@ -220,16 +227,54 @@ const RecipeDetails = () => {
                 </ol>
               </section>
             )}
-            {/* TODO: Replace this placeholder with real review rendering
-              once recipe.reviews is available from the API */}
+
+            {/* Reviews tab */}
             {activeTab === 'avis' && (
-              <section>
-                <p>Aucun avis pour le moment.</p>
-              </section>
+              <>
+                <Button variant='secondary'>Je donne mon avis</Button>
+                <section className={styles.reviews}>
+
+                  {/* Error message */}
+                  {reviewsError && (
+                    <div className={styles.reviewsError}>
+                      <p>{reviewsError}</p>
+                      <button onClick={clearError}>Fermer</button>
+                    </div>
+                  )}
+
+                  {/* Loading state */}
+                  {reviewsLoading && (
+                    <p className={styles.reviewsLoading}>Chargement des avis...</p>
+                  )}
+
+                  {/* Empty state (only when NOT loading) */}
+                  {!reviewsLoading && !reviewsError && reviews.length === 0 && (
+                    <p className={styles.noReviews}>Aucun avis pour le moment.</p>
+                  )}
+
+                  {/* Reviews list */}
+                  {!reviewsLoading && reviews.length > 0 && (
+                    <div className={styles.reviewsList}>
+                      {reviews.map((review) => {
+                        return (
+                          <ReviewCard
+                            key={review.id}
+                            id={review.id}
+                            author={recipe.author?.pseudonyme || recipe.author?.name || 'Utilisateur'}
+                            createdAt={review.createdAt}
+                            rating={review.qualityRating || 0}
+                            difficulty={review.perceivedDifficulty || 0}
+                            comment={review.commentText || ''}
+                          />
+                        );
+                      })}
+                    </div>
+                  )}
+                </section>
+              </>
             )}
           </div>
-          {/* TODO: Replace this NavLink with the real report page
-              once the /signaler/:id route is fully implemented */}
+
           <div className={styles.signaler}>
             <Triangle className={styles.triangle} />
             <NavLink to={`/signaler/${recipe.id}`}>Signaler cette recette</NavLink>

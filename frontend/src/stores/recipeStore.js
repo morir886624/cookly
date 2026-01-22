@@ -1,7 +1,7 @@
 // src/stores/recipeStore.js
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
-import { fetchRecipes, fetchTags } from '../services/api'; // doit retourner un array
+import { fetchRecipes, fetchTags } from '../services/api';
 
 /**
  * Zustand store for managing recipes state.

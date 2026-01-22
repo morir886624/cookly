@@ -1,0 +1,23 @@
+.stars {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.starIcon {
+  width: 18px;
+  height: 18px;
+  cursor: default;
+  stroke: none;
+  transition: transform 0.15s ease;
+}
+
+.starIcon.filled {
+  fill: var(--color-primary-500);
+  color: var(--color-primary-500);
+}
+
+.starIcon.empty {
+  fill: none;
+  color: var(--color-primary-500);
+}
