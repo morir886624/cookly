@@ -33,7 +33,7 @@ const RecipeDetails = () => {
   const { addRecipeToSession } = useSessionStore();
 
   const handleClick = () => {
-    navigate(`/`);
+    navigate(-1);
   };
 
   // ---------------------- Recipe Store ----------------------

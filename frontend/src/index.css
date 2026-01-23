@@ -164,7 +164,6 @@ body {
   font-size: var(--font-size-base);
   line-height: 1.6;
   color: var(--color-neutral-600);
-  color: var(--color-neutral-600);
   background-color: var(--color-neutral-050);
   min-height: 100dvh;
 }

@@ -12,6 +12,7 @@ import Profile from './pages/profile/Profile';
 import MyRecipes from './pages/my-recipes/MyRecipes';
 import MyFavorites from './pages/my-favorites/MyFavorites';
 import Session from './pages/session/Session';
+import ProtectedRoute from './routes/ProtectedRoute';
 
 /**
  *Application starting point
@@ -30,12 +31,47 @@ function App() {
           <Route path="/recipes/:id" element={<RecipeDetails />} />
           <Route path="/session" element={<Session />} />
           {/* Authentification */}
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route
+            path="/forgot-password"
+            element={
+              <ProtectedRoute>
+                <ForgotPassword />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/reset-password"
+            element={
+              <ProtectedRoute>
+                <ResetPassword />
+              </ProtectedRoute>
+            }
+          />
           {/* Profile */}
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/my-recipes" element={<MyRecipes />} />
-          <Route path="/favorites" element={<MyFavorites />} />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <Profile />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/my-recipes"
+            element={
+              <ProtectedRoute>
+                <MyRecipes />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/favorites"
+            element={
+              <ProtectedRoute>
+                <MyFavorites />
+              </ProtectedRoute>
+            }
+          />
         </Route>
       </Routes>
       <ToastContainer

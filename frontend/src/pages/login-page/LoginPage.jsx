@@ -54,7 +54,7 @@ const LoginPage = () => {
   return (
     <div className={styles.loginpage}>
       <h1>Connexion</h1>
-      <form className={styles.loginForm}>
+      <form className={styles.loginForm} onSubmit={handleLogin}>
         <FormGroup
           id="email"
           type="email"

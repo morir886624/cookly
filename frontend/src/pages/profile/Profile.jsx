@@ -42,7 +42,7 @@ const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
   const [pendingReportsCount, setPendingReportsCount] = useState(1);
   const [usersDefaultServings, setUsersDefaultServings] = useState(defaultServings);
   const navigate = useNavigate();
-  const { logoutUser, isAuthenticated } = useLoginStore();
+  const { logoutUser } = useLoginStore();
   useEffect(() => {
     const isModerator = user?.role === 'moderator' || user?.role === 'administrator';
     if (isModerator) {
@@ -53,21 +53,15 @@ const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
       fetchPendingReports();
     }
   }, [user]);
-  
-  useEffect(() => {
-    if (!isAuthenticated) {
-      toast.info('Déconnexion');
-      navigate('/');
-    }
-  }, [isAuthenticated, navigate]);
 
   const isModerator = user?.role === 'moderator' || user?.role === 'admin';
   const showModeratorBanner = isModerator && pendingReportsCount > 0;
 
-  const handleLogout = (e) => {
-    e.preventDefault();
-    logoutUser()
-  }
+  const handleLogout = () => {
+    logoutUser();
+    toast.info('Vous êtes déconnectés.');
+    navigate('/');
+  };
   return (
     <div className={styles.profile}>
       {showModeratorBanner && (
@@ -150,7 +144,9 @@ const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
         <Button variant="secondary"> Modération</Button>
       </div>
       <div className={styles.logoutWrapper}>
-        <Button variant="logout" onClick={handleLogout}>Se déconnecter</Button>
+        <Button variant="logout" type="button" onClick={handleLogout}>
+          Se déconnecter
+        </Button>
       </div>
     </div>
   );
