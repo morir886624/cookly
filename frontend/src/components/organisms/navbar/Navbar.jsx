@@ -1,8 +1,10 @@
 import { NavLink } from 'react-router-dom';
 import { House, ScrollText, ShoppingCart, User } from 'lucide-react';
 import styles from './NavBar.module.css';
+import { useLoginStore } from '../../../stores/loginStore';
 
 const Navbar = () => {
+  const { isAuthenticated } = useLoginStore();
   return (
     <div className={styles.navbar}>
       <header className={styles.logo}>
@@ -46,15 +48,27 @@ const Navbar = () => {
             </NavLink>
           </li>
           <li>
-            <NavLink
-              to="/profile"
-              className={({ isActive }) =>
-                isActive ? `${styles['nav-link']} ${styles.active}` : `${styles['nav-link']}`
-              }
-            >
-              <User size={24} className={`${styles['nav-icon']} icon`} />
-              <p className="caption">Profil</p>
-            </NavLink>
+            {isAuthenticated ? (
+              <NavLink
+                to="/profile"
+                className={({ isActive }) =>
+                  isActive ? `${styles['nav-link']} ${styles.active}` : `${styles['nav-link']}`
+                }
+              >
+                <User size={24} className={`${styles['nav-icon']} icon`} />
+                <p className="caption">Profil</p>
+              </NavLink>
+            ) : (
+              <NavLink
+                to="/login"
+                className={({ isActive }) =>
+                  isActive ? `${styles['nav-link']} ${styles.active}` : `${styles['nav-link']}`
+                }
+              >
+                <User size={24} className={`${styles['nav-icon']} icon`} />
+                <p className="caption">Connexion</p>
+              </NavLink>
+            )}
           </li>
           <li className={styles.hidden}></li>
           <li className={styles.hidden}></li>
