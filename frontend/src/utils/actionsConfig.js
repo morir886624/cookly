@@ -15,3 +15,9 @@ export const ADMIN_ACTIONS = {
   ingredient: ['Modifier', 'Supprimer'],
   recipe: ['Valider', 'Supprimer', 'Badge'],
 };
+
+export const USER_ACTIONS_BY_ROLE = {
+  user: ['Promouvoir modérateur', 'Suspendre', 'Bannir définitivement'],
+  moderator: ['Rétrograder membre', 'Suspendre', 'Bannir définitivement'],
+  admin: ['Suspendre'],
+};

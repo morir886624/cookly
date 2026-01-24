@@ -14,7 +14,7 @@ services:
       - ../backend/database/database_schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
       - ../backend/database/database_seed.sql:/docker-entrypoint-initdb.d/02-seed.sql
     networks:
-      - cookly-network # ← Ajouté
+      - cookly-network
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U cookly"]
       interval: 5s
@@ -34,14 +34,14 @@ services:
     environment:
       - NODE_ENV=development
       - DATABASE_URL=postgresql://cookly:password@postgres:5432/cookly
-      - SMTP_HOST=mailpit # ← Ajouté
-      - SMTP_PORT=1025 # ← Ajouté
+      - SMTP_HOST=mailpit
+      - SMTP_PORT=1025
     networks:
-      - cookly-network # ← Ajouté
+      - cookly-network
     depends_on:
       postgres:
         condition: service_healthy
-      mailpit: # ← Ajouté
+      mailpit:
         condition: service_started
 
   # Service pour le mock-api
@@ -55,10 +55,10 @@ services:
       - ../mock-api:/app
       - mock-api-node_modules:/app/node_modules
     networks:
-      - cookly-network # ← Ajouté
+      - cookly-network
 
   # Service pour le mail dev
-  mailpit: # ← Corrigé (tu avais écrit "maiplpit")
+  mailpit:
     image: axllent/mailpit:latest
     container_name: cookly-mailpit
     ports:
@@ -80,7 +80,7 @@ services:
     environment:
       - VITE_API_URL=http://mock-api:3000
     networks:
-      - cookly-network # ← Ajouté
+      - cookly-network
     depends_on:
       - mock-api
 

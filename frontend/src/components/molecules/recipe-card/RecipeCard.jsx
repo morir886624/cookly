@@ -6,7 +6,6 @@ import FavoriteHeart from '@/components/atoms/favorite-heart/FavoriteHeart';
 import Badge from '@/components/atoms/badge/Badge';
 import { useNavigate } from 'react-router-dom';
 import ActionsPopover from '../actions-popover/ActionsPopover';
-import { useEffect, useState } from 'react';
 //TODO: Check logic for choosibng declared vs perceived difficulty
 
 /**
@@ -25,18 +24,12 @@ import { useEffect, useState } from 'react';
  *
  * @returns {JSX.Element} Recipe card
  */
-const RecipeCard = ({ recipe, actions, onAction, hideDetails = false, onDetailsClose }) => {
+const RecipeCard = ({ recipe, actions, onAction, hideDetails = false, closeSignal }) => {
   const navigate = useNavigate();
   const handleClick = () => {
     navigate(`/recipes/${recipe.id}`);
   };
 
-  const [isPopoverOpen, setIsPopoverOpen] = useState(false);
-  useEffect(() => {
-    // TODO: keep an eye on iy
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setIsPopoverOpen(false);
-  }, [onDetailsClose]);
   return (
     <div className={styles.recipecard}>
       <div className={styles.photo}>
@@ -72,8 +65,7 @@ const RecipeCard = ({ recipe, actions, onAction, hideDetails = false, onDetailsC
             actions={actions}
             entityId={recipe.id}
             onAction={onAction}
-            isOpen={isPopoverOpen}
-            setIsOpen={setIsPopoverOpen}
+            closeSignal={closeSignal}
           />
         ) : (
           <button onClick={handleClick} className={styles.action}>

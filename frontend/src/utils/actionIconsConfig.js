@@ -1,4 +1,15 @@
-import { Eye, Trash2, EyeOff, Flag, CheckCircle, Ban, Pencil, TriangleAlert } from 'lucide-react';
+import {
+  Eye,
+  Trash2,
+  EyeOff,
+  Flag,
+  CheckCircle,
+  Ban,
+  Pencil,
+  TriangleAlert,
+  MoveUp,
+  MoveDown,
+} from 'lucide-react';
 
 /**
  * Maps action labels to Lucide icons and colors
@@ -14,4 +25,9 @@ export const ACTION_ICONS = {
   Corriger: { icon: TriangleAlert, color: 'var(--color-warning-500)', size: 24 },
   Valider: { icon: CheckCircle, color: 'var(--color-success-500)', size: 24 },
   Bannir: { icon: Ban, color: 'var(--color-error-500)', size: 24 },
+  'Promouvoir admin': { icon: MoveUp, color: 'var(--color-success-500', size: 24 },
+  'Promouvoir modérateur': { icon: MoveUp, color: 'var(--color-success-500', size: 24 },
+  'Rétrograder membre': { icon: MoveDown, color: 'var(--color-error-500', size: 24 },
+  Suspendre: { icon: TriangleAlert, color: 'var(--color-warning-500', size: 24 },
+  'Bannir définitivement': { icon: Ban, color: 'var(--color-error-500', size: 24 },
 };

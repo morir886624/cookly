@@ -6,7 +6,7 @@ import { useState, useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import FormGroup from '@/components/molecules/form-group/FormGroup';
 
-9; /**
+/**
  * LoginPage Component
  *
  * Authentication page providing login and registration forms.

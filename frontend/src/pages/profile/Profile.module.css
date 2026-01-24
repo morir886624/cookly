@@ -10,6 +10,7 @@
   margin-left: 1.5rem;
   padding-left: 1.5rem;
 }
+
 .profile h2:last-child {
   margin-bottom: var(--spacing-4);
 }
@@ -28,11 +29,13 @@
   color: var(--color-warning-500);
   gap: var(--spacing-2);
 }
+
 .heading {
   display: flex;
   gap: var(--spacing-2);
   margin-bottom: var(--spacing-4);
 }
+
 .buttonWrapper {
   width: fit-content;
   align-self: center;
@@ -42,7 +45,7 @@
 .container {
   width: 100%;
   max-width: clamp(320px, 100%, 600px);
-  padding: var(--spacing-4) var(--spacing-3);
+  padding: var(--spacing-4) clamp(var(--spacing-3), 5vw, var(--spacing-8));
   margin-bottom: var(--spacing-8);
   background-color: var(--color-neutral-100);
   display: flex;
@@ -50,6 +53,7 @@
   box-shadow: var(--shadow-card);
   border-radius: var(--radius-sm);
 }
+
 .header {
   display: flex;
   align-items: flex-start;
@@ -64,6 +68,7 @@
   display: flex;
   justify-content: space-between;
 }
+
 .avatar {
   width: var(--avatar-mobile);
   height: var(--avatar-mobile);
@@ -103,6 +108,7 @@
 .profile details {
   padding: var(--spacing-3);
 }
+
 .profile summary {
   display: flex;
   align-items: flex-start;
@@ -132,9 +138,10 @@
   padding: var(--spacing-4) 0;
 }
 
-.actions > * {
+.actions>* {
   justify-self: center;
 }
+
 .actions :nth-child(3) {
   justify-self: center;
   grid-column: span 2;

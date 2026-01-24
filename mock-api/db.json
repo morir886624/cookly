@@ -20,7 +20,7 @@
       "surname": "Dupont",
       "pseudonyme": "ChefMarie",
       "email": "marie@example.com",
-      "roleId": 2,
+      "roleId": 1,
       "isActive": true,
       "createdAt": "2025-01-05T10:00:00Z"
     },

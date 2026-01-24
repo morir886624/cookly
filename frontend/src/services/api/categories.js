@@ -1,8 +1,8 @@
-import { API_URL } from './config';
+import { API_URL_MOCK } from './config';
 
 export const fetchCategories = async () => {
   try {
-    const response = await fetch(`${API_URL}/categories`, {
+    const response = await fetch(`${API_URL_MOCK}/categories`, {
       method: 'GET',
       headers: {
         Accept: 'application/json',

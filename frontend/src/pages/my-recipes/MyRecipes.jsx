@@ -2,14 +2,13 @@ import PageHeader from '@/components/molecules/page-header/PageHeader';
 import styles from './MyRecipes.module.css';
 import Filter from '@/components/molecules/filter/Filter';
 import { useRecipeStore } from '@/stores/recipeStore';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import CollapsibleSection from '@/components/molecules/collapsible-section/CollapsibleSection';
-import RecipeCard from '@/components/molecules/recipe-card/RecipeCard';
 import { RECIPE_ACTIONS } from '../../utils/actionsConfig';
 import useRecipeActions from '@/hooks/useRecipeActions';
 import { getStatusString } from '@/utils/statusMapping';
 import RecipeSection from '@/components/organisms/recipe-section/RecipeSection';
+import filterRecipes from '@/utils/filterRecipes';
 const MyRecipes = () => {
   const tags = useRecipeStore((state) => state.tags);
   const fetchRecipes = useRecipeStore((state) => state.fetchRecipes);

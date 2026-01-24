@@ -29,16 +29,7 @@ import { useLoginStore } from '@/stores/loginStore';
  * @todo Enable real user data from useLoginStore when auth is fully implemented
  */
 const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
-  // Données test
-  const user = {
-    pseudonyme: 'Jean Dupont',
-    email: 'jean@gamil.com',
-    role: 'admin',
-    avatar: 'https://picsum.photos/200/300',
-  };
-
-  // TODO: get real const back on
-  // const { user } = useLoginStore();
+  const { user } = useLoginStore();
   const [pendingReportsCount, setPendingReportsCount] = useState(1);
   const [usersDefaultServings, setUsersDefaultServings] = useState(defaultServings);
   const navigate = useNavigate();
@@ -81,7 +72,13 @@ const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
       <header className={styles.container}>
         <div className={styles.user}>
           <div className={styles.avatar}>
-            <img src={user?.avatar} alt={`Photo de ${user?.pseudonyme}`} />
+            <img
+              src={
+                user?.avatar ||
+                'https://upload.wikimedia.org/wikipedia/commons/6/63/Man_Silhouette2.jpg'
+              }
+              alt={`Photo de ${user?.pseudonyme}`}
+            />
           </div>
           <div className={styles.info}>
             <h1>{user?.pseudonyme}</h1>

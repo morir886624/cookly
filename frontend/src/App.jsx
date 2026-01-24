@@ -13,6 +13,7 @@ import MyRecipes from './pages/my-recipes/MyRecipes';
 import MyFavorites from './pages/my-favorites/MyFavorites';
 import Session from './pages/session/Session';
 import ProtectedRoute from './routes/ProtectedRoute';
+import UserManagement from './pages/user-management/UserManagement';
 
 /**
  *Application starting point
@@ -69,6 +70,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <MyFavorites />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/user-management"
+            element={
+              <ProtectedRoute requiredRole={1}>
+                <UserManagement />
               </ProtectedRoute>
             }
           />
