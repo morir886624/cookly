@@ -5,7 +5,7 @@ import prettier from 'eslint-config-prettier';
 export default [
   // Ignore node_modules
   {
-    ignores: ['node_modules'],
+    ignores: ['node_modules', '**/__tests__/*'],
   },
 
   // Global config

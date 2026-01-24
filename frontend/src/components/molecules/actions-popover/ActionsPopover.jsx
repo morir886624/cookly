@@ -1,28 +1,23 @@
 import { EllipsisVertical } from 'lucide-react';
 import { ACTION_ICONS } from '../../../utils/actionIconsConfig';
 import styles from './ActionsPopover.module.css';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /**
  * Generic dropdown menu for contextual actions (3-dots menu)
- *
- * Renders a popover with action buttons. Actions are determined by parent
- * based on entity type and status (recipe, user, ingredient, etc).
- *
- * Closes when:
- * - User clicks an action
- * - User clicks outside the popover
- * - Parent details element closes
- *
+ * Self-manages open/close state. Closes when:
+ * User clicks an action
+ * User clicks outside the popover
+ * closeSignal prop changes (parent requests close)
  * @param {object} props
  * @param {string[]} props.actions - Array of action labels (e.g., ['Modifier', 'Supprimer'])
  * @param {number} props.entityId - ID of the entity (recipe/user/ingredient)
  * @param {function} props.onAction - Callback: onAction(actionLabel, entityId)
- * @param {boolean} props.isOpen - Whether popover is open
- * @param {function} props.setIsOpen - Function to set popover open state
+ * @param {number} [props.closeSignal] - Change this to close popover externally
  * @returns {JSX.Element|null} Popover menu or null if no actions
  */
-const ActionsPopover = ({ actions, entityId, onAction, isOpen, setIsOpen }) => {
+const ActionsPopover = ({ actions, entityId, onAction, closeSignal }) => {
+  const [isOpen, setIsOpen] = useState(false);
   const popoverRef = useRef(null);
 
   // Close on click outside
@@ -37,7 +32,12 @@ const ActionsPopover = ({ actions, entityId, onAction, isOpen, setIsOpen }) => {
 
     document.addEventListener('click', handleClickOutside);
     return () => document.removeEventListener('click', handleClickOutside);
-  }, [isOpen, setIsOpen]);
+  }, [isOpen]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setIsOpen(false);
+  }, [closeSignal]);
 
   if (!actions || actions.length === 0) return null;
 

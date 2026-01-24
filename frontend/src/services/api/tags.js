@@ -1,8 +1,8 @@
-const API_URL = 'http://localhost:3000'; // base URL directe
+const API_URL_MOCK = 'http://localhost:3000'; // base URL directe
 
 export const fetchTags = async () => {
   try {
-    const response = await fetch(`${API_URL}/tags`, {
+    const response = await fetch(`${API_URL_MOCK}/tags`, {
       method: 'GET',
       headers: {
         Accept: 'application/json',

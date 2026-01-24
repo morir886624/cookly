@@ -3,7 +3,7 @@
   flex-direction: column;
 }
 
-.shoppingList > :first-child {
+.shoppingList> :first-child {
   margin: var(--spacing-5) var(--spacing-4);
 }
 
@@ -49,6 +49,7 @@
 .shoppingList details {
   padding: var(--spacing-3);
 }
+
 .shoppingList summary {
   display: flex;
   align-items: flex-start;
@@ -65,7 +66,7 @@
   transform: rotate(90deg);
 }
 
-details[open] summary svg {
+.shoppingList details[open] summary svg {
   transform: rotate(180deg);
 }
 

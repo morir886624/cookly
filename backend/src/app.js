@@ -1,7 +1,7 @@
 import express from 'express';
 import env from './config/env.js';
 import cors from 'cors';
-import apiRouter from './routes/_index.js';
+import apiRouter from './routes/index.js';
 const app = express();
 const PORT = env.PORT;
 

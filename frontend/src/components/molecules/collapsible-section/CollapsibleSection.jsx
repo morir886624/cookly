@@ -26,7 +26,7 @@ const CollapsibleSection = ({ title, count, children, onClose }) => {
         <h2>{`${title} (${count})`}</h2>
         <Triangle />
       </summary>
-      {children}
+      <div className={styles.list}>{children}</div>
     </details>
   );
 };

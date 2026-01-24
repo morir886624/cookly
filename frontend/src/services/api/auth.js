@@ -1,12 +1,12 @@
 // src/services/auth.js
-import { API_URL } from './config';
+import { API_URL_MOCK } from './config';
 
 /**
  * Connexion FAKE via json-server
  */
 export const login = async ({ email, password }) => {
   try {
-    const response = await fetch(`${API_URL}/users?email=${email}&password=${password}`);
+    const response = await fetch(`${API_URL_MOCK}/users?email=${email}&password=${password}`);
 
     if (!response.ok) {
       throw new Error('Erreur serveur');
@@ -39,7 +39,7 @@ export const register = async ({ email, password }) => {
   try {
     const normalizedEmail = email.trim().toLowerCase();
     // Vérifier si l'utilisateur existe déjà
-    const check = await fetch(`${API_URL}/users?email=${normalizedEmail}`);
+    const check = await fetch(`${API_URL_MOCK}/users?email=${normalizedEmail}`);
     const existingUsers = await check.json();
 
     if (existingUsers.length > 0) {
@@ -47,7 +47,7 @@ export const register = async ({ email, password }) => {
     }
 
     // create user
-    const response = await fetch(`${API_URL}/users`, {
+    const response = await fetch(`${API_URL_MOCK}/users`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
