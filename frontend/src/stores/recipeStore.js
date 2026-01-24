@@ -7,17 +7,13 @@ import { fetchRecipes, fetchTags } from '../services/api';
  * Zustand store for managing recipes state.
  *
  * @store useRecipeStore
- *
  * @state
  * @property {Array<object>} recipes
  *   List of recipes returned by the API.
- *
  * @property {boolean} loading
  *   Indicates whether recipes are currently being fetched.
- *
  * @property {string|null} error
  *   Error message if fetching recipes fails, otherwise null.
- *
  * @actions
  * @property {Function} fetchRecipes
  *   Fetches recipes from the API.
@@ -25,10 +21,8 @@ import { fetchRecipes, fetchTags } from '../services/api';
  *   - Normalizes API response shape
  *   - Updates `recipes` on success
  *   - Sets `error` on failure
- *
  * @example
  * const { recipes, loading, error, fetchRecipes } = useRecipeStore();
- *
  * useEffect(() => {
  *   fetchRecipes();
  * }, []);
@@ -53,7 +47,7 @@ export const useRecipeStore = create(
 
         const normalizeRecipes = recipes.map((recipe) => ({
           ...recipe,
-          tagIds: recipe.tagIds.map(Number),
+          tagIds: recipe.tag_id.map(Number),
         }));
 
         set({ recipes: normalizeRecipes, loading: false });

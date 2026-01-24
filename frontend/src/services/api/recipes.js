@@ -1,4 +1,4 @@
-import { API_URL_MOCK } from './config';
+import { API_URL } from './config';
 
 /**
  * Fetch all recipes from the API (admin panel).
@@ -6,9 +6,8 @@ import { API_URL_MOCK } from './config';
  */
 export const fetchRecipes = async () => {
   try {
-    const response = await fetch(`${API_URL_MOCK}/recipes`, {
+    const response = await fetch(`${API_URL}/recipes`, {
       method: 'GET',
-      // No need for Content-Type on a GET request
       headers: {
         Accept: 'application/json',
       },
@@ -23,6 +22,8 @@ export const fetchRecipes = async () => {
     }
 
     const data = await response.json();
+    console.log(data);
+
     return data;
   } catch (err) {
     // Log for debugging and rethrow for UI handling
