@@ -190,7 +190,7 @@ INSERT INTO Ingredient_units (ingredient_id, unit_id) VALUES
 
 -- RECETTE 1 : Dhal de lentilles corail coco-curry (OFFICIAL - Admin)
 INSERT INTO Recipes (title, preparation_time, cooking_time, default_servings, declared_difficulty, description, user_id, status_id, is_official, photo_url) VALUES
-('Dhal de lentilles corail coco-curry', 15, 40, 4, 2, 'Un curry réconfortant aux lentilles corail et lait de coco. Saveurs indiennes intensifiées par les épices, douceur du coco. Parfait pour un batch cooking.', 1, 3, TRUE, 'https://images.unsplash.com/photo-1601050915147-b8b2f85f7b8f?w=800');
+('Dhal de lentilles corail coco-curry', 15, 40, 4, 2, 'Un curry réconfortant aux lentilles corail et lait de coco. Saveurs indiennes intensifiées par les épices, douceur du coco. Parfait pour un batch cooking.', 1, 3, TRUE, 'https://i0.wp.com/jamdownfoodie.com/wp-content/uploads/2021/05/42-4.jpg?resize=720%2C960');
 
 INSERT INTO Recipe_ingredients (recipe_id, ingredient_id, quantity, unit_id) VALUES
 (1, 37, 400, 4),   -- Lentilles corail 400g
@@ -221,7 +221,7 @@ INSERT INTO Recipe_tags (recipe_id, tag_id) VALUES
 
 -- RECETTE 2 : Curry de poulet coco (OFFICIAL - Admin)
 INSERT INTO Recipes (title, preparation_time, cooking_time, default_servings, declared_difficulty, description, user_id, status_id, is_official, photo_url) VALUES
-('Curry de poulet coco', 15, 45, 4, 2, 'Poulet tendre dans un curry crémeux au lait de coco. Recette simple et délicieuse, idéale pour les repas en famille.', 1, 3, TRUE, 'https://images.unsplash.com/photo-1572284500890-cf09e0e7b6e8?w=800');
+('Curry de poulet coco', 15, 45, 4, 2, 'Poulet tendre dans un curry crémeux au lait de coco. Recette simple et délicieuse, idéale pour les repas en famille.', 1, 3, TRUE, 'https://c.pxhere.com/images/d5/c1/812730c6f4e05e04062450894f88-1581115.jpg!d');
 
 INSERT INTO Recipe_ingredients (recipe_id, ingredient_id, quantity, unit_id) VALUES
 (2, 11, 500, 4),   -- Poulet 500g
@@ -250,7 +250,7 @@ INSERT INTO Recipe_tags (recipe_id, tag_id) VALUES
 
 -- RECETTE 3 : Lasagnes bolognaise (Community - User 2)
 INSERT INTO Recipes (title, preparation_time, cooking_time, default_servings, declared_difficulty, description, user_id, status_id, is_official, photo_url) VALUES
-('Lasagnes bolognaise', 30, 50, 6, 3, 'Les vraies lasagnes à l''italienne avec une sauce bolognaise généreuse et une béchamel maison. Parfait pour recevoir ou congeler.', 2, 3, FALSE, 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=800');
+('Lasagnes bolognaise', 30, 50, 6, 3, 'Les vraies lasagnes à l''italienne avec une sauce bolognaise généreuse et une béchamel maison. Parfait pour recevoir ou congeler.', 2, 3, FALSE, 'https://images.pexels.com/photos/6046493/pexels-photo-6046493.jpeg');
 
 INSERT INTO Recipe_ingredients (recipe_id, ingredient_id, quantity, unit_id) VALUES
 (3, 12, 600, 4),   -- Bœuf haché 600g
@@ -281,7 +281,7 @@ INSERT INTO Recipe_tags (recipe_id, tag_id) VALUES
 
 -- RECETTE 4 : Moussaka végétarienne (Community - User 3)
 INSERT INTO Recipes (title, preparation_time, cooking_time, default_servings, declared_difficulty, description, user_id, status_id, is_official, photo_url) VALUES
-('Moussaka végétarienne', 35, 50, 6, 3, 'Une version végétarienne du classique grec avec aubergines, lentilles vertes et béchamel. Goûteux et nourrissant.', 3, 3, FALSE, 'https://images.unsplash.com/photo-1626788320042-82e9c826ad8d?w=800');
+('Moussaka végétarienne', 35, 50, 6, 3, 'Une version végétarienne du classique grec avec aubergines, lentilles vertes et béchamel. Goûteux et nourrissant.', 3, 3, FALSE, 'https://img.ccnull.de/1100000/preview/1100661_2ae46a213e0a472712b96c191b47b17d.jpg');
 
 INSERT INTO Recipe_ingredients (recipe_id, ingredient_id, quantity, unit_id) VALUES
 (4, 7, 800, 4),    -- Aubergine 800g
@@ -380,7 +380,7 @@ INSERT INTO Recipe_tags (recipe_id, tag_id) VALUES
 
 -- RECETTE 7 : Curry de pois chiches aux épinards (Community - User 3)
 INSERT INTO Recipes (title, preparation_time, cooking_time, default_servings, declared_difficulty, description, user_id, status_id, is_official, photo_url) VALUES
-('Curry de pois chiches aux épinards', 15, 45, 4, 2, 'Un curry riche et savoureux avec pois chiches et épinards. Crémeux grâce au lait de coco, nourrissant et délicieux.', 3, 3, FALSE, 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800');
+('Curry de pois chiches aux épinards', 15, 45, 4, 2, 'Un curry riche et savoureux avec pois chiches et épinards. Crémeux grâce au lait de coco, nourrissant et délicieux.', 3, 3, FALSE, 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Chanamasala.jpg/701px-Chanamasala.jpg?20150610123820');
 
 INSERT INTO Recipe_ingredients (recipe_id, ingredient_id, quantity, unit_id) VALUES
 (7, 41, 400, 4),   -- Pois chiches 400g

@@ -20,7 +20,7 @@ import { Triangle, Undo2 } from 'lucide-react';
 import { useSessionStore } from '@/stores/sessionStore';
 import { toast } from 'react-toastify';
 import ReviewCard from '@/components/molecules/recipe-review/ReviewCard';
-
+import { fetchRecipeById } from '@/services/api';
 
 /**
  * RecipeDetails Page Component
@@ -28,6 +28,42 @@ import ReviewCard from '@/components/molecules/recipe-review/ReviewCard';
 const RecipeDetails = () => {
   const { id } = useParams();
   const numericId = Number(id);
+  // ---------------------- Recipe Store ----------------------
+
+  const tags = useRecipeStore((s) => s.tags);
+  // ---------------------- Review Store ----------------------
+  const reviewsByRecipe = useReviewStore((s) => s.reviewsByRecipe);
+  const reviewsLoading = useReviewStore((s) => s.loading);
+  const reviewsError = useReviewStore((s) => s.error);
+  const fetchReviews = useReviewStore((s) => s.fetchReviews);
+  const clearError = useReviewStore((s) => s.clearError);
+
+  // Get reviews for this recipe
+  const reviews = reviewsByRecipe[numericId] || [];
+
+  const [recipe, setRecipe] = useState([]);
+  const [recipeTags, setRecipeTags] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const loadRecipe = async () => {
+      try {
+        const recipe = await fetchRecipeById(numericId);
+        const recipeTags =
+          Array.isArray(recipe.tagIds) && Array.isArray(tags)
+            ? tags.filter((t) => recipe.tagIds.includes(t.id))
+            : [];
+        setRecipe(recipe);
+        setRecipeTags(recipeTags);
+      } catch (error) {
+        setError(error.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadRecipe();
+  }, [numericId, tags]);
 
   const navigate = useNavigate();
   const { addRecipeToSession } = useSessionStore();
@@ -36,31 +72,11 @@ const RecipeDetails = () => {
     navigate(-1);
   };
 
-  // ---------------------- Recipe Store ----------------------
-  const recipes = useRecipeStore((s) => s.recipes);
-  const tags = useRecipeStore((s) => s.tags);
-  const loading = useRecipeStore((s) => s.loading);
-  const error = useRecipeStore((s) => s.error);
-  const fetchRecipes = useRecipeStore((s) => s.fetchRecipes);
-
-  // ---------------------- Review Store ----------------------
-  const reviewsByRecipe = useReviewStore((s) => s.reviewsByRecipe);
-  const reviewsLoading = useReviewStore((s) => s.loading);
-  const reviewsError = useReviewStore((s) => s.error);
-  const fetchReviews = useReviewStore((s) => s.fetchReviews);
-  const clearError = useReviewStore((s) => s.clearError);
-
-  // Find the current recipe
-  const recipe = recipes.find((r) => Number(r.id) === numericId);
-
-  // Get reviews for this recipe
-  const reviews = reviewsByRecipe[numericId] || [];
-
   // Debug: Log reviews data
-  console.log('Recipe ID:', numericId);
-  console.log('Reviews from store:', reviews);
-  console.log('Reviews loading:', reviewsLoading);
-  console.log('Reviews error:', reviewsError);
+  // console.log('Recipe ID:', numericId);
+  // console.log('Reviews from store:', reviews);
+  // console.log('Reviews loading:', reviewsLoading);
+  // console.log('Reviews error:', reviewsError);
 
   // ---------------------- Local state ----------------------
   const [portions, setPortions] = useState(() =>
@@ -78,45 +94,27 @@ const RecipeDetails = () => {
   }, [recipe?.defaultServings]);
 
   /**
-   * Fetch recipes if the user lands directly on this page
-   */
-  useEffect(() => {
-    if (!recipe && !loading && !error) {
-      fetchRecipes();
-    }
-  }, [recipe, loading, error, fetchRecipes]);
-
-
-  /**
    * Fetch reviews when the "avis" tab is activated
    */
   useEffect(() => {
     if (activeTab === 'avis' && numericId) {
-      console.log('Fetching reviews for recipe:', numericId);
+      // console.log('Fetching reviews for recipe:', numericId);
       fetchReviews(numericId);
     }
   }, [activeTab, numericId, fetchReviews]);
 
-  // ---------------------- Early returns ----------------------
-  if (loading) return <p>Loading…</p>;
-  if (error) return <p>Error: {error}</p>;
-  if (!recipe) return <p>Recipe not found.</p>;
-
-
   // ---------------------- Computed values ----------------------
+  // eslint-disable-next-line jsdoc/require-jsdoc
   const handleInc = () => setPortions((p) => p + 1);
+  // eslint-disable-next-line jsdoc/require-jsdoc
   const handleDec = () => setPortions((p) => (p > 1 ? p - 1 : 1));
 
+  // eslint-disable-next-line jsdoc/require-jsdoc
   const formatMinutes = (m) => `${Number(m ?? 0)} min`;
   const preparationTimeStr = formatMinutes(recipe.preparationTime);
 
-  const recipeTags =
-    Array.isArray(recipe.tagIds) && Array.isArray(tags)
-      ? tags.filter((t) => recipe.tagIds.includes(t.id))
-      : [];
-
+  // eslint-disable-next-line jsdoc/require-jsdoc
   const handleTabChange = (tab) => {
-    console.log('Tab changed to:', tab);
     setActiveTab(tab);
   };
 
@@ -134,13 +132,9 @@ const RecipeDetails = () => {
   return (
     <section>
       {/* Hero image */}
-      <div>
+      <div className={styles.imageHero}>
         {(recipe.photoUrl || recipe.image) && (
-          <img
-            src={recipe.photoUrl ?? recipe.image}
-            alt={recipe.title}
-            className={styles.imageHero}
-          />
+          <img src={recipe.photoUrl ?? recipe.image} alt={recipe.title} />
         )}
       </div>
 
@@ -150,7 +144,7 @@ const RecipeDetails = () => {
           <button onClick={handleClick} aria-label="Close recipe" className={styles.buttonClose}>
             <Undo2 />
           </button>
-          <Badge isOfficial={recipe.isOfficial} isApproved={recipe.isApproved} />
+          <Badge isOfficial={recipe.isOfficial} size="medium" isApproved={recipe.isApproved} />
           <span className={styles.favorite}>
             <FavoriteHeart />
           </span>
@@ -160,7 +154,7 @@ const RecipeDetails = () => {
           {/* Tags */}
           <div className={styles.tags}>
             {recipeTags.map((t) => (
-              <Tag key={t.id} label={t.label} isActive={false} onClick={() => { }} />
+              <Tag key={t.id} label={t.label} isActive={false} onClick={() => {}} />
             ))}
           </div>
 
@@ -176,10 +170,7 @@ const RecipeDetails = () => {
 
             <CookingTime cookingTime={preparationTimeStr} />
 
-            <DifficultyHats
-              difficulty={recipe.declaredDifficulty}
-              className={styles.difficultyWrapper}
-            />
+            <DifficultyHats difficulty={recipe.difficulty} className={styles.difficultyWrapper} />
 
             <Rating
               rating={recipe.averageQuality}
@@ -231,9 +222,8 @@ const RecipeDetails = () => {
             {/* Reviews tab */}
             {activeTab === 'avis' && (
               <>
-                <Button variant='secondary'>Je donne mon avis</Button>
+                <Button variant="secondary">Je donne mon avis</Button>
                 <section className={styles.reviews}>
-
                   {/* Error message */}
                   {reviewsError && (
                     <div className={styles.reviewsError}>
@@ -260,7 +250,9 @@ const RecipeDetails = () => {
                           <ReviewCard
                             key={review.id}
                             id={review.id}
-                            author={recipe.author?.pseudonyme || recipe.author?.name || 'Utilisateur'}
+                            author={
+                              recipe.author?.pseudonyme || recipe.author?.name || 'Utilisateur'
+                            }
                             createdAt={review.createdAt}
                             rating={review.qualityRating || 0}
                             difficulty={review.perceivedDifficulty || 0}

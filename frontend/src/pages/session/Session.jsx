@@ -60,7 +60,6 @@ const Session = () => {
   const handleGenerateList = async () => {
     try {
       const categories = await fetchCategories();
-      console.log(categories);
       const { generateListFromSessionRecipes } = useShoppingListStore.getState();
       generateListFromSessionRecipes(sessionRecipes, categories);
       finalizeSession();

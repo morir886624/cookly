@@ -1,4 +1,6 @@
 .filter {
+  position: sticky;
+  top: var(--header-height-mobile);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -8,8 +10,6 @@
   padding: var(--spacing-5) 0;
   gap: var(--spacing-4);
 }
-
-
 
 .tagWrapper {
   display: flex;

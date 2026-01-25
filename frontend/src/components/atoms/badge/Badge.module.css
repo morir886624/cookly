@@ -6,7 +6,6 @@
   padding: var(--spacing-1) var(--spacing-2);
   border: 1px solid transparent;
   border-radius: var(--radius-lg);
-  font-size: var(--font-size-xs);
 }
 
 .badge p {
@@ -21,4 +20,12 @@
 .official {
   color: var(--color-primary-500);
   border-color: var(--color-primary-500);
+}
+
+.small {
+  font-size: var(--font-size-xs);
+}
+
+.medium {
+  font-size: var(--font-size-base);
 }

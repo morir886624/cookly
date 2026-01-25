@@ -13,7 +13,7 @@ import { Trophy, Check } from 'lucide-react';
  * <Badge isOfficial={true} isSponsored={false} />
  * <Badge isOfficial={false} isSponsored={true} />
  */
-const Badge = ({ isOfficial, isSponsored }) => {
+const Badge = ({ isOfficial, isSponsored, size = 'small' }) => {
   const iconMap = {
     official: Trophy,
     sponsored: Check,
@@ -31,7 +31,7 @@ const Badge = ({ isOfficial, isSponsored }) => {
   if (!isSponsored && !isOfficial) return null;
   const Icon = iconMap[variant];
   return (
-    <div className={`${styles[variant]} ${styles.badge}`}>
+    <div className={`${styles[variant]} ${styles[size]} ${styles.badge}`}>
       <Icon /> <p>{text}</p>
     </div>
   );

@@ -19,7 +19,7 @@ const ShoppingList = () => {
   const navigate = useNavigate();
 
   const categories = useShoppingListStore((s) => s.categories);
-  const summary = useShoppingListStore((s) => s.summary);
+  // const summary = useShoppingListStore((s) => s.summary);
   const toggleItemChecked = useShoppingListStore((s) => s.toggleItemChecked);
   const reinitializeList = useShoppingListStore((s) => s.reinitializeList);
   const summaryText = useShoppingListStore((s) => s.getSummaryText());

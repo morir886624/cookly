@@ -79,11 +79,11 @@ const useShoppingListStore = create(
             if (ingredientMap.has(key)) {
               // Add quantity to existing
               const existing = ingredientMap.get(key);
-              existing.totalQuantity += ingredient.quantity;
+              existing.totalQuantity += Number(ingredient.quantity);
               existing.sources.push({
                 recipeId: ingredient.recipeId,
                 recipeName: ingredient.recipeName,
-                quantity: ingredient.quantity,
+                quantity: Number(ingredient.quantity),
               });
             } else {
               // Create new
@@ -92,7 +92,7 @@ const useShoppingListStore = create(
               ingredientMap.set(key, {
                 id: itemId,
                 name: ingredient.name,
-                totalQuantity: ingredient.quantity,
+                totalQuantity: Number(ingredient.quantity),
                 unit: ingredient.unit,
                 categoryId: ingredient.categoryId,
                 isChecked: false,

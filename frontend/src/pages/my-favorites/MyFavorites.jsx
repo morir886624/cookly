@@ -11,16 +11,16 @@ const MyFavorites = () => {
   const recipes = useRecipeStore((state) => state.recipes);
   const tags = useRecipeStore((state) => state.tags);
   const selectedFilters = useRecipeStore((state) => state.selectedFilters);
-  const fetchRecipes = useRecipeStore((state) => state.fetchRecipes);
+  const fetchValidatedRecipes = useRecipeStore((state) => state.fetchValidatedRecipes);
   const fetchTags = useRecipeStore((state) => state.fetchTags);
   const setSelectedFilters = useRecipeStore((state) => state.setSelectedFilters);
   const loading = useRecipeStore((state) => state.loading);
   const error = useRecipeStore((state) => state.error);
 
   useEffect(() => {
-    fetchRecipes();
+    fetchValidatedRecipes();
     fetchTags();
-  }, [fetchRecipes, fetchTags]);
+  }, [fetchValidatedRecipes, fetchTags]);
 
   const handleFilterChange = (filters) => {
     setSelectedFilters(filters);
