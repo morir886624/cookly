@@ -1,6 +1,6 @@
 // src/stores/recipeStore.js
 import { create } from 'zustand';
-import { devtools } from 'zustand/middleware';
+import { devtools, persist } from 'zustand/middleware';
 import { fetchValidatedRecipes, fetchTags } from '../services/api';
 
 /**
@@ -28,78 +28,82 @@ import { fetchValidatedRecipes, fetchTags } from '../services/api';
  * }, []);
  */
 export const useRecipeStore = create(
-  devtools((set, get) => ({
-    recipes: [],
-    tags: [],
-    selectedFilters: {
-      tagIds: [],
-      searchText: '',
-    },
-    recipePortions: {},
-    loading: false,
-    error: null,
+  persist(
+    devtools((set, get) => ({
+      recipes: [],
+      tags: [],
+      selectedFilters: {
+        tagIds: [],
+        searchText: '',
+      },
+      recipePortions: {},
+      loading: false,
+      error: null,
 
-    fetchValidatedRecipes: async () => {
-      set({ loading: true, error: null });
-      try {
-        const data = await fetchValidatedRecipes();
-        const recipes = Array.isArray(data) ? data : (data.recipes ?? []);
-        console.log(recipes);
-        set({ recipes, loading: false });
-      } catch (err) {
-        set({ error: err.message || 'Impossible de charger les recettes', loading: false });
-      }
-    },
+      fetchValidatedRecipes: async () => {
+        set({ loading: true, error: null });
+        try {
+          const data = await fetchValidatedRecipes();
+          const recipes = Array.isArray(data) ? data : (data.recipes ?? []);
+          set({ recipes, loading: false });
+        } catch (err) {
+          set({ error: err.message || 'Impossible de charger les recettes', loading: false });
+        }
+      },
 
-    fetchTags: async () => {
-      try {
-        const data = await fetchTags();
-        const tags = Array.isArray(data) ? data : (data.tags ?? []);
-        const normalizedTags = tags.map((tag) => ({
-          ...tag,
-          id: Number(tag.id),
+      fetchTags: async () => {
+        try {
+          const data = await fetchTags();
+          const tags = Array.isArray(data) ? data : (data.tags ?? []);
+          const normalizedTags = tags.map((tag) => ({
+            ...tag,
+            id: Number(tag.id),
+          }));
+          set({ tags: normalizedTags });
+        } catch (err) {
+          set({ error: err.message || 'Impossible de charger les tags' });
+        }
+      },
+
+      setSelectedFilters: (filters) => {
+        set({ selectedFilters: filters });
+      },
+
+      /**
+       * Store user's portion adjustment for a recipe (persists across page navigation)
+       */
+      setRecipePortions: (recipeId, portions) => {
+        if (portions <= 0) return;
+        set((state) => ({
+          recipePortions: {
+            ...state.recipePortions,
+            [recipeId]: portions,
+          },
         }));
-        set({ tags: normalizedTags });
-      } catch (err) {
-        set({ error: err.message || 'Impossible de charger les tags' });
-      }
-    },
+      },
 
-    setSelectedFilters: (filters) => {
-      set({ selectedFilters: filters });
-    },
+      getRecipePortions: (recipeId, recipe) => {
+        const state = get();
+        if (state.recipePortions[recipeId]) {
+          return state.recipePortions[recipeId];
+        }
+        return recipe?.defaultServings || 4;
+      },
 
-    /**
-     * Store user's portion adjustment for a recipe (persists across page navigation)
-     */
-    setRecipePortions: (recipeId, portions) => {
-      if (portions <= 0) return;
-      set((state) => ({
-        recipePortions: {
-          ...state.recipePortions,
-          [recipeId]: portions,
-        },
-      }));
-    },
+      resetRecipePortions: (recipeId) => {
+        set((state) => {
+          const newPortions = { ...state.recipePortions };
+          delete newPortions[recipeId];
+          return { recipePortions: newPortions };
+        });
+      },
 
-    getRecipePortions: (recipeId, recipe) => {
-      const state = get();
-      if (state.recipePortions[recipeId]) {
-        return state.recipePortions[recipeId];
-      }
-      return recipe?.defaultServings || 4;
-    },
-
-    resetRecipePortions: (recipeId) => {
-      set((state) => {
-        const newPortions = { ...state.recipePortions };
-        delete newPortions[recipeId];
-        return { recipePortions: newPortions };
-      });
-    },
-
-    clearPortions: () => {
-      set({ recipePortions: {} });
-    },
-  }))
+      clearPortions: () => {
+        set({ recipePortions: {} });
+      },
+    })),
+    {
+      name: 'recipe-store',
+    }
+  )
 );

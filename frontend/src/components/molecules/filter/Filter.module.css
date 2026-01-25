@@ -1,6 +1,6 @@
 .filter {
   position: sticky;
-  top: 76px;
+  top: var(--header-height-mobile);
   display: flex;
   flex-direction: column;
   align-items: center;

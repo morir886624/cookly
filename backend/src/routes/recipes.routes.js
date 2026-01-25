@@ -1,8 +1,9 @@
 import { Router } from 'express';
-import { getValidatedRecipes } from '../controllers/recipes.controller.js';
+import { getRecipeById, getValidatedRecipes } from '../controllers/recipes.controller.js';
 
 const router = Router();
 
 router.get('/', getValidatedRecipes);
+router.get('/:id', getRecipeById);
 
 export default router;

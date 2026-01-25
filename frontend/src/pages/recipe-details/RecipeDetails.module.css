@@ -1,7 +1,10 @@
 .imageHero {
   width: 100%;
+  max-height: 40dvh;
   position: sticky;
-  top: 0;
+  top: var(--header-height-mobile);
+  z-index: 0;
+  overflow: hidden;
 }
 
 .sectionHero {

@@ -5,6 +5,7 @@
   justify-items: center;
   padding: var(--spacing-4);
   background-color: var(--color-neutral-200);
+  z-index: var(--z-tooltip);
 }
 
 .footer p {

@@ -21,12 +21,22 @@ const findValidatedRecipes = async () => {
   });
 };
 
-const fecthRecipeById = async (recipeId) => {
+const findRecipeById = async (recipeId) => {
   return prisma.recipes.findUnique({
-    where: { recipeId },
+    where: { recipe_id: Number(recipeId) },
     include: {
-      recipe_ingredients: true,
+      recipe_ingredients: {
+        include: {
+          ingredients: true,
+          ingredient_units: {
+            include: {
+              units: true,
+            },
+          },
+        },
+      },
       steps: true,
+      status: true,
       recipe_tags: {
         include: {
           tags: true,
@@ -42,4 +52,4 @@ const fecthRecipeById = async (recipeId) => {
   });
 };
 
-export { findValidatedRecipes };
+export { findValidatedRecipes, findRecipeById };

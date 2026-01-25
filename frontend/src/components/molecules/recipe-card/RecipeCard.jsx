@@ -29,7 +29,6 @@ const RecipeCard = ({ recipe, actions, onAction, hideDetails = false, closeSigna
   const handleClick = () => {
     navigate(`/recipes/${recipe.id}`);
   };
-  console.log(recipe);
 
   return (
     <div className={styles.recipecard}>
