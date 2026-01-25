@@ -12,14 +12,14 @@ const HomePage = () => {
   const selectedFilters = useRecipeStore((state) => state.selectedFilters);
   const loading = useRecipeStore((state) => state.loading);
   const error = useRecipeStore((state) => state.error);
-  const fetchRecipes = useRecipeStore((state) => state.fetchRecipes);
+  const fetchValidatedRecipes = useRecipeStore((state) => state.fetchValidatedRecipes);
   const fetchTags = useRecipeStore((state) => state.fetchTags);
   const setSelectedFilters = useRecipeStore((state) => state.setSelectedFilters);
 
   useEffect(() => {
-    fetchRecipes();
+    fetchValidatedRecipes();
     fetchTags();
-  }, [fetchRecipes, fetchTags]);
+  }, [fetchValidatedRecipes, fetchTags]);
 
   // eslint-disable-next-line jsdoc/require-jsdoc
   const handleFilterChange = (filters) => {

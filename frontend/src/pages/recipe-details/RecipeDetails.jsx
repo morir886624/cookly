@@ -21,7 +21,6 @@ import { useSessionStore } from '@/stores/sessionStore';
 import { toast } from 'react-toastify';
 import ReviewCard from '@/components/molecules/recipe-review/ReviewCard';
 
-
 /**
  * RecipeDetails Page Component
  */
@@ -41,7 +40,7 @@ const RecipeDetails = () => {
   const tags = useRecipeStore((s) => s.tags);
   const loading = useRecipeStore((s) => s.loading);
   const error = useRecipeStore((s) => s.error);
-  const fetchRecipes = useRecipeStore((s) => s.fetchRecipes);
+  const fetchValidatedRecipes = useRecipeStore((s) => s.fetchValidatedRecipes);
 
   // ---------------------- Review Store ----------------------
   const reviewsByRecipe = useReviewStore((s) => s.reviewsByRecipe);
@@ -82,10 +81,9 @@ const RecipeDetails = () => {
    */
   useEffect(() => {
     if (!recipe && !loading && !error) {
-      fetchRecipes();
+      fetchValidatedRecipes();
     }
-  }, [recipe, loading, error, fetchRecipes]);
-
+  }, [recipe, loading, error, fetchValidatedRecipes]);
 
   /**
    * Fetch reviews when the "avis" tab is activated
@@ -101,7 +99,6 @@ const RecipeDetails = () => {
   if (loading) return <p>Loading…</p>;
   if (error) return <p>Error: {error}</p>;
   if (!recipe) return <p>Recipe not found.</p>;
-
 
   // ---------------------- Computed values ----------------------
   const handleInc = () => setPortions((p) => p + 1);
@@ -134,13 +131,9 @@ const RecipeDetails = () => {
   return (
     <section>
       {/* Hero image */}
-      <div>
+      <div className={styles.imageHero}>
         {(recipe.photoUrl || recipe.image) && (
-          <img
-            src={recipe.photoUrl ?? recipe.image}
-            alt={recipe.title}
-            className={styles.imageHero}
-          />
+          <img src={recipe.photoUrl ?? recipe.image} alt={recipe.title} />
         )}
       </div>
 
@@ -160,7 +153,7 @@ const RecipeDetails = () => {
           {/* Tags */}
           <div className={styles.tags}>
             {recipeTags.map((t) => (
-              <Tag key={t.id} label={t.label} isActive={false} onClick={() => { }} />
+              <Tag key={t.id} label={t.label} isActive={false} onClick={() => {}} />
             ))}
           </div>
 
@@ -176,10 +169,7 @@ const RecipeDetails = () => {
 
             <CookingTime cookingTime={preparationTimeStr} />
 
-            <DifficultyHats
-              difficulty={recipe.declaredDifficulty}
-              className={styles.difficultyWrapper}
-            />
+            <DifficultyHats difficulty={recipe.difficulty} className={styles.difficultyWrapper} />
 
             <Rating
               rating={recipe.averageQuality}
@@ -231,9 +221,8 @@ const RecipeDetails = () => {
             {/* Reviews tab */}
             {activeTab === 'avis' && (
               <>
-                <Button variant='secondary'>Je donne mon avis</Button>
+                <Button variant="secondary">Je donne mon avis</Button>
                 <section className={styles.reviews}>
-
                   {/* Error message */}
                   {reviewsError && (
                     <div className={styles.reviewsError}>
@@ -260,7 +249,9 @@ const RecipeDetails = () => {
                           <ReviewCard
                             key={review.id}
                             id={review.id}
-                            author={recipe.author?.pseudonyme || recipe.author?.name || 'Utilisateur'}
+                            author={
+                              recipe.author?.pseudonyme || recipe.author?.name || 'Utilisateur'
+                            }
                             createdAt={review.createdAt}
                             rating={review.qualityRating || 0}
                             difficulty={review.perceivedDifficulty || 0}

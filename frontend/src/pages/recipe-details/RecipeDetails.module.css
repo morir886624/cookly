@@ -1,6 +1,9 @@
 .imageHero {
   width: 100%;
+  position: sticky;
+  top: 0;
 }
+
 .sectionHero {
   position: relative;
   margin-top: var(--spacing-negative-4);
@@ -110,7 +113,7 @@
   stroke: none;
   fill: var(--color-primary-500);
 }
-.reviewsList{
+.reviewsList {
   display: grid;
   gap: var(--spacing-4);
   padding-bottom: var(--spacing-3);

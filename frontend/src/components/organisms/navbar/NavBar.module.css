@@ -1,11 +1,17 @@
 .logo {
   width: 100%;
   background-color: var(--color-neutral-100);
-  padding: var(--spacing-3) var(--spacing-4);
+  padding: var(--spacing-2) var(--spacing-4);
 }
 
 .logo img {
   margin: auto;
+}
+
+.navbar header {
+  position: fixed;
+  top: 0;
+  z-index: var(--z-tooltip);
 }
 
 .navbar {
@@ -76,6 +82,10 @@
 @media screen and (min-width: 768px) {
   .logo {
     width: auto;
+  }
+
+  .navbar header {
+    position: relative;
   }
 
   .nav-links {

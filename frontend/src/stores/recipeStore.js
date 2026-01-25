@@ -1,7 +1,7 @@
 // src/stores/recipeStore.js
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
-import { fetchRecipes, fetchTags } from '../services/api';
+import { fetchValidatedRecipes, fetchTags } from '../services/api';
 
 /**
  * Zustand store for managing recipes state.
@@ -15,16 +15,16 @@ import { fetchRecipes, fetchTags } from '../services/api';
  * @property {string|null} error
  *   Error message if fetching recipes fails, otherwise null.
  * @actions
- * @property {Function} fetchRecipes
+ * @property {Function} fetchValidatedRecipes
  *   Fetches recipes from the API.
  *   - Sets `loading` to true before the request
  *   - Normalizes API response shape
  *   - Updates `recipes` on success
  *   - Sets `error` on failure
  * @example
- * const { recipes, loading, error, fetchRecipes } = useRecipeStore();
+ * const { recipes, loading, error, fetchValidatedRecipes } = useRecipeStore();
  * useEffect(() => {
- *   fetchRecipes();
+ *   fetchValidatedRecipes();
  * }, []);
  */
 export const useRecipeStore = create(
@@ -39,18 +39,13 @@ export const useRecipeStore = create(
     loading: false,
     error: null,
 
-    fetchRecipes: async () => {
+    fetchValidatedRecipes: async () => {
       set({ loading: true, error: null });
       try {
-        const data = await fetchRecipes();
+        const data = await fetchValidatedRecipes();
         const recipes = Array.isArray(data) ? data : (data.recipes ?? []);
-
-        const normalizeRecipes = recipes.map((recipe) => ({
-          ...recipe,
-          tagIds: recipe.tag_id.map(Number),
-        }));
-
-        set({ recipes: normalizeRecipes, loading: false });
+        console.log(recipes);
+        set({ recipes, loading: false });
       } catch (err) {
         set({ error: err.message || 'Impossible de charger les recettes', loading: false });
       }

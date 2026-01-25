@@ -1,7 +1,7 @@
 import { Router } from 'express';
-import usersRouter from './users.js';
-import adminRouter from './admin.js';
-import recipesRouter from './recipes.js';
+import usersRouter from './users.routes.js';
+import adminRouter from './admin.routes.js';
+import recipesRouter from './recipes.routes.js';
 
 const router = Router();
 

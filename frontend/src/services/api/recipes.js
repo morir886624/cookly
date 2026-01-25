@@ -1,10 +1,10 @@
 import { API_URL } from './config';
 
 /**
- * Fetch all recipes from the API (admin panel).
+ * Fetch validated recipes.
  * @returns {Promise<object>} Array of recipe objects
  */
-export const fetchRecipes = async () => {
+export const fetchValidatedRecipes = async () => {
   try {
     const response = await fetch(`${API_URL}/recipes`, {
       method: 'GET',
@@ -22,12 +22,11 @@ export const fetchRecipes = async () => {
     }
 
     const data = await response.json();
-    console.log(data);
 
-    return data;
+    return data.recipes;
   } catch (err) {
     // Log for debugging and rethrow for UI handling
-    console.error('fetchRecipes error:', err);
+    console.error('fetchValidatedRecipes error:', err);
     throw err;
   }
 };

@@ -29,6 +29,7 @@ const RecipeCard = ({ recipe, actions, onAction, hideDetails = false, closeSigna
   const handleClick = () => {
     navigate(`/recipes/${recipe.id}`);
   };
+  console.log(recipe);
 
   return (
     <div className={styles.recipecard}>
@@ -39,7 +40,7 @@ const RecipeCard = ({ recipe, actions, onAction, hideDetails = false, closeSigna
         <div className={styles.description}>
           <h2 className={styles.heading}>{recipe?.title || 'Erreur de chargement'}</h2>
           <div className={styles.difficultyWrapper}>
-            <DifficultyHats difficulty={recipe.declaredDifficulty} />
+            <DifficultyHats difficulty={recipe.difficulty} />
           </div>
           <div className={styles.separator}></div>
           <div className={styles.ratingWrapper}>

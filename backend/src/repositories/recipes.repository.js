@@ -1,9 +1,45 @@
 import { prisma } from '../config/database';
 
-const findAllRecipes = async () => {
+const findValidatedRecipes = async () => {
   return prisma.recipes.findMany({
-    include: { recipe_tags: true },
+    where: {
+      status: {
+        label: 'validated',
+      },
+    },
+    include: {
+      recipe_tags: {
+        include: { tags: true },
+      },
+      users: {
+        select: {
+          user_id: true,
+          pseudonyme: true,
+        },
+      },
+    },
   });
 };
 
-export { findAllRecipes };
+const fecthRecipeById = async (recipeId) => {
+  return prisma.recipes.findUnique({
+    where: { recipeId },
+    include: {
+      recipe_ingredients: true,
+      steps: true,
+      recipe_tags: {
+        include: {
+          tags: true,
+        },
+      },
+      users: {
+        select: {
+          user_id: true,
+          pseudonyme: true,
+        },
+      },
+    },
+  });
+};
+
+export { findValidatedRecipes };
