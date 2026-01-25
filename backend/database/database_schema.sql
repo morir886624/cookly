@@ -317,7 +317,7 @@ INSERT INTO Units (label) VALUES
 ('cuillère à soupe'),
 ('cuillère à café');
 
--- Tags (exemples de base)
+-- Tags - Optimisés pour batch cooking
 INSERT INTO Tags (label) VALUES
 ('Végétarien'),
 ('Vegan'),
@@ -328,12 +328,12 @@ INSERT INTO Tags (label) VALUES
 ('Protéiné'),
 ('Léger'),
 ('Réconfortant'),
-('Sucré'),
-('Salé'),
-('Apéritif'),
-('Entrée'),
-('Plat'),
-('Dessert');
+('Congelable'),
+('Épicé'),
+('Cuisine indienne'),
+('Cuisine méditerranéenne'),
+('Cuisine maghrébine'),
+('Cuisine italienne');
 
 -- ============================================================================
 -- FIN DU SCRIPT
