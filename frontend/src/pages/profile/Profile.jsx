@@ -35,7 +35,7 @@ const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
   const navigate = useNavigate();
   const { logoutUser } = useLoginStore();
   useEffect(() => {
-    const isModerator = user?.role === 'moderator' || user?.role === 'administrator';
+    const isModerator = user?.role === 'moderator' || user?.role === 'admin';
     if (isModerator) {
       // TODO: Build fetchPendingReports() in recipeStore
       // const count = await useRecipeStore.fetchPendingReports()
@@ -83,7 +83,7 @@ const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
           <div className={styles.info}>
             <h1>{user?.pseudonyme}</h1>
             <p>{user?.email}</p>
-            <p>Rôle : {user?.role}</p>
+            <p>Rôle : {user?.roleId}</p>
           </div>
         </div>
         <div className={styles.button}>
