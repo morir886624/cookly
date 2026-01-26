@@ -21,6 +21,8 @@ import { useSessionStore } from '@/stores/sessionStore';
 import { toast } from 'react-toastify';
 import ReviewCard from '@/components/molecules/recipe-review/ReviewCard';
 import { fetchRecipeById } from '@/services/api';
+import FormSignaler from '@/components/molecules/form-signaler/FormSignaler';
+
 
 /**
  * RecipeDetails Page Component
@@ -37,6 +39,9 @@ const RecipeDetails = () => {
   const reviewsError = useReviewStore((s) => s.error);
   const fetchReviews = useReviewStore((s) => s.fetchReviews);
   const clearError = useReviewStore((s) => s.clearError);
+  const [showForm, setShowForm] = useState(false);
+  const [signalType, setSignalType] = useState('recette');
+
 
   // Get reviews for this recipe
   const reviews = reviewsByRecipe[numericId] || [];
@@ -72,11 +77,6 @@ const RecipeDetails = () => {
     navigate(-1);
   };
 
-  // Debug: Log reviews data
-  // console.log('Recipe ID:', numericId);
-  // console.log('Reviews from store:', reviews);
-  // console.log('Reviews loading:', reviewsLoading);
-  // console.log('Reviews error:', reviewsError);
 
   // ---------------------- Local state ----------------------
   const [portions, setPortions] = useState(() =>
@@ -98,7 +98,6 @@ const RecipeDetails = () => {
    */
   useEffect(() => {
     if (activeTab === 'avis' && numericId) {
-      // console.log('Fetching reviews for recipe:', numericId);
       fetchReviews(numericId);
     }
   }, [activeTab, numericId, fetchReviews]);
@@ -121,6 +120,12 @@ const RecipeDetails = () => {
   const handleAddRecipetoSession = () => {
     addRecipeToSession(recipe, portions);
     toast.info('Recette ajoutée a la session');
+  };
+
+
+  const handleSignalClick = (type) => {
+    setSignalType(type);
+    setShowForm(true);
   };
 
   // ---------------------- Early returns ----------------------
@@ -257,6 +262,7 @@ const RecipeDetails = () => {
                             rating={review.qualityRating || 0}
                             difficulty={review.perceivedDifficulty || 0}
                             comment={review.commentText || ''}
+                            onSignal={handleSignalClick}
                           />
                         );
                       })}
@@ -266,11 +272,25 @@ const RecipeDetails = () => {
               </>
             )}
           </div>
-
           <div className={styles.signaler}>
             <Triangle className={styles.triangle} />
-            <NavLink to={`/signaler/${recipe.id}`}>Signaler cette recette</NavLink>
+
+            {/* Bouton pour signaler la recette */}
+            <button onClick={() => handleSignalClick('recette')}>
+              Signaler cette recette
+            </button>
+
+            {/* Affichage conditionnel du formulaire */}
+            {showForm && (
+              <FormSignaler 
+              type={signalType} 
+              onClose={() => setShowForm(false)}
+              recipeId={numericId}
+              userId={recipe.author?.id} 
+              />
+            )}
           </div>
+
         </section>
       </section>
     </section>
