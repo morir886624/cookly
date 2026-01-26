@@ -2,6 +2,8 @@ import express from 'express';
 import env from './config/env.js';
 import cors from 'cors';
 import apiRouter from './routes/index.js';
+import requestLogger from './middleware/requestLogger.js';
+import errorHandler from './middleware/errorHandler.js';
 const app = express();
 const PORT = env.PORT;
 
@@ -16,10 +18,7 @@ app.use(
 app.use(express.json());
 
 // Login dev TODO: à retirer un jour
-app.use((req, res, next) => {
-  console.log(`${new Date().toISOString()} - ${req.method} ${req.path}`);
-  next();
-});
+app.use(requestLogger);
 
 app.use('/api', apiRouter);
 
@@ -37,6 +36,8 @@ app.get('/', (req, res) => {
     },
   });
 });
+
+app.use(errorHandler);
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Cookly-api listening on port ${PORT}`);
