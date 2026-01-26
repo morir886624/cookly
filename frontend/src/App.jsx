@@ -32,14 +32,7 @@ function App() {
           <Route path="/recipes/:id" element={<RecipeDetails />} />
           <Route path="/session" element={<Session />} />
           {/* Authentification */}
-          <Route
-            path="/forgot-password"
-            element={
-              <ProtectedRoute>
-                <ForgotPassword />
-              </ProtectedRoute>
-            }
-          />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route
             path="/reset-password"
             element={

@@ -114,7 +114,7 @@ const FormGroup = ({
 
       {/* Password reset */}
       {type === 'password' && showPasswordReset && (
-        <NavLink to='/forgot-password' className={styles.passwordResetLink} >
+        <NavLink to="/forgot-password" className={styles.passwordResetLink}>
           Mot de passe oublié ?
         </NavLink>
       )}

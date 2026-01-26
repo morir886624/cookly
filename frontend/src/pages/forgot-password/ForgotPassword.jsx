@@ -19,8 +19,8 @@ const ForgotPassword = () => {
   return (
     <div className={styles.forgotPassword}>
       <h1>Mot de passe oublié ?</h1>
-      <p>Entrer votre adresse e-mail pour recevoir un lien de réinitialisation.</p>
       <form className={styles.loginForm}>
+        <p>Entrer votre adresse e-mail pour recevoir un lien de réinitialisation.</p>
         <FormGroup
           id="email"
           label="Adresse e-mail"
