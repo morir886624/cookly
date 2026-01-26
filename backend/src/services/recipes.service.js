@@ -1,4 +1,5 @@
-import { findValidatedRecipes, findRecipeById } from '../repositories/recipes.repository';
+import { findValidatedRecipes, findRecipeById } from '../repositories/recipes.repository.js';
+import { NotFoundError } from '../utils/errors.js';
 
 /**
  * Fetch all recipes and transform to API format
@@ -12,9 +13,8 @@ import { findValidatedRecipes, findRecipeById } from '../repositories/recipes.re
 const fetchValidatedRecipes = async () => {
   const recipes = await findValidatedRecipes();
   if (!recipes) {
-    throw new Error('Aucune recette trouvée');
+    throw new NotFoundError('Aucune recette trouvée');
   }
-  console.log(recipes);
   return recipes.map((recipe) => {
     const difficulty =
       recipe.review_count >= 30 ? recipe.average_difficulty : recipe.declared_difficulty;
@@ -45,7 +45,7 @@ const fetchValidatedRecipes = async () => {
 const fetchRecipeById = async (recipeId) => {
   const recipe = await findRecipeById(recipeId);
   if (!recipe) {
-    throw new Error('Aucune recette trouvée');
+    throw new NotFoundError("Cette recette n'existe pas");
   }
   const difficulty =
     recipe.review_count >= 30 ? recipe.average_difficulty : recipe.declared_difficulty;

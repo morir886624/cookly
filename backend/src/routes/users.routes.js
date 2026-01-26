@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { updateUserRoleHandler } from '../controllers/users.controller';
+import { updateUserRoleHandler } from '../controllers/users.controller.js';
+import asyncHandler from '../middleware/asyncHandler.js';
 // import {authenticate, requireAdmin} from '../middleware/auth.js'
 
 const router = Router();
@@ -10,6 +11,6 @@ const router = Router();
  */
 // TODO: Uncomment when JWT implemented
 // router.patch('/:id/role', authenticate, requireAdmin, updateUserRoleHandler);
-router.patch('/:id/role', updateUserRoleHandler);
+router.patch('/:id/role', asyncHandler(updateUserRoleHandler));
 
 export default router;
