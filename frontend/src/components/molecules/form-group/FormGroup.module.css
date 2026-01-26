@@ -1,10 +1,11 @@
 .formGroup {
   display: flex;
   flex-direction: column;
-  width: max-content;
+  justify-content: center;
   gap: var(--spacing-2);
   padding-bottom: var(--spacing-3);
   align-items: flex-start;
+  max-width: 600px;
 }
 
 .required {
@@ -26,10 +27,17 @@
 .message {
   display: flex;
   align-items: flex-start;
+  width: clamp(200px, 70vw, 400px);
+  max-width: 100%;
   gap: var(--spacing-3);
   color: var(--color-neutral-700);
   text-align: left;
   padding: var(--spacing-3) 0;
+}
+
+.message p {
+  width: 100%;
+  overflow-wrap: break-word;
 }
 
 .messageError {
@@ -49,11 +57,11 @@
 .successIcon {
   color: var(--color-success-500);
   flex-shrink: 0;
-  min-width: --spacing-4;
+  min-width: var(--spacing-4);
 }
 
 .helperIcon {
   color: var(--color-neutral-600);
   flex-shrink: 0;
-  min-width: --spacing-4;
+  min-width: var(--spacing-4);
 }
