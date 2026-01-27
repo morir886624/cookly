@@ -288,7 +288,6 @@ INSERT INTO Status (label) VALUES
 
 -- Rôles utilisateurs
 INSERT INTO Roles (label) VALUES
-('visitor'),
 ('user'),
 ('moderator'),
 ('admin');

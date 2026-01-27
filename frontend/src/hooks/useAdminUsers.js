@@ -16,6 +16,8 @@ const useAdminUsers = () => {
       setLoading(true);
       try {
         const data = await fetchAllUsers();
+        console.log(data);
+
         setUsers(data.users);
       } catch (err) {
         setError(err.message);

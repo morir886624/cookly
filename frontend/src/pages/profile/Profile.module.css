@@ -90,6 +90,10 @@
   margin-bottom: var(--spacing-5);
 }
 
+.role {
+  text-transform: capitalize;
+}
+
 .counter {
   background-color: var(--color-neutral-050);
   width: fit-content;
@@ -138,7 +142,7 @@
   padding: var(--spacing-4) 0;
 }
 
-.actions > * {
+.actions>* {
   justify-self: center;
 }
 

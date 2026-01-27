@@ -34,6 +34,7 @@ const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
   const [usersDefaultServings, setUsersDefaultServings] = useState(defaultServings);
   const navigate = useNavigate();
   const { logoutUser } = useLoginStore();
+  const count = 2;
   useEffect(() => {
     const isModerator = user?.role === 'moderator' || user?.role === 'admin';
     if (isModerator) {
@@ -41,7 +42,7 @@ const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
       // const count = await useRecipeStore.fetchPendingReports()
       setPendingReportsCount(count);
       // eslint-disable-next-line no-undef
-      fetchPendingReports();
+      // fetchPendingReports();
     }
   }, [user]);
 
@@ -83,7 +84,7 @@ const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
           <div className={styles.info}>
             <h1>{user?.pseudonyme}</h1>
             <p>{user?.email}</p>
-            <p>Rôle : {user?.roleId}</p>
+            <p className={styles.role}>Rôle : {user?.role}</p>
           </div>
         </div>
         <div className={styles.button}>
