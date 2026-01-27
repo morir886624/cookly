@@ -1,29 +1,33 @@
 // src/services/auth.js
-import { API_URL_MOCK } from './config';
+import { API_URL } from './config';
 
 /**
  * Connexion FAKE via json-server
  */
 export const login = async ({ email, password }) => {
   try {
-    const response = await fetch(`${API_URL_MOCK}/users?email=${email}&password=${password}`);
+    const response = await fetch(`${API_URL}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
 
     if (!response.ok) {
-      throw new Error('Erreur serveur');
+      const error = await response.json();
+      throw new Error(error.error?.message || 'Erreur de la connexion');
     }
 
-    const users = await response.json();
+    const data = await response.json();
 
-    if (users.length === 0) {
-      throw new Error('Email ou mot de passe incorrect');
-    }
-
-    const user = users[0];
-
-    // Fake token
     return {
-      user,
-      token: `fake-token-${user.id}`,
+      user: {
+        id: data.userId,
+        email: data.email,
+        pseudonyme: data.pseudonyme,
+        role: data.role,
+      },
+      token: data.token,
+      refreshToken: data.refreshToken,
     };
   } catch (err) {
     // Log for debugging and rethrow for UI handling
@@ -39,7 +43,7 @@ export const register = async ({ email, password }) => {
   try {
     const normalizedEmail = email.trim().toLowerCase();
     // Vérifier si l'utilisateur existe déjà
-    const check = await fetch(`${API_URL_MOCK}/users?email=${normalizedEmail}`);
+    const check = await fetch(`${API_URL}/users?email=${normalizedEmail}`);
     const existingUsers = await check.json();
 
     if (existingUsers.length > 0) {
@@ -47,7 +51,7 @@ export const register = async ({ email, password }) => {
     }
 
     // create user
-    const response = await fetch(`${API_URL_MOCK}/users`, {
+    const response = await fetch(`${API_URL}/users`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

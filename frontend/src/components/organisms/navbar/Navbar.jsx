@@ -56,7 +56,7 @@ const Navbar = () => {
             TODO:
             TODO:
             FIX: find role name from backend */}
-            {isAuthenticated && user.roleId === 1 ? (
+            {isAuthenticated && user.role === 'admin' ? (
               <>
                 <button
                   popoverTarget="adminActions"

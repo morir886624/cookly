@@ -17,10 +17,10 @@ const ProtectedRoute = ({ children, requiredRole }) => {
 
     if (requiredRole) {
       // Admin can access everything
-      if (user?.roleId === 1) return;
+      if (user?.role === 'admin') return;
 
       // Check if user has the required role
-      if (user?.roleId !== requiredRole) {
+      if (user?.role !== requiredRole) {
         navigate('/');
       }
     }
@@ -31,7 +31,7 @@ const ProtectedRoute = ({ children, requiredRole }) => {
 
   if (!isAuthenticated) return null;
 
-  if (requiredRole && user?.roleId !== 1 && user?.roleId !== requiredRole) {
+  if (requiredRole && user?.role !== 'admin' && user?.role !== requiredRole) {
     return null;
   }
 
