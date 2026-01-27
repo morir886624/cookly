@@ -1,7 +1,7 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
-  outputFormat  = "library" 
+  provider     = "prisma-client"
+  output       = "../generated/prisma"
+  outputFormat = "library"
 }
 
 datasource db {
@@ -206,22 +206,25 @@ model user_preferences {
 }
 
 model users {
-  user_id          Int               @id @default(autoincrement())
-  name             String            @db.VarChar(50)
-  surname          String            @db.VarChar(50)
-  pseudonyme       String            @unique @db.VarChar(50)
-  email            String            @unique @db.VarChar(50)
-  password_hash    String            @db.VarChar(255)
-  is_active        Boolean?          @default(true)
-  created_at       DateTime?         @default(now()) @db.Timestamp(6)
-  updated_at       DateTime?         @default(now()) @db.Timestamp(6)
-  role_id          Int
-  comment_reports  comment_reports[]
-  recipe_reports   recipe_reports[]
-  recipes          recipes[]
-  reviews          reviews[]
-  shopping_lists   shopping_lists[]
-  user_favorites   user_favorites[]
-  user_preferences user_preferences?
-  roles            roles             @relation(fields: [role_id], references: [role_id], onDelete: NoAction, onUpdate: NoAction)
+  user_id              Int               @id @default(autoincrement())
+  name                 String            @db.VarChar(50)
+  surname              String            @db.VarChar(50)
+  pseudonyme           String            @unique @db.VarChar(50)
+  email                String            @unique @db.VarChar(50)
+  password_hash        String            @db.VarChar(255)
+  is_active            Boolean?          @default(true)
+  created_at           DateTime?         @default(now()) @db.Timestamp(6)
+  updated_at           DateTime?         @default(now()) @db.Timestamp(6)
+  role_id              Int
+  email_verified       Boolean?          @default(false)
+  email_verify_token   String?           @db.VarChar(255)
+  email_verify_expires DateTime?         @db.Timestamp(6)
+  comment_reports      comment_reports[]
+  recipe_reports       recipe_reports[]
+  recipes              recipes[]
+  reviews              reviews[]
+  shopping_lists       shopping_lists[]
+  user_favorites       user_favorites[]
+  user_preferences     user_preferences?
+  roles                roles             @relation(fields: [role_id], references: [role_id], onDelete: NoAction, onUpdate: NoAction)
 }

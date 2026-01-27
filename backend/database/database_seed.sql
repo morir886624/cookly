@@ -16,7 +16,8 @@ INSERT INTO
     email,
     password_hash,
     role_id,
-    is_active
+    is_active,
+    email_verified
   )
 VALUES
   -- Admin user                                                                                       
@@ -27,6 +28,7 @@ VALUES
     'admin@cookly.fr',
     '$2b$10$KTYHtxzrXYhXvTqNF1dg8OWDjZ7hIoHkdzqw5N8vKBRm3sik3SYJ2',
     3,
+    TRUE,
     TRUE
   ),
   -- Moderator user                                                                                   
@@ -37,6 +39,7 @@ VALUES
     'modo@cookly.fr',
     '$2b$10$KTYHtxzrXYhXvTqNF1dg8OWDjZ7hIoHkdzqw5N8vKBRm3sik3SYJ2',
     2,
+    TRUE,
     TRUE
   ),
   -- Regular users                                                                                    
@@ -47,6 +50,7 @@ VALUES
     'marie@example.com',
     '$2b$10$KTYHtxzrXYhXvTqNF1dg8OWDjZ7hIoHkdzqw5N8vKBRm3sik3SYJ2',
     1,
+    TRUE,
     TRUE
   ),
   (
@@ -56,6 +60,7 @@ VALUES
     'thomas@example.com',
     '$2b$10$KTYHtxzrXYhXvTqNF1dg8OWDjZ7hIoHkdzqw5N8vKBRm3sik3SYJ2',
     1,
+    TRUE,
     TRUE
   ),
   (
@@ -65,6 +70,7 @@ VALUES
     'sophie@example.com',
     '2b$10$KTYHtxzrXYhXvTqNF1dg8OWDjZ7hIoHkdzqw5N8vKBRm3sik3SYJ2',
     1,
+    TRUE,
     TRUE
   ),
   (
@@ -74,6 +80,7 @@ VALUES
     'lucas@example.com',
     '2b$10$KTYHtxzrXYhXvTqNF1dg8OWDjZ7hIoHkdzqw5N8vKBRm3sik3SYJ2',
     1,
+    TRUE,
     TRUE
   );
 

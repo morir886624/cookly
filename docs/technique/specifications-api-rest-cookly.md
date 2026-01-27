@@ -12,7 +12,7 @@ footer: Scécifications API REST - Projet CDA - Page ${pageNo} / ${totalPages}
 ---
 
 **Date de création :** 04/01/2025 - T. KARCHER
-**Date de modification :** 10/01/2025 - T. KARCHER
+**Date de modification :** 27/01/2025 - T. KARCHER
 **Matière :** Documentation
 
 ---
@@ -144,6 +144,7 @@ Toutes les erreurs renvoient un objet JSON avec la structure suivante :
 | POST  | /auth/login           | `{ email: string, password: string}`     | `{userId: number, token: string, refreshToken: string}`   | 200, 401      | Connexion et génération de tokens JWT.                                                                       |
 | POST  | /auth/forgot-password | `{ email: string }`                      | `{ message: string }`                                     | 200, 400      | Demande de réinitialisation de mot de passe via email.                                                       |
 | POST  | /auth/reset-password  | `{ token: string, newPassword: string }` | `{ message: string }`                                     | 200, 400      | Définition d'un nouveau mot de passe avec validation du token temporaire.                                    |
+| POST  | /auth/verify-email    | `{token: string}`                        | `{ token: string, refreshToken: string }`                 | 200, 400, 401 | Vérification d'email avec lien de confirmation                                                               |
 
 #### 4.1.2 Could have
 
@@ -174,7 +175,7 @@ Toutes les erreurs renvoient un objet JSON avec la structure suivante :
 
 **Envoi d'emails :**
 
-- Les endpoints `/auth/forgot-password` et `/auth/reset-password` nécessitent la configuration d'un service SMTP (Nodemailer + Gmail par exemple pour dev).
+- Les endpoints `/auth/forgot-password`, `/auth/reset-password` et `/auth/register` nécessitent la configuration d'un service SMTP (Nodemailer + Mailpit par exemple pour dev).
 
 ### 4.2 Users
 
@@ -211,15 +212,15 @@ Toutes les erreurs renvoient un objet JSON avec la structure suivante :
 
 ### 4.3 Recipes
 
-| Verbe  | Point d'accès      | Request body                                                                                         | Response type                                                                                                                                                                                       | Code d'état             | Fonction                                                                                            |
-| ------ | ------------------ | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------- |
-| GET    | /recipes           | -                                                                                                    | `{ recipes: array, total: number }`                                                                                                                                                                 | 200                     | Liste de toutes les recettes publiées. Accessible à tous (visiteurs inclus).                        |
-| GET    | /recipes/:id       | -                                                                                                    | `{ recipeId, title, description, image, prepTime, cookTime, servings, difficulty, difficultySource, rating, ratingsCount, tags, badges, ingredients, steps, author, status, createdAt, updatedAt }` | 200, 404                | Détail complet d'une recette. Accessible à tous si published, ownership ou admin si autres statuts. |
-| POST   | /recipes           | `{ title, description, prepTime, cookTime, servings, declaredDifficulty, tags, ingredients, steps }` | `{ recipeId, title, status, message }`                                                                                                                                                              | 201, 400, 401           | Création d'une nouvelle recette (statut "pending" par défaut). Auth requise.                        |
-| PATCH  | /recipes/:id       | `{ title, description, prepTime, cookTime, servings, declaredDifficulty, tags, ingredients, steps}`  | `{ message, status }`                                                                                                                                                                               | 200, 400, 401, 403, 404 | Modification d'une recette (repasse en "pending" si published). Ownership ou admin requis.          |
-| DELETE | /recipes/:id       | -                                                                                                    | -                                                                                                                                                                                                   | 204, 401, 403, 404      | Suppression définitive d'une recette. Ownership ou admin requis.                                    |
-| PUT    | /recipes/:id/image | `{ image: file }`                                                                                    | `{ imageUrl }`                                                                                                                                                                                      | 200, 400, 401, 403, 404 | Upload/remplacement de la photo principale (max 5 Mo, JPG/PNG/WebP). Ownership ou admin requis.     |
-| POST   | /recipes/:id/report | `{ reason: string }`                                                                                 | `{ reportId: number, message: string }`                                                                                                                                             | 201, 400, 401, 409      | Signalement d'une recette problématique. Auth requise.                                              |
+| Verbe  | Point d'accès       | Request body                                                                                         | Response type                                                                                                                                                                                       | Code d'état             | Fonction                                                                                            |
+| ------ | ------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------- |
+| GET    | /recipes            | -                                                                                                    | `{ recipes: array, total: number }`                                                                                                                                                                 | 200                     | Liste de toutes les recettes publiées. Accessible à tous (visiteurs inclus).                        |
+| GET    | /recipes/:id        | -                                                                                                    | `{ recipeId, title, description, image, prepTime, cookTime, servings, difficulty, difficultySource, rating, ratingsCount, tags, badges, ingredients, steps, author, status, createdAt, updatedAt }` | 200, 404                | Détail complet d'une recette. Accessible à tous si published, ownership ou admin si autres statuts. |
+| POST   | /recipes            | `{ title, description, prepTime, cookTime, servings, declaredDifficulty, tags, ingredients, steps }` | `{ recipeId, title, status, message }`                                                                                                                                                              | 201, 400, 401           | Création d'une nouvelle recette (statut "pending" par défaut). Auth requise.                        |
+| PATCH  | /recipes/:id        | `{ title, description, prepTime, cookTime, servings, declaredDifficulty, tags, ingredients, steps}`  | `{ message, status }`                                                                                                                                                                               | 200, 400, 401, 403, 404 | Modification d'une recette (repasse en "pending" si published). Ownership ou admin requis.          |
+| DELETE | /recipes/:id        | -                                                                                                    | -                                                                                                                                                                                                   | 204, 401, 403, 404      | Suppression définitive d'une recette. Ownership ou admin requis.                                    |
+| PUT    | /recipes/:id/image  | `{ image: file }`                                                                                    | `{ imageUrl }`                                                                                                                                                                                      | 200, 400, 401, 403, 404 | Upload/remplacement de la photo principale (max 5 Mo, JPG/PNG/WebP). Ownership ou admin requis.     |
+| POST   | /recipes/:id/report | `{ reason: string }`                                                                                 | `{ reportId: number, message: string }`                                                                                                                                                             | 201, 400, 401, 409      | Signalement d'une recette problématique. Auth requise.                                              |
 
 #### 4.3.1 Notes techniques
 
@@ -249,6 +250,7 @@ Placeholder intelligent basé sur le premier tag si pas d'image. Redimensionneme
 **Signalement de recettes :**
 
 Tout utilisateur authentifié peut signaler une recette via `POST /recipes/:id/report`. La gestion du champ `reason` dépend du rôle :
+
 - **Utilisateur standard** : champ `reason` optionnel (signalement simple)
 - **Modérateur/Admin** : champ `reason` obligatoire (motif de masquage)
 
