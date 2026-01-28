@@ -2,9 +2,11 @@ import styles from './LoginPage.module.css';
 import Button from '@/components/atoms/button/Button.jsx';
 import { toast } from 'react-toastify';
 import { useLoginStore } from '@/stores/loginStore';
-import { useState, useEffect } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { NavLink, useFormAction, useNavigate } from 'react-router-dom';
 import FormGroup from '@/components/molecules/form-group/FormGroup';
+import { minLength, required, email } from '@/utils/validators';
+import useFormControl from '@/hooks/useFormControl';
 
 /**
  * LoginPage Component
@@ -16,12 +18,27 @@ import FormGroup from '@/components/molecules/form-group/FormGroup';
  * @returns {JSX.Element} Login page with dual form interface
  */
 const LoginPage = () => {
-  const { loginUser, registerUser, error, isAuthenticated, registrationEmail } = useLoginStore();
+  const {
+    loginUser,
+    registerUser,
+    error,
+    isAuthenticated,
+    registrationEmail,
+    loading,
+    clearErrors,
+  } = useLoginStore();
   const navigate = useNavigate();
 
-  // Controlles inputs
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const loginSchema = {
+    email: [required('Email requis'), email()],
+    // TODO: set minLenght to 12 for prod, and cpaital letter and number
+    password: [required('Mot de passe requis'), minLength(3)],
+  };
+
+  const { values, errors, touched, handleChange, handleBlur, handleSubmit } = useFormControl(
+    { email: '', password: '' },
+    loginSchema
+  );
 
   // Auth managemnt from store
   useEffect(() => {
@@ -52,46 +69,50 @@ const LoginPage = () => {
   useEffect(() => {
     if (error) {
       toast.error(error);
+      clearErrors();
     }
   }, [error]);
 
   // eslint-disable-next-line jsdoc/require-jsdoc
-  const handleLogin = (e) => {
-    e.preventDefault();
-
-    loginUser({ email, password });
+  const handleLoginSubmit = (formValues) => {
+    loginUser(formValues);
   };
 
   // eslint-disable-next-line jsdoc/require-jsdoc
-  const handleRegister = (e) => {
-    e.preventDefault();
-    registerUser({ email, password });
-    toast.success("Un email a été envoyé à votre adresse mail.", {autoClose: false})
+  const handleRegisterSubmit = (formValues) => {
+    registerUser(formValues);
   };
 
   return (
     <div className={styles.loginpage}>
       <h1>Connexion</h1>
-      <form className={styles.loginForm} onSubmit={handleLogin}>
+      <form className={styles.loginForm} onSubmit={handleSubmit(handleLoginSubmit)}>
         <FormGroup
           id="email"
           type="email"
           label="Adresse e-mail"
           required={true}
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          value={values.email}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          error={touched.email && errors.email}
           placeholder="exemple@mail.com"
         />
         <FormGroup
           id="password"
           type="password"
           label="Mot de passe"
-          required={true}
-          showPasswordReset={true}
-          onChange={(e) => setPassword(e.target.value)}
-          value={password}
+          required
+          showPasswordReset
+          value={values.password}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          error={touched.password && errors.password}
         />
-        <Button onClick={handleLogin}>Se connecter</Button>
+
+        <Button type="submit" disabled={loading}>
+          {loading ? 'Connexion...' : 'Se connecter'}
+        </Button>
         <div className={styles.separator}>
           <div className={styles.line}></div>
           <p>ou</p>
@@ -99,7 +120,13 @@ const LoginPage = () => {
         </div>
         <div>
           <p>Pas encore inscrit ?</p>
-          <Button onClick={handleRegister} variant="secondary" className={styles.button}>
+          <Button
+            type="button"
+            onClick={handleSubmit(handleRegisterSubmit)}
+            variant="secondary"
+            className={styles.button}
+            disabled={loading}
+          >
             Créer un compte
           </Button>
         </div>

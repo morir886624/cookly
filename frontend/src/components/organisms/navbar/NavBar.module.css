@@ -39,6 +39,11 @@
   color: var(--color-neutral-700);
 }
 
+#adminActions li:hover {
+  cursor: pointer;
+  background-color: var(--color-neutral-200);
+}
+
 .nav-link.active {
   color: var(--color-primary-500);
 }
@@ -51,8 +56,20 @@
   color: var(--color-primary-500);
 }
 
-.nav-link:hover .nav-icon {
+.nav-link:hover .nav-icon,
+.nav-link:hover svg {
   color: var(--color-primary-500);
+}
+
+.nav-link:hover li,
+.nav-link:hover a,
+.nav-link:hover svg,
+.nav-link:hover p {
+  cursor: pointer;
+}
+
+.navbar li:hover {
+  cursor: pointer;
 }
 
 .nav-icon {
@@ -109,6 +126,16 @@
   width: fit-content;
   flex-direction: row;
   white-space: nowrap;
+}
+
+.adminActions li {
+  padding: var(--spacing-1) var(--spacing-2);
+}
+
+.adminActions li:hover {
+  background-color: var(--color-neutral-200);
+  border-radius: var(--radius-md);
+  cursor: pointer;
 }
 
 @media screen and (min-width: 768px) {
