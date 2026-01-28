@@ -1,11 +1,24 @@
-summary {
+.adminPage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-5);
+  padding: var(--spa);
+  margin-top: var(--spacing-5);
+}
+
+.adminPage>* {
+  width: 100%;
+}
+
+.adminPage summary {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   cursor: pointer;
 }
 
-summary svg {
+.adminPage summary svg {
   width: 1.5rem;
   height: 1.5rem;
   color: var(--color-neutral-700);
@@ -14,13 +27,15 @@ summary svg {
   transform: rotate(90deg);
 }
 
-details[open] summary svg {
+.adminPage details[open] summary svg {
   transform: rotate(180deg);
 }
 
-/* .heading {
+.heading {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 12px;
   font-weight: 600;
-} */
+  text-align: center;
+}

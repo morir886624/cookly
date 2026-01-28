@@ -14,47 +14,46 @@ const AdministrationPage = () => {
   // }, [fetchRecipesByStatus]);
   // console.log(pendingRecipes)
 
-  const { recipes, fetchPublishedRecipes} = useRecipeStore();
+  const { recipes, fetchPublishedRecipes } = useRecipeStore();
   useEffect(() => {
     fetchPublishedRecipes();
   }, [fetchPublishedRecipes]);
-  console.log(recipes)
-  //handleRecipeAction = 
+  console.log(recipes);
+  //handleRecipeAction =
   // liste des actions
-  const getRecipePendingActions = () => ADMINISTRATION_ACTIONS.recipePending
-  const getRecipeHiddenActions = () => ADMINISTRATION_ACTIONS.recipeHidden
-  const getReviewActions = () => ADMINISTRATION_ACTIONS.review
+  const getRecipePendingActions = () => ADMINISTRATION_ACTIONS.recipePending;
+  const getRecipeHiddenActions = () => ADMINISTRATION_ACTIONS.recipeHidden;
+  const getReviewActions = () => ADMINISTRATION_ACTIONS.review;
   return (
-    <div>
-      <div style={styles.heading}><Settings size={48}/><h1>Administration</h1></div>
+    <div className={styles.adminPage}>
+      <div className={styles.heading}>
+        <Settings size={48} />
+        <h1>Administration</h1>
+      </div>
       {/* Recettes à valider */}
-        <RecipeSection
+      <RecipeSection
         title="Recettes à valider"
         recipes={recipes}
         getRecipeActions={getRecipePendingActions}
         isAdmin={true}
         status="pending"
-        />
+      />
       {/* recettes masquées */}
-      <div>
-        <RecipeSection
+      <RecipeSection
         title="Recettes masquées"
         recipes={[]}
         getRecipeActions={getRecipeHiddenActions}
         isAdmin={true}
-        />
-      </div>
+      />
       {/* commentaires */}
-      <div>
-        <RecipeSection
+      <RecipeSection
         title="Commentaires"
         recipes={[]}
         getRecipeActions={getReviewActions}
         isAdmin={true}
-        />
-      </div>
+      />
     </div>
-  ) 
+  );
 };
 
 export default AdministrationPage;
