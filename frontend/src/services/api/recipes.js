@@ -55,3 +55,33 @@ export const fetchRecipeById = async (recipeId) => {
     throw err;
   }
 };
+
+/**
+ * Fetch Recipes by status
+ * @param {number} recipeStatus - ID of the status being searched for
+ * @returns {Promise<object>} Array of recipe objects
+ */
+export const fetchRecipesByStatus = async(recipeStatus) => {
+  try {
+    const response = await fetch(`${API_URL}/recipes/all?status=${recipeStatus}`, {
+      method: 'GET',
+      headers: {
+        Accept: 'application/json',
+      },
+    });
+
+    if (!response.ok) {
+      // Provide more context to debug
+      const text = await response.text();
+      throw new Error(
+        `HTTP ${response.status}: ${text || 'Erreur lors de la récupération des recettes'}`
+      );
+    }
+    const data = await response.json();
+    return data;
+  } catch (err) {
+    // Log for debugging and rethrow for UI handling
+    console.error('fetchRecipeByStatus error:', err);
+    throw err;
+  }
+};

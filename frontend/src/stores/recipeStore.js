@@ -1,7 +1,7 @@
 // src/stores/recipeStore.js
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
-import { fetchPublishedRecipes, fetchTags } from '../services/api';
+import { fetchPublishedRecipes, fetchTags, fetchRecipesByStatus } from '../services/api';
 
 /**
  * Zustand store for managing recipes state.
@@ -50,7 +50,25 @@ export const useRecipeStore = create(
           set({ error: err.message || 'Impossible de charger les recettes', loading: false });
         }
       },
-
+      
+      /**
+       * 
+       * @param {String} status - pending, hidden
+       */
+      fetchRecipeByStatus: async (status) => {
+        set({ loading: true, error: null });
+        try {
+          const data = await fetchRecipesByStatus(status);
+          const recipes = Array.isArray(data) ? data : (data.recipes ?? []);
+          set(() => ({
+            [`${status}Recipes`]: recipes,
+            loading: false,
+          }));
+        } catch (err) {
+          set({ error: err.message || 'Impossible de charger les recettes', loading: false });
+        }
+      },
+      
       fetchTags: async () => {
         try {
           const data = await fetchTags();
@@ -64,7 +82,7 @@ export const useRecipeStore = create(
           set({ error: err.message || 'Impossible de charger les tags' });
         }
       },
-
+      
       setSelectedFilters: (filters) => {
         set({ selectedFilters: filters });
       },
@@ -81,7 +99,7 @@ export const useRecipeStore = create(
           },
         }));
       },
-
+      
       getRecipePortions: (recipeId, recipe) => {
         const state = get();
         if (state.recipePortions[recipeId]) {
@@ -101,6 +119,8 @@ export const useRecipeStore = create(
       clearPortions: () => {
         set({ recipePortions: {} });
       },
+
+
     })),
     {
       name: 'recipe-store',
