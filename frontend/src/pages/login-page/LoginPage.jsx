@@ -16,7 +16,7 @@ import FormGroup from '@/components/molecules/form-group/FormGroup';
  * @returns {JSX.Element} Login page with dual form interface
  */
 const LoginPage = () => {
-  const { loginUser, registerUser, error, isAuthenticated } = useLoginStore();
+  const { loginUser, registerUser, error, isAuthenticated, registrationEmail } = useLoginStore();
   const navigate = useNavigate();
 
   // Controlles inputs
@@ -30,6 +30,23 @@ const LoginPage = () => {
       navigate('/');
     }
   }, [isAuthenticated, navigate]);
+
+  // Redirect to email verification after successful registration
+  /*useEffect(() => {
+    if (registrationEmail) {
+      toast.success(`Un email de validation a été envoyé à ${registrationEmail}`, {
+        position: 'top-center',
+        autoClose: 3000,
+      });
+      
+      // Redirect after 2 seconds to allow user to see the toast
+      const timer = setTimeout(() => {
+        navigate(`/verify-email?email=${encodeURIComponent(registrationEmail)}`);
+      }, 2000);
+      
+      return () => clearTimeout(timer);
+    }
+  }, [registrationEmail, navigate]);*/
 
   // Error management from store
   useEffect(() => {
@@ -49,6 +66,7 @@ const LoginPage = () => {
   const handleRegister = (e) => {
     e.preventDefault();
     registerUser({ email, password });
+    toast.success("Un email a été envoyé à votre adresse mail.", {autoClose: false})
   };
 
   return (

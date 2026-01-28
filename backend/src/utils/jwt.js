@@ -28,4 +28,27 @@ const generateRefreshToken = (userId) =>
  */
 const verifyToken = (token) => jwt.verify(token, env.JWT_SECRET);
 
-export { generateAccessToken, generateRefreshToken, verifyToken };
+/**
+ * Generate email verification token (short-lived, 15 minutes)
+ * @param {number} userId - User ID
+ * @param {string} email - User email
+ * @returns {string} JWT email verification token
+ */
+const generateEmailVerificationToken = (userId, email) =>
+  jwt.sign({ userId, email }, env.JWT_SECRET, { expiresIn: '15m' });
+
+/**
+ * Verify and decode email verification token
+ * @param {string} token - Email verification token
+ * @returns {object} Decoded token payload
+ * @throws {Error} If token invalid or expired
+ */
+const verifyEmailToken = (token) => jwt.verify(token, env.JWT_SECRET);
+
+export {
+  generateAccessToken,
+  generateRefreshToken,
+  verifyToken,
+  generateEmailVerificationToken,
+  verifyEmailToken
+};

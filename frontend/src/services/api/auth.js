@@ -37,49 +37,68 @@ export const login = async ({ email, password }) => {
 };
 
 /**
- * Création de compte FAKE
+ * Création de compte - Envoie un email de vérification
  */
 export const register = async ({ email, password }) => {
   try {
     const normalizedEmail = email.trim().toLowerCase();
-    // Vérifier si l'utilisateur existe déjà
-    const check = await fetch(`${API_URL}/users?email=${normalizedEmail}`);
-    const existingUsers = await check.json();
 
-    if (existingUsers.length > 0) {
-      throw new Error('Email déjà utilisé');
-    }
-
-    // create user
-    const response = await fetch(`${API_URL}/users`, {
+    // Create user and send verification email
+    const response = await fetch(`${API_URL}/auth/register`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        email: normalizedEmail,
-        password: String(password),
-        roleId: 1, // default id role : member
-        isActive: true,
-        createdAt: new Date().toISOString(),
+        email: email,
+        password: password
       }),
     });
-
+    console.log(response);
+    
     if (!response.ok) {
       const text = await response.text();
-      console.error('json-server error:', response.status, text);
+      //console.error('json-server error:', response.status, text);
       throw new Error('Impossible de créer le compte !');
     }
 
     const user = await response.json();
 
     return {
-      user,
-      token: `fake-token-${user.id}`,
+      userId: user.userId,
+      email: user.email,
+      pseudonyme: user.pseudonyme,
+      message: user.message,
     };
   } catch (err) {
     // Log for debugging and rethrow for UI handling
     console.error('register error:', err);
+    throw err;
+  }
+};
+
+/**
+ * Vérifier l'email - appel backend simple pour afficher le résultat
+ * Le backend gère TOUTE la logique de vérification
+ */
+export const verifyEmailToken = async (token) => {
+  try {
+    const response = await fetch(`${API_URL}/auth/verify-email?token=${token}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error?.message || 'Erreur de vérification d\'email');
+    }
+
+    return data;
+  } catch (err) {
+    console.error('verify email error:', err);
     throw err;
   }
 };

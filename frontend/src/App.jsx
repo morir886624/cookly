@@ -8,6 +8,7 @@ import RecipeDetails from './pages/recipe-details/RecipeDetails';
 import { ToastContainer } from 'react-toastify';
 import ForgotPassword from './pages/forgot-password/ForgotPassword';
 import ResetPassword from './pages/reset-password/ResetPassword';
+import VerifyEmail from './pages/verify-email/VerifyEmail';
 import Profile from './pages/profile/Profile';
 import MyRecipes from './pages/my-recipes/MyRecipes';
 import MyFavorites from './pages/my-favorites/MyFavorites';
@@ -33,6 +34,7 @@ function App() {
           <Route path="/session" element={<Session />} />
           {/* Authentification */}
           <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/verify-email" element={<VerifyEmail />} />
           <Route
             path="/reset-password"
             element={
