@@ -55,7 +55,7 @@ export const useRecipeStore = create(
        * 
        * @param {String} status - pending, hidden
        */
-      fetchRecipeByStatus: async (status) => {
+      fetchRecipesByStatus: async (status) => {
         set({ loading: true, error: null });
         try {
           const data = await fetchRecipesByStatus(status);
