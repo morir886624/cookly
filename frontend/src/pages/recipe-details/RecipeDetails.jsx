@@ -24,7 +24,6 @@ import { fetchRecipeById } from '@/services/api';
 import FormSignaler from '@/components/molecules/form-signaler/FormSignaler';
 import FormReview from '@/components/molecules/form-review/FormReview';
 
-
 /**
  * RecipeDetails Page Component
  */
@@ -45,7 +44,6 @@ const RecipeDetails = () => {
 
   // ---------------------- Fprm review state ----------------------
   const [showReviewForm, setShowReviewForm] = useState(false);
-
 
   // Get reviews for this recipe
   const reviews = reviewsByRecipe[numericId] || [];
@@ -80,7 +78,6 @@ const RecipeDetails = () => {
   const handleClick = () => {
     navigate(-1);
   };
-
 
   // ---------------------- Local state ----------------------
   const [portions, setPortions] = useState(() =>
@@ -126,7 +123,6 @@ const RecipeDetails = () => {
     toast.info('Recette ajoutée a la session');
   };
 
-
   const handleSignalClick = (type) => {
     setSignalType(type);
     setShowForm(true);
@@ -139,7 +135,7 @@ const RecipeDetails = () => {
 
   // ---------------------- Render ----------------------
   return (
-    <section>
+    <div className={styles.recipeDetails}>
       {/* Hero image */}
       <div className={styles.imageHero}>
         {(recipe.photoUrl || recipe.image) && (
@@ -231,10 +227,9 @@ const RecipeDetails = () => {
             {/* Reviews tab */}
             {activeTab === 'avis' && (
               <>
-                <Button 
-                variant="secondary"
-                onClick={() => setShowReviewForm(true)}
-                >Je donne mon avis</Button>
+                <Button variant="secondary" onClick={() => setShowReviewForm(true)}>
+                  Je donne mon avis
+                </Button>
                 <section className={styles.reviews}>
                   {/* Error message */}
                   {reviewsError && (
@@ -276,11 +271,11 @@ const RecipeDetails = () => {
                     </div>
                   )}
                   {showReviewForm && (
-                      <FormReview
-                        difficulty={recipe.difficulty}
-                        onClose={() => setShowReviewForm(false)}
-                      />
-                    )}
+                    <FormReview
+                      difficulty={recipe.difficulty}
+                      onClose={() => setShowReviewForm(false)}
+                    />
+                  )}
                 </section>
               </>
             )}
@@ -289,24 +284,21 @@ const RecipeDetails = () => {
             <Triangle className={styles.triangle} />
 
             {/* Bouton pour signaler la recette */}
-            <button onClick={() => handleSignalClick('recette')}>
-              Signaler cette recette
-            </button>
+            <button onClick={() => handleSignalClick('recette')}>Signaler cette recette</button>
 
             {/* Affichage conditionnel du formulaire */}
             {showForm && (
-              <FormSignaler 
-              type={signalType} 
-              onClose={() => setShowForm(false)}
-              recipeId={numericId}
-              userId={recipe.author?.id} 
+              <FormSignaler
+                type={signalType}
+                onClose={() => setShowForm(false)}
+                recipeId={numericId}
+                userId={recipe.author?.id}
               />
             )}
           </div>
-
         </section>
       </section>
-    </section>
+    </div>
   );
 };
 

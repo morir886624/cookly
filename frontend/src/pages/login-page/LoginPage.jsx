@@ -27,6 +27,7 @@ const LoginPage = () => {
     loading,
     clearErrors,
   } = useLoginStore();
+
   const navigate = useNavigate();
 
   const loginSchema = {
@@ -49,21 +50,21 @@ const LoginPage = () => {
   }, [isAuthenticated, navigate]);
 
   // Redirect to email verification after successful registration
-  /*useEffect(() => {
+  useEffect(() => {
     if (registrationEmail) {
       toast.success(`Un email de validation a été envoyé à ${registrationEmail}`, {
         position: 'top-center',
         autoClose: 3000,
       });
-      
+
       // Redirect after 2 seconds to allow user to see the toast
       const timer = setTimeout(() => {
         navigate(`/verify-email?email=${encodeURIComponent(registrationEmail)}`);
       }, 2000);
-      
+
       return () => clearTimeout(timer);
     }
-  }, [registrationEmail, navigate]);*/
+  }, [registrationEmail, navigate]);
 
   // Error management from store
   useEffect(() => {

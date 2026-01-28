@@ -4,8 +4,16 @@
   padding: var(--spacing-2) var(--spacing-4);
 }
 
+.logo:hover {
+  cursor: pointer;
+}
+
 .logo img {
   margin: auto;
+}
+
+.logo img:hover {
+  cursor: pointer;
 }
 
 .navbar header {
@@ -52,20 +60,31 @@
   color: var(--color-primary-500);
 }
 
+.nav-link {
+  display: flex;
+  width: var(--touch-target);
+  min-height: var(--touch-target);
+  flex-direction: column;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  align-items: center;
+  gap: var(--spacing-2);
+  transition: all var(--transition-base);
+  color: var(--color-neutral-700);
+}
+
+.nav-link p {
+  pointer-events: none;
+}
+
 .nav-link:hover {
   color: var(--color-primary-500);
+  cursor: pointer;
 }
 
 .nav-link:hover .nav-icon,
 .nav-link:hover svg {
   color: var(--color-primary-500);
-}
-
-.nav-link:hover li,
-.nav-link:hover a,
-.nav-link:hover svg,
-.nav-link:hover p {
-  cursor: pointer;
 }
 
 .navbar li:hover {
@@ -78,6 +97,7 @@
   flex-shrink: 0;
   display: block;
   transition: all var(--transition-base);
+  pointer-events: none;
 }
 
 .navbar nav {
@@ -126,6 +146,10 @@
   width: fit-content;
   flex-direction: row;
   white-space: nowrap;
+}
+
+.adminActions a p {
+  pointer-events: none;
 }
 
 .adminActions li {

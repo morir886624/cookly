@@ -5,6 +5,7 @@ import Input from '@/components/atoms/input/Input';
 import Button from '@/components/atoms/button/Button';
 import InputSelect from '@/components/atoms/input-select/InputSelect';
 import { useReportStore } from '@/stores/reportStore';
+import FormGroup from '../form-group/FormGroup';
 
 /**
  * FormSignaler Component
@@ -41,7 +42,7 @@ function FormSignaler({ type, recipeId, userId, onClose }) {
     'Harcèlement ou intimidation',
     'Discours de haine',
     'Désinformation',
-    'Autre'
+    'Autre',
   ];
 
   /**
@@ -59,7 +60,7 @@ function FormSignaler({ type, recipeId, userId, onClose }) {
       userId,
       reason: selectedOption,
       details,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     };
 
     sendReport(payload);
@@ -90,9 +91,7 @@ function FormSignaler({ type, recipeId, userId, onClose }) {
     <section className={styles.overlay} onClick={handleOverlayClick}>
       <div className={styles.reportFormContainer}>
         <div className={styles.reportTitle}>
-          <h3>
-            Signaler {type === 'recette' ? 'cette recette' : 'ce commentaire'}
-          </h3>
+          <h3>Signaler {type === 'recette' ? 'cette recette' : 'ce commentaire'}</h3>
         </div>
 
         <form onSubmit={handleSubmit}>
@@ -110,38 +109,26 @@ function FormSignaler({ type, recipeId, userId, onClose }) {
               />
             </div>
 
-            <div className={styles.textarea}>
-              <label className={styles.formLabel}>Détails (optionnel)</label>
-              <Input
-                size="medium"
-                type="textarea"
-                value={details}
-                onChange={(e) => setDetails(e.target.value)}
-                placeholder="Expliquez le problème..."
-                status="default"
-                className={styles.resize}
-              />
-            </div>
-          </div>
-
-          <div className={styles.infoBox}>
-            <Info className={styles.infoIcon} />
-            <p className={styles.infoText}>
-              Votre signalement sera examiné par notre équipe de modération.
-            </p>
+            <FormGroup
+              id="signaling"
+              size="medium"
+              type="textarea"
+              label="Détails (optionnel)"
+              value={details}
+              onChange={(e) => setDetails(e.target.value)}
+              placeholder="Expliquez le problème..."
+              status="default"
+              helper="Votre signalement sera examiné par notre équipe de modération."
+            />
           </div>
 
           <div className={styles.buttonGroup}>
-            <Button
-              variant="secondary"
-              type="button"
-              onClick={handleCancel}
-            >
+            <Button variant="secondary" onClick={handleCancel}>
               Annuler
             </Button>
             <Button
               variant="primary"
-              type="submit"
+              onClick={handleSubmit}
               disabled={!selectedOption || isLoading}
             >
               {isLoading ? 'Envoi...' : 'Signaler'}
