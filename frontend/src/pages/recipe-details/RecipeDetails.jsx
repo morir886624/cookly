@@ -22,6 +22,7 @@ import { toast } from 'react-toastify';
 import ReviewCard from '@/components/molecules/recipe-review/ReviewCard';
 import { fetchRecipeById } from '@/services/api';
 import FormSignaler from '@/components/molecules/form-signaler/FormSignaler';
+import FormReview from '@/components/molecules/form-review/FormReview';
 
 
 /**
@@ -41,6 +42,9 @@ const RecipeDetails = () => {
   const clearError = useReviewStore((s) => s.clearError);
   const [showForm, setShowForm] = useState(false);
   const [signalType, setSignalType] = useState('recette');
+
+  // ---------------------- Fprm review state ----------------------
+  const [showReviewForm, setShowReviewForm] = useState(false);
 
 
   // Get reviews for this recipe
@@ -227,7 +231,10 @@ const RecipeDetails = () => {
             {/* Reviews tab */}
             {activeTab === 'avis' && (
               <>
-                <Button variant="secondary">Je donne mon avis</Button>
+                <Button 
+                variant="secondary"
+                onClick={() => setShowReviewForm(true)}
+                >Je donne mon avis</Button>
                 <section className={styles.reviews}>
                   {/* Error message */}
                   {reviewsError && (
@@ -268,6 +275,12 @@ const RecipeDetails = () => {
                       })}
                     </div>
                   )}
+                  {showReviewForm && (
+                      <FormReview
+                        difficulty={recipe.difficulty}
+                        onClose={() => setShowReviewForm(false)}
+                      />
+                    )}
                 </section>
               </>
             )}

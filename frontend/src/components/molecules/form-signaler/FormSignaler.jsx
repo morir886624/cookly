@@ -46,8 +46,11 @@ function FormSignaler({ type, recipeId, userId, onClose }) {
 
   /**
    * Handles form submission
+   *
+   * @param {Event} e - Form submit event
    */
-  const handleSubmit = () => {
+  const handleSubmit = (e) => {
+    e.preventDefault(); // Empêche le reload de la page
     if (!selectedOption) return;
 
     const payload = {
@@ -92,53 +95,59 @@ function FormSignaler({ type, recipeId, userId, onClose }) {
           </h3>
         </div>
 
-        <div className={styles.formGroup}>
-          <div className={styles.selectWrapper}>
-            <label className={styles.formLabel}>
-              Motif <span>*</span>
-            </label>
-            <InputSelect
-              value={selectedOption}
-              onChange={(option) => setSelectedOption(option)}
-              options={options}
-              placeholder="Choisir depuis le menu"
-              size="medium"
-            />
+        <form onSubmit={handleSubmit}>
+          <div className={styles.formGroup}>
+            <div className={styles.selectWrapper}>
+              <label className={styles.formLabel}>
+                Motif <span>*</span>
+              </label>
+              <InputSelect
+                value={selectedOption}
+                onChange={(option) => setSelectedOption(option)}
+                options={options}
+                placeholder="Choisir depuis le menu"
+                size="medium"
+              />
+            </div>
+
+            <div className={styles.textarea}>
+              <label className={styles.formLabel}>Détails (optionnel)</label>
+              <Input
+                size="medium"
+                type="textarea"
+                value={details}
+                onChange={(e) => setDetails(e.target.value)}
+                placeholder="Expliquez le problème..."
+                status="default"
+                className={styles.resize}
+              />
+            </div>
           </div>
 
-          <div className={styles.textarea}>
-            <label className={styles.formLabel}>Détails (optionnel)</label>
-            <Input
-              size="medium"
-              type="textarea"
-              value={details}
-              onChange={(e) => setDetails(e.target.value)}
-              placeholder="Expliquez le problème..."
-              status="default"
-              className={styles.resize}
-            />
+          <div className={styles.infoBox}>
+            <Info className={styles.infoIcon} />
+            <p className={styles.infoText}>
+              Votre signalement sera examiné par notre équipe de modération.
+            </p>
           </div>
-        </div>
 
-        <div className={styles.infoBox}>
-          <Info className={styles.infoIcon} />
-          <p className={styles.infoText}>
-            Votre signalement sera examiné par notre équipe de modération.
-          </p>
-        </div>
-
-        <div className={styles.buttonGroup}>
-          <Button variant="secondary" onClick={handleCancel}>
-            Annuler
-          </Button>
-          <Button
-            variant="primary"
-            onClick={handleSubmit}
-            disabled={!selectedOption || isLoading}
-          >
-            {isLoading ? 'Envoi...' : 'Signaler'}
-          </Button>
-        </div>
+          <div className={styles.buttonGroup}>
+            <Button
+              variant="secondary"
+              type="button"
+              onClick={handleCancel}
+            >
+              Annuler
+            </Button>
+            <Button
+              variant="primary"
+              type="submit"
+              disabled={!selectedOption || isLoading}
+            >
+              {isLoading ? 'Envoi...' : 'Signaler'}
+            </Button>
+          </div>
+        </form>
       </div>
     </section>
   );

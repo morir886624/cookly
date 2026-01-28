@@ -15,3 +15,14 @@
 .filled {
   color: var(--color-primary-500);
 }
+
+/* NOUVEAU : seulement pour le mode interactif */
+.clickable {
+  cursor: pointer;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.clickable:hover {
+  transform: scale(1.1);
+  color: var(--color-primary-400);
+}
