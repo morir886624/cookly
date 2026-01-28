@@ -15,6 +15,7 @@ import MyFavorites from './pages/my-favorites/MyFavorites';
 import Session from './pages/session/Session';
 import ProtectedRoute from './routes/ProtectedRoute';
 import UserManagement from './pages/user-management/UserManagement';
+import AdministrationPage from './pages/administration-page/AdministrationPage';
 
 /**
  *Application starting point
@@ -76,6 +77,14 @@ function App() {
               </ProtectedRoute>
             }
           />
+        <Route
+          path='/administration'
+          element={
+            <ProtectedRoute requiredRole="admin">
+              <AdministrationPage />
+            </ProtectedRoute>
+          }
+        />
         </Route>
       </Routes>
       <ToastContainer

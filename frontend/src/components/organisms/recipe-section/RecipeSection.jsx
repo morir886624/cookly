@@ -15,6 +15,7 @@ import RecipeCard from '@/components/molecules/recipe-card/RecipeCard';
    * @param {number} props.closeSignal - Signal number incremented when details close, triggers popover closure
    * @param {function} props.handleDetailsClose - Callback when CollapsibleSection toggle closes
    * @param {function} props.getRecipeActions - Function to retrieve action array for a recipe:
+   * @param {boolean} props.isAdmin
   getRecipeActions(recipe)
    *
    * @returns {JSX.Element} Collapsible section with recipe cards
@@ -26,6 +27,7 @@ const RecipeSection = ({
   closeSignal,
   handleDetailsClose,
   getRecipeActions,
+  isAdmin,
 }) => (
   <CollapsibleSection title={title} count={recipes.length} onClose={handleDetailsClose}>
     {recipes.map((recipe) => (
@@ -36,6 +38,7 @@ const RecipeSection = ({
         recipe={recipe}
         onAction={handleRecipeAction}
         onDetailsClose={closeSignal}
+        isAdmin={isAdmin}
       />
     ))}
   </CollapsibleSection>

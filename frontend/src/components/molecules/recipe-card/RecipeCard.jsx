@@ -21,10 +21,13 @@ import ActionsPopover from '../actions-popover/ActionsPopover';
  * @param {function} [props.onAction] - Callback when action clicked: onAction(actionLabel, recipeId)
  * @param {boolean} [props.hideDetails=false] - Hide favorite and badge (for MyRecipes context)
  * @param {function} props.onDetailsClose - Passed from CollapsibleSection to close popover actions menu
+ * @param {number} props.closeSignal
+ * @param {boolean} props.isAdmin
+ * @param {String} props.status - Status of recipices
  *
  * @returns {JSX.Element} Recipe card
  */
-const RecipeCard = ({ recipe, actions, onAction, hideDetails = false, closeSignal }) => {
+const RecipeCard = ({ recipe, actions, onAction, hideDetails = false, closeSignal, isAdmin = false, status}) => {
   const navigate = useNavigate();
   const handleClick = () => {
     navigate(`/recipes/${recipe.id}`);
@@ -42,12 +45,37 @@ const RecipeCard = ({ recipe, actions, onAction, hideDetails = false, closeSigna
             <DifficultyHats difficulty={recipe.difficulty} />
           </div>
           <div className={styles.separator}></div>
-          <div className={styles.ratingWrapper}>
-            <Rating
-              rating={recipe.averageQuality} // ← Extract from recipe
-              totalReviews={recipe.reviewCount}
-            />
-          </div>
+          {!isAdmin ? (
+            <div className={styles.ratingWrapper}>
+              <Rating
+                rating={recipe.averageQuality} // ← Extract from recipe
+                totalReviews={recipe.reviewCount}
+              />
+            </div>) : (
+              <div>Par {recipe.author.pseudonyme}  
+              {/* Text for pendding recipe */}
+              {status == 'pending' &&
+              <>
+              {recipe?.updatedAt ? 
+              ' - Modifier le ' + new Date(recipe.updatedAt).toLocaleDateString('frR') : 
+              ' - Soumise le ' + new Date(recipe.createdAt).toLocaleDateString('fFR')
+              }
+              </> 
+              }
+              {/* Text for hidden recipe */}
+              {status == 'hidden' &&
+              <>
+              {/* 
+              TODO : récupérer les informations venant de recipe_report 
+              */}
+              <p>Masquée le {/*created_at*/} par {/*user_id*/}</p>
+              <p>Motif : {/*reason*/}</p>
+              <p>Délai : {/*15j - created_at*/}</p>
+              </> 
+              }
+              </div>
+            )
+          }
 
           {!hideDetails && (
             <>

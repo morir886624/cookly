@@ -11,7 +11,7 @@ export const MODERATOR_ACTIONS = {
 };
 
 export const ADMIN_ACTIONS = {
-  user: ['Promouvoir', 'Bannir', 'Voir profil'],
+  // user: ['Promouvoir', 'Bannir', 'Voir profil'],
   ingredient: ['Modifier', 'Supprimer'],
   recipe: ['Valider', 'Supprimer', 'Badge'],
 };
@@ -21,3 +21,9 @@ export const USER_ACTIONS_BY_ROLE = {
   moderator: ['Rétrograder membre', 'Suspendre', 'Bannir définitivement'],
   admin: ['Suspendre'],
 };
+
+export const ADMINISTRATION_ACTIONS = {
+  recipePending: ['Voir la recette', 'Valider', 'Refuser'],
+  recipeHidden: ['Voir la recette', 'Valider', 'Supprimer'],
+  review: ['Voir le contexte', 'Valider', 'Supprimer'],
+}
