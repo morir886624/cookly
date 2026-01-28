@@ -41,7 +41,8 @@ small {
     INPUT BASE
 ============================ */
 
-.input {
+.input,
+.inputWrapper textarea {
   width: 100%;
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-neutral-300);
@@ -52,7 +53,8 @@ small {
   box-shadow: var(--shadow-input-default);
 }
 
-.input:focus {
+.input:focus,
+.inputWrapper textarea {
   outline: none;
   border-width: 2px;
   border-color: var(--color-primary-500);
@@ -65,6 +67,7 @@ small {
 .input.error {
   border-color: var(--color-error-500);
   border-width: 2px;
+  background-color: var(--color-error-100);
   box-shadow: var(--shadow-input-error);
 }
 

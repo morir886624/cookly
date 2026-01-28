@@ -1,6 +1,7 @@
-*{
+* {
   cursor: auto;
 }
+
 .overlay {
   position: fixed;
   top: 0;
@@ -62,7 +63,7 @@
   width: 295px;
 }
 
-.resize {
+/* .resize {
   display: flex;
   align-items: center;
   gap: var(--spacing-2);
@@ -81,7 +82,7 @@
   background-color: var(--color-white);
   transition: all 0.2s ease;
   user-select: none;
-}
+} */
 
 .formSelect:hover {
   border-color: var(--color-primary-500);
@@ -96,18 +97,23 @@
   color: var(--color-neutral-700);
   font-weight: 500;
 }
-.textarea{
+
+/* 
+.textarea {
   display: grid;
   padding-bottom: var(--spacing-3);
   gap: var(--spacing-2);
-}
-.resize{
+} */
+
+/* 
+.resize {
   resize: none;
-  min-width: 295px ;
+  min-width: 295px;
   height: 118px;
   color: var(--color-neutral-700);
   cursor: auto;
-}
+} */
+/* 
 .infoBox {
   display: flex;
   align-items: flex-start;
@@ -126,7 +132,7 @@
   color: var(--color-neutral-700);
   font-weight: 400;
   line-height: 100%;
-}
+} */
 
 .buttonGroup {
   display: flex;
