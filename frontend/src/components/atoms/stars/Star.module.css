@@ -1,23 +1,21 @@
+.starContainer{
+  display: grid;
+  gap: var(--spacing-2);
+  text-align: center;
+}
 .stars {
   display: flex;
   gap: 4px;
   align-items: center;
 }
 
-.starIcon {
-  width: 18px;
-  height: 18px;
-  cursor: default;
-  stroke: none;
-  transition: transform 0.15s ease;
+.empty {
+  fill: var(--color-primary-100);
+  color: var(--color-primary-500);
 }
 
-.starIcon.filled {
+
+.filled {
   fill: var(--color-primary-500);
-  color: var(--color-primary-500);
-}
-
-.starIcon.empty {
-  fill: none;
-  color: var(--color-primary-500);
+  stroke: var(--color-primary-500);
 }
