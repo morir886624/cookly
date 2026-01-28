@@ -1,10 +1,10 @@
 import { API_URL } from './config';
 
 /**
- * Fetch validated recipes.
+ * Fetch published recipes.
  * @returns {Promise<object>} Array of recipe objects
  */
-export const fetchValidatedRecipes = async () => {
+export const fetchPublishedRecipes = async () => {
   try {
     const response = await fetch(`${API_URL}/recipes`, {
       method: 'GET',
@@ -26,7 +26,7 @@ export const fetchValidatedRecipes = async () => {
     return data.recipes;
   } catch (err) {
     // Log for debugging and rethrow for UI handling
-    console.error('fetchValidatedRecipes error:', err);
+    console.error('fetchPublishedRecipes error:', err);
     throw err;
   }
 };
@@ -51,7 +51,7 @@ export const fetchRecipeById = async (recipeId) => {
     return data;
   } catch (err) {
     // Log for debugging and rethrow for UI handling
-    console.error('fetchValidatedRecipes error:', err);
+    console.error('fetchPublishedRecipes error:', err);
     throw err;
   }
 };

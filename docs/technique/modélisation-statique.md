@@ -7,14 +7,13 @@ header:
 footer: Modélisation statique - Projet CDA - Page ${pageNo} / ${totalPages}
 ---
 
-
 # Modélisation statique
 
 ---
 
-**Date de création :** 11/01/2026 - V. KOCHER 
-**Date de modification :** 11/01/2026 - V. KOCHER 
-**Matière :** Documentation  
+**Date de création :** 11/01/2026 - V. KOCHER
+**Date de modification :** 11/01/2026 - V. KOCHER
+**Matière :** Documentation
 
 ---
 
@@ -34,44 +33,44 @@ Ce document regroupe les documents concernant la modélisation statique. C'est �
 
 #### 2.1.1 Tags
 
-| Attribut | Type | Contraintes | Description |
-|----------|------|-------------|-------------|
-| tag_id | SERIAL | PRIMARY KEY | Identifiant unique |
-| label | VARCHAR(50) | NOT NULL | Libellé du tag |
+| Attribut | Type        | Contraintes | Description        |
+| -------- | ----------- | ----------- | ------------------ |
+| tag_id   | SERIAL      | PRIMARY KEY | Identifiant unique |
+| label    | VARCHAR(50) | NOT NULL    | Libellé du tag     |
 
 #### 2.1.2 Status
 
-| Attribut | Type | Contraintes | Description |
-|----------|------|-------------|-------------|
-| status_id | SERIAL | PRIMARY KEY | Identifiant unique |
-| label | VARCHAR(50) | NOT NULL | Libellé du statut |
+| Attribut  | Type        | Contraintes | Description        |
+| --------- | ----------- | ----------- | ------------------ |
+| status_id | SERIAL      | PRIMARY KEY | Identifiant unique |
+| label     | VARCHAR(50) | NOT NULL    | Libellé du statut  |
 
-**Valeurs :** draft, pending_validation, validated, masked
+**Valeurs :** draft, pending_validation, published, masked
 
 #### 2.1.3 Categories
 
-| Attribut | Type | Contraintes | Description |
-|----------|------|-------------|-------------|
-| category_id | SERIAL | PRIMARY KEY | Identifiant unique |
-| label | VARCHAR(50) | NOT NULL | Libellé de la catégorie |
+| Attribut    | Type        | Contraintes | Description             |
+| ----------- | ----------- | ----------- | ----------------------- |
+| category_id | SERIAL      | PRIMARY KEY | Identifiant unique      |
+| label       | VARCHAR(50) | NOT NULL    | Libellé de la catégorie |
 
 **Usage :** Catégories d'ingrédients pour le tri de la liste de courses.
 
 #### 2.1.4 Units
 
-| Attribut | Type | Contraintes | Description |
-|----------|------|-------------|-------------|
-| unit_id | SERIAL | PRIMARY KEY | Identifiant unique |
-| label | VARCHAR(50) | NOT NULL | Libellé de l'unité |
+| Attribut | Type        | Contraintes | Description        |
+| -------- | ----------- | ----------- | ------------------ |
+| unit_id  | SERIAL      | PRIMARY KEY | Identifiant unique |
+| label    | VARCHAR(50) | NOT NULL    | Libellé de l'unité |
 
 **Valeurs :** ml, cl, L, g, kg, pièce, tranche, gousse, cuillère à soupe, cuillère à café
 
 #### 2.1.5 Roles
 
-| Attribut | Type | Contraintes | Description |
-|----------|------|-------------|-------------|
-| role_id | SERIAL | PRIMARY KEY | Identifiant unique |
-| label | VARCHAR(50) | NOT NULL | Libellé du rôle |
+| Attribut | Type        | Contraintes | Description        |
+| -------- | ----------- | ----------- | ------------------ |
+| role_id  | SERIAL      | PRIMARY KEY | Identifiant unique |
+| label    | VARCHAR(50) | NOT NULL    | Libellé du rôle    |
 
 **Valeurs :** visitor, user, moderator, admin
 
@@ -81,28 +80,28 @@ Ce document regroupe les documents concernant la modélisation statique. C'est �
 
 #### 2.2.1 Users
 
-| Attribut | Type | Contraintes | Description |
-|----------|------|-------------|-------------|
-| user_id | SERIAL | PRIMARY KEY | Identifiant unique |
-| name | VARCHAR(50) | NOT NULL | Nom |
-| surname | VARCHAR(50) | NOT NULL | Prénom |
-| pseudonyme | VARCHAR(50) | NOT NULL, UNIQUE | Pseudonyme |
-| email | VARCHAR(50) | NOT NULL, UNIQUE | Email |
-| password_hash | VARCHAR(255) | NOT NULL | Hash du mot de passe |
-| is_active | BOOLEAN | DEFAULT TRUE | Compte actif |
-| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date de création |
-| updated_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date de modification |
-| role_id | INTEGER | NOT NULL, FK → Roles | Rôle de l'utilisateur |
+| Attribut      | Type         | Contraintes               | Description           |
+| ------------- | ------------ | ------------------------- | --------------------- |
+| user_id       | SERIAL       | PRIMARY KEY               | Identifiant unique    |
+| name          | VARCHAR(50)  | NOT NULL                  | Nom                   |
+| surname       | VARCHAR(50)  | NOT NULL                  | Prénom                |
+| pseudonyme    | VARCHAR(50)  | NOT NULL, UNIQUE          | Pseudonyme            |
+| email         | VARCHAR(50)  | NOT NULL, UNIQUE          | Email                 |
+| password_hash | VARCHAR(255) | NOT NULL                  | Hash du mot de passe  |
+| is_active     | BOOLEAN      | DEFAULT TRUE              | Compte actif          |
+| created_at    | TIMESTAMP    | DEFAULT CURRENT_TIMESTAMP | Date de création      |
+| updated_at    | TIMESTAMP    | DEFAULT CURRENT_TIMESTAMP | Date de modification  |
+| role_id       | INTEGER      | NOT NULL, FK → Roles      | Rôle de l'utilisateur |
 
 #### 2.2.2 User_preferences
 
-| Attribut | Type | Contraintes | Description |
-|----------|------|-------------|-------------|
-| user_preferences_id | SERIAL | PRIMARY KEY | Identifiant unique |
-| default_servings | INTEGER | NOT NULL, DEFAULT 4 | Nombre de portions par défaut |
-| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date de création |
-| updated_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date de modification |
-| user_id | INTEGER | NOT NULL, UNIQUE, FK → Users | Utilisateur concerné |
+| Attribut            | Type      | Contraintes                  | Description                   |
+| ------------------- | --------- | ---------------------------- | ----------------------------- |
+| user_preferences_id | SERIAL    | PRIMARY KEY                  | Identifiant unique            |
+| default_servings    | INTEGER   | NOT NULL, DEFAULT 4          | Nombre de portions par défaut |
+| created_at          | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP    | Date de création              |
+| updated_at          | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP    | Date de modification          |
+| user_id             | INTEGER   | NOT NULL, UNIQUE, FK → Users | Utilisateur concerné          |
 
 <div style="page-break-after:always"></div>
 
@@ -110,38 +109,38 @@ Ce document regroupe les documents concernant la modélisation statique. C'est �
 
 #### 2.3.1 Recipes
 
-| Attribut | Type | Contraintes | Description |
-|----------|------|-------------|-------------|
-| recipe_id | SERIAL | PRIMARY KEY | Identifiant unique |
-| title | VARCHAR(50) | NOT NULL | Titre de la recette |
-| preparation_time | INTEGER | NOT NULL | Temps de préparation (min) |
-| cooking_time | INTEGER | NOT NULL | Temps de cuisson (min) |
-| default_servings | INTEGER | NOT NULL, DEFAULT 4 | Nombre de portions |
-| declared_difficulty | SMALLINT | NOT NULL | Difficulté déclarée (1-5) |
-| description | TEXT |  | Description |
-| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date de création |
-| updated_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date de modification |
-| photo_url | TEXT |  | URL de la photo |
-| is_official | BOOLEAN | DEFAULT FALSE | Badge officiel |
-| is_sponsored | BOOLEAN | DEFAULT FALSE | Badge sponsored |
-| average_quality | NUMERIC(3,2) |  | Note moyenne qualité |
-| average_difficulty | NUMERIC(3,2) |  | Difficulté moyenne perçue |
-| review_count | INTEGER | DEFAULT 0 | Nombre d'avis |
-| parent_recipe_id | INTEGER | FK → Recipes | Recette parente (modification) |
-| user_id | INTEGER | NOT NULL, FK → Users | Auteur de la recette |
-| status_id | INTEGER | NOT NULL, FK → Status | Statut de la recette |
+| Attribut            | Type         | Contraintes               | Description                    |
+| ------------------- | ------------ | ------------------------- | ------------------------------ |
+| recipe_id           | SERIAL       | PRIMARY KEY               | Identifiant unique             |
+| title               | VARCHAR(50)  | NOT NULL                  | Titre de la recette            |
+| preparation_time    | INTEGER      | NOT NULL                  | Temps de préparation (min)     |
+| cooking_time        | INTEGER      | NOT NULL                  | Temps de cuisson (min)         |
+| default_servings    | INTEGER      | NOT NULL, DEFAULT 4       | Nombre de portions             |
+| declared_difficulty | SMALLINT     | NOT NULL                  | Difficulté déclarée (1-5)      |
+| description         | TEXT         |                           | Description                    |
+| created_at          | TIMESTAMP    | DEFAULT CURRENT_TIMESTAMP | Date de création               |
+| updated_at          | TIMESTAMP    | DEFAULT CURRENT_TIMESTAMP | Date de modification           |
+| photo_url           | TEXT         |                           | URL de la photo                |
+| is_official         | BOOLEAN      | DEFAULT FALSE             | Badge officiel                 |
+| is_sponsored        | BOOLEAN      | DEFAULT FALSE             | Badge sponsored                |
+| average_quality     | NUMERIC(3,2) |                           | Note moyenne qualité           |
+| average_difficulty  | NUMERIC(3,2) |                           | Difficulté moyenne perçue      |
+| review_count        | INTEGER      | DEFAULT 0                 | Nombre d'avis                  |
+| parent_recipe_id    | INTEGER      | FK → Recipes              | Recette parente (modification) |
+| user_id             | INTEGER      | NOT NULL, FK → Users      | Auteur de la recette           |
+| status_id           | INTEGER      | NOT NULL, FK → Status     | Statut de la recette           |
 
 **Note :** Les colonnes average_quality, average_difficulty et review_count sont calculées automatiquement par des triggers.
 
 #### 2.3.2 Steps
 
-| Attribut | Type | Contraintes | Description |
-|----------|------|-------------|-------------|
-| step_id | SERIAL | PRIMARY KEY | Identifiant unique |
-| step_order | INTEGER | NOT NULL | Ordre de l'étape |
-| description | TEXT | NOT NULL | Description de l'étape |
-| photo_url | VARCHAR(255) |  | URL de la photo |
-| recipe_id | INTEGER | NOT NULL, FK → Recipes | Recette concernée |
+| Attribut    | Type         | Contraintes            | Description            |
+| ----------- | ------------ | ---------------------- | ---------------------- |
+| step_id     | SERIAL       | PRIMARY KEY            | Identifiant unique     |
+| step_order  | INTEGER      | NOT NULL               | Ordre de l'étape       |
+| description | TEXT         | NOT NULL               | Description de l'étape |
+| photo_url   | VARCHAR(255) |                        | URL de la photo        |
+| recipe_id   | INTEGER      | NOT NULL, FK → Recipes | Recette concernée      |
 
 **Contrainte :** UNIQUE(recipe_id, step_order)
 
@@ -151,29 +150,29 @@ Ce document regroupe les documents concernant la modélisation statique. C'est �
 
 #### 2.4.1 Ingredients
 
-| Attribut | Type | Contraintes | Description |
-|----------|------|-------------|-------------|
-| ingredient_id | SERIAL | PRIMARY KEY | Identifiant unique |
-| name | VARCHAR(50) | NOT NULL | Nom de l'ingrédient |
-| category_id | INTEGER | NOT NULL, FK → Categories | Catégorie pour liste de courses |
+| Attribut      | Type        | Contraintes               | Description                     |
+| ------------- | ----------- | ------------------------- | ------------------------------- |
+| ingredient_id | SERIAL      | PRIMARY KEY               | Identifiant unique              |
+| name          | VARCHAR(50) | NOT NULL                  | Nom de l'ingrédient             |
+| category_id   | INTEGER     | NOT NULL, FK → Categories | Catégorie pour liste de courses |
 
 #### 2.4.2 Ingredient_units
 
-| Attribut | Type | Contraintes | Description |
-|----------|------|-------------|-------------|
-| ingredient_id | INTEGER | PRIMARY KEY, FK → Ingredients | Ingrédient |
-| unit_id | INTEGER | PRIMARY KEY, FK → Units | Unité autorisée |
+| Attribut      | Type    | Contraintes                   | Description     |
+| ------------- | ------- | ----------------------------- | --------------- |
+| ingredient_id | INTEGER | PRIMARY KEY, FK → Ingredients | Ingrédient      |
+| unit_id       | INTEGER | PRIMARY KEY, FK → Units       | Unité autorisée |
 
 **Usage :** Définit les unités autorisées pour chaque ingrédient.
 
 #### 2.4.3 Recipe_ingredients
 
-| Attribut | Type | Contraintes | Description |
-|----------|------|-------------|-------------|
-| recipe_id | INTEGER | PRIMARY KEY, FK → Recipes | Recette |
-| ingredient_id | INTEGER | PRIMARY KEY, FK → Ingredients | Ingrédient |
-| quantity | NUMERIC(10,2) | NOT NULL | Quantité |
-| unit_id | INTEGER | NOT NULL, FK → Units | Unité de mesure |
+| Attribut      | Type          | Contraintes                   | Description     |
+| ------------- | ------------- | ----------------------------- | --------------- |
+| recipe_id     | INTEGER       | PRIMARY KEY, FK → Recipes     | Recette         |
+| ingredient_id | INTEGER       | PRIMARY KEY, FK → Ingredients | Ingrédient      |
+| quantity      | NUMERIC(10,2) | NOT NULL                      | Quantité        |
+| unit_id       | INTEGER       | NOT NULL, FK → Units          | Unité de mesure |
 
 **Contrainte :** FK(ingredient_id, unit_id) → Ingredient_units
 
@@ -183,39 +182,40 @@ Ce document regroupe les documents concernant la modélisation statique. C'est �
 
 #### 2.5.1 Reviews
 
-| Attribut | Type | Contraintes | Description |
-|----------|------|-------------|-------------|
-| reviews_id | SERIAL | PRIMARY KEY | Identifiant unique |
-| quality_rating | INTEGER | CHECK (1-5 ou NULL) | Note qualité |
-| perceived_difficulty | INTEGER | CHECK (1-5 ou NULL) | Difficulté perçue |
-| comment_text | TEXT |  | Commentaire |
-| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date de création |
-| updated_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date de modification |
-| is_edited | BOOLEAN | DEFAULT FALSE | Avis modifié |
-| recipe_id | INTEGER | NOT NULL, FK → Recipes | Recette concernée |
-| user_id | INTEGER | NOT NULL, FK → Users | Auteur de l'avis |
+| Attribut             | Type      | Contraintes               | Description          |
+| -------------------- | --------- | ------------------------- | -------------------- |
+| reviews_id           | SERIAL    | PRIMARY KEY               | Identifiant unique   |
+| quality_rating       | INTEGER   | CHECK (1-5 ou NULL)       | Note qualité         |
+| perceived_difficulty | INTEGER   | CHECK (1-5 ou NULL)       | Difficulté perçue    |
+| comment_text         | TEXT      |                           | Commentaire          |
+| created_at           | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date de création     |
+| updated_at           | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date de modification |
+| is_edited            | BOOLEAN   | DEFAULT FALSE             | Avis modifié         |
+| recipe_id            | INTEGER   | NOT NULL, FK → Recipes    | Recette concernée    |
+| user_id              | INTEGER   | NOT NULL, FK → Users      | Auteur de l'avis     |
 
 **Contraintes :**
+
 - UNIQUE(recipe_id, user_id) : un seul avis par utilisateur par recette
 - CHECK : au moins un champ rempli (quality_rating, perceived_difficulty ou comment_text)
 
 #### 2.5.2 Recipe_reports
 
-| Attribut | Type | Contraintes | Description |
-|----------|------|-------------|-------------|
-| recipe_id | INTEGER | PRIMARY KEY, FK → Recipes | Recette signalée |
-| user_id | INTEGER | PRIMARY KEY, FK → Users | Auteur du signalement |
-| reason | TEXT | NOT NULL | Motif du signalement |
-| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date du signalement |
+| Attribut   | Type      | Contraintes               | Description           |
+| ---------- | --------- | ------------------------- | --------------------- |
+| recipe_id  | INTEGER   | PRIMARY KEY, FK → Recipes | Recette signalée      |
+| user_id    | INTEGER   | PRIMARY KEY, FK → Users   | Auteur du signalement |
+| reason     | TEXT      | NOT NULL                  | Motif du signalement  |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date du signalement   |
 
 #### 2.5.3 Review_reports
 
-| Attribut | Type | Contraintes | Description |
-|----------|------|-------------|-------------|
-| reviews_id | INTEGER | PRIMARY KEY, FK → Reviews | Commentaire signalé |
-| user_id | INTEGER | PRIMARY KEY, FK → Users | Auteur du signalement |
-| reason | TEXT | NOT NULL | Motif du signalement |
-| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date du signalement |
+| Attribut   | Type      | Contraintes               | Description           |
+| ---------- | --------- | ------------------------- | --------------------- |
+| reviews_id | INTEGER   | PRIMARY KEY, FK → Reviews | Commentaire signalé   |
+| user_id    | INTEGER   | PRIMARY KEY, FK → Users   | Auteur du signalement |
+| reason     | TEXT      | NOT NULL                  | Motif du signalement  |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date du signalement   |
 
 <div style="page-break-after:always"></div>
 
@@ -223,18 +223,18 @@ Ce document regroupe les documents concernant la modélisation statique. C'est �
 
 #### 2.6.1 Recipe_tags
 
-| Attribut | Type | Contraintes | Description |
-|----------|------|-------------|-------------|
-| recipe_id | INTEGER | PRIMARY KEY, FK → Recipes | Recette |
-| tag_id | INTEGER | PRIMARY KEY, FK → Tags | Tag |
+| Attribut  | Type    | Contraintes               | Description |
+| --------- | ------- | ------------------------- | ----------- |
+| recipe_id | INTEGER | PRIMARY KEY, FK → Recipes | Recette     |
+| tag_id    | INTEGER | PRIMARY KEY, FK → Tags    | Tag         |
 
 #### 2.6.2 User_favorites
 
-| Attribut | Type | Contraintes | Description |
-|----------|------|-------------|-------------|
-| recipe_id | INTEGER | PRIMARY KEY, FK → Recipes | Recette favorite |
-| user_id | INTEGER | PRIMARY KEY, FK → Users | Utilisateur |
-| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date d'ajout |
+| Attribut   | Type      | Contraintes               | Description      |
+| ---------- | --------- | ------------------------- | ---------------- |
+| recipe_id  | INTEGER   | PRIMARY KEY, FK → Recipes | Recette favorite |
+| user_id    | INTEGER   | PRIMARY KEY, FK → Users   | Utilisateur      |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date d'ajout     |
 
 <div style="page-break-after:always"></div>
 
@@ -242,27 +242,25 @@ Ce document regroupe les documents concernant la modélisation statique. C'est �
 
 #### 2.7.1 Shopping_lists
 
-| Attribut | Type | Contraintes | Description |
-|----------|------|-------------|-------------|
-| list_id | SERIAL | PRIMARY KEY | Identifiant unique |
-| name | VARCHAR(100) | NOT NULL | Nom de la liste |
-| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date de création |
-| updated_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date de modification |
-| user_id | INTEGER | NOT NULL, FK → Users | Propriétaire de la liste |
+| Attribut   | Type         | Contraintes               | Description              |
+| ---------- | ------------ | ------------------------- | ------------------------ |
+| list_id    | SERIAL       | PRIMARY KEY               | Identifiant unique       |
+| name       | VARCHAR(100) | NOT NULL                  | Nom de la liste          |
+| created_at | TIMESTAMP    | DEFAULT CURRENT_TIMESTAMP | Date de création         |
+| updated_at | TIMESTAMP    | DEFAULT CURRENT_TIMESTAMP | Date de modification     |
+| user_id    | INTEGER      | NOT NULL, FK → Users      | Propriétaire de la liste |
 
 #### 2.7.2 Shopping_lists_recipes
 
-| Attribut | Type | Contraintes | Description |
-|----------|------|-------------|-------------|
-| recipe_id | INTEGER | PRIMARY KEY, FK → Recipes | Recette |
-| list_id | INTEGER | PRIMARY KEY, FK → Shopping_lists | Liste de courses |
-| servings | INTEGER | NOT NULL, DEFAULT 4 | Nombre de portions |
+| Attribut  | Type    | Contraintes                      | Description        |
+| --------- | ------- | -------------------------------- | ------------------ |
+| recipe_id | INTEGER | PRIMARY KEY, FK → Recipes        | Recette            |
+| list_id   | INTEGER | PRIMARY KEY, FK → Shopping_lists | Liste de courses   |
+| servings  | INTEGER | NOT NULL, DEFAULT 4              | Nombre de portions |
 
 ## 3. Modèle entité-associations
 
 ![](./assets/modele-entitees-associations.jpg)
-
-
 
 ## 4. Modèle logique des données
 
@@ -274,4 +272,4 @@ Ce document regroupe les documents concernant la modélisation statique. C'est �
 
 ---
 
-*Document réalisé dans le cadre de la formation CDA - CCI Campus 2025*
+_Document réalisé dans le cadre de la formation CDA - CCI Campus 2025_

@@ -285,9 +285,9 @@ EXECUTE FUNCTION update_recipe_stats();
 -- Statuts des recettes
 INSERT INTO Status (label) VALUES
 ('draft'),
-('pending_validation'),
-('validated'),
-('masked');
+('pending'),
+('published'),
+('hidden');
 
 -- Rôles utilisateurs
 INSERT INTO Roles (label) VALUES

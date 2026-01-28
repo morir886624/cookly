@@ -1,7 +1,7 @@
 // src/stores/recipeStore.js
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
-import { fetchValidatedRecipes, fetchTags } from '../services/api';
+import { fetchPublishedRecipes, fetchTags } from '../services/api';
 
 /**
  * Zustand store for managing recipes state.
@@ -15,16 +15,16 @@ import { fetchValidatedRecipes, fetchTags } from '../services/api';
  * @property {string|null} error
  *   Error message if fetching recipes fails, otherwise null.
  * @actions
- * @property {Function} fetchValidatedRecipes
+ * @property {Function} fetchPublishedRecipes
  *   Fetches recipes from the API.
  *   - Sets `loading` to true before the request
  *   - Normalizes API response shape
  *   - Updates `recipes` on success
  *   - Sets `error` on failure
  * @example
- * const { recipes, loading, error, fetchValidatedRecipes } = useRecipeStore();
+ * const { recipes, loading, error, fetchPublishedRecipes } = useRecipeStore();
  * useEffect(() => {
- *   fetchValidatedRecipes();
+ *   fetchPublishedRecipes();
  * }, []);
  */
 export const useRecipeStore = create(
@@ -40,10 +40,10 @@ export const useRecipeStore = create(
       loading: false,
       error: null,
 
-      fetchValidatedRecipes: async () => {
+      fetchPublishedRecipes: async () => {
         set({ loading: true, error: null });
         try {
-          const data = await fetchValidatedRecipes();
+          const data = await fetchPublishedRecipes();
           const recipes = Array.isArray(data) ? data : (data.recipes ?? []);
           set({ recipes, loading: false });
         } catch (err) {

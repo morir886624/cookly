@@ -1,16 +1,43 @@
-import { fetchValidatedRecipes, fetchRecipeById } from '../services/recipes.service.js';
-import { ForbiddenError } from '../utils/errors.js';
+import {
+  fetchPublishedRecipes,
+  fetchRecipesByStatus,
+  fetchRecipeById,
+} from '../services/recipes.service.js';
+import { ForbiddenError, ValidationError } from '../utils/errors.js';
 
 /**
  * GET /api/recipes
- * List Validated published recipes
+ * List published recipes
  *
  * Responses:
  * 200: { recipes: [...], total: number }
  * 500: Server error
  */
-const getValidatedRecipes = async (req, res) => {
-  const recipes = await fetchValidatedRecipes();
+const getPublishedRecipes = async (req, res) => {
+  const recipes = await fetchPublishedRecipes();
+  res.status(200).json({ recipes, total: recipes.length });
+};
+
+/**
+ * GET /api/recipes/all?status=pending,published,hidden,draft
+ * Get recipes filtered by status (admin/moderator use)
+ *
+ * Query params:
+ * - status: comma-separated statuses (e.g., ?status=pending,hidden)
+ *
+ * Responses:
+ * 200: { recipes: [...], total: number }
+ * 400: Invalid status values
+ * 500: Server error
+ */
+const getAllRecipes = async (req, res) => {
+  const { status } = req.query;
+  if (!status) {
+    throw new ValidationError('Paramètre status requis');
+  }
+  const statuses = status.split(',').map((s) => s.trim());
+
+  const recipes = await fetchRecipesByStatus(statuses);
   res.status(200).json({ recipes, total: recipes.length });
 };
 
@@ -29,11 +56,11 @@ const getRecipeById = async (req, res) => {
   const recipe = await fetchRecipeById(id);
 
   // TODO: check auth to allow owner/admin/modo to see different states
-  if (recipe.status && recipe.status !== 'validated') {
+  if (recipe.status && recipe.status !== 'published') {
     throw new ForbiddenError('Accès refusé à cette recette');
   }
 
   res.status(200).json(recipe);
 };
 
-export { getValidatedRecipes, getRecipeById };
+export { getPublishedRecipes, getAllRecipes, getRecipeById };

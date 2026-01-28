@@ -1,4 +1,8 @@
-import { findValidatedRecipes, findRecipeById } from '../repositories/recipes.repository.js';
+import {
+  findPublishedRecipes,
+  findRecipesByStatus,
+  findRecipeById,
+} from '../repositories/recipes.repository.js';
 import { NotFoundError } from '../utils/errors.js';
 
 /**
@@ -10,8 +14,8 @@ import { NotFoundError } from '../utils/errors.js';
  *
  * TODO: Add isFavorite check when user auth is implemented
  */
-const fetchValidatedRecipes = async () => {
-  const recipes = await findValidatedRecipes();
+const fetchPublishedRecipes = async () => {
+  const recipes = await findPublishedRecipes();
   if (!recipes) {
     throw new NotFoundError('Aucune recette trouvée');
   }
@@ -38,6 +42,38 @@ const fetchValidatedRecipes = async () => {
       },
       createdAt: recipe.created_at,
       // TODO: isFavorite: false, // Will be true/false based on logged-in user + user_favorites join}
+    };
+  });
+};
+
+const fetchRecipesByStatus = async (statuses) => {
+  const recipes = await findRecipesByStatus(statuses);
+  if (!recipes) {
+    throw new NotFoundError('Aucune recette trouvée');
+  }
+  return recipes.map((recipe) => {
+    const difficulty =
+      recipe.review_count >= 30 ? recipe.average_difficulty : recipe.declared_difficulty;
+    return {
+      id: recipe.recipe_id,
+      title: recipe.title,
+      description: recipe.description,
+      prepTime: recipe.preparation_time,
+      cookTime: recipe.cooking_time,
+      defaultServings: recipe.default_servings,
+      photoUrl: recipe.photo_url,
+      isOfficial: recipe.is_official,
+      isSponsored: recipe.is_sponsored,
+      status: recipe.status.label,
+      difficulty,
+      averageQuality: recipe.average_quality,
+      reviewCount: recipe.review_count,
+      tagIds: recipe.recipe_tags.map((rt) => rt.tag_id),
+      author: {
+        id: recipe.users.user_id,
+        pseudonyme: recipe.users.pseudonyme,
+      },
+      createdAt: recipe.created_at,
     };
   });
 };
@@ -85,4 +121,4 @@ const fetchRecipeById = async (recipeId) => {
 //   const recipes = await findRecipesByStatus(status);
 // };
 
-export { fetchValidatedRecipes, fetchRecipeById };
+export { fetchPublishedRecipes, fetchRecipesByStatus, fetchRecipeById };

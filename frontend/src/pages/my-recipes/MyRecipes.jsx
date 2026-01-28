@@ -11,12 +11,12 @@ import RecipeSection from '@/components/organisms/recipe-section/RecipeSection';
 import filterRecipes from '@/utils/filterRecipes';
 const MyRecipes = () => {
   const tags = useRecipeStore((state) => state.tags);
-  const fetchValidatedRecipes = useRecipeStore((state) => state.fetchValidatedRecipes);
+  const fetchPublishedRecipes = useRecipeStore((state) => state.fetchPublishedRecipes);
   const fetchTags = useRecipeStore((state) => state.fetchTags);
   const selectedFilters = useRecipeStore((state) => state.selectedFilters);
   const setSelectedFilters = useRecipeStore((state) => state.setSelectedFilters);
 
-  // TODO: Move to store.fetchValidatedRecipesByStatus(status) for lazy loading + caching
+  // TODO: Move to store.fetchPublishedRecipesByStatus(status) for lazy loading + caching
   const recipes = useRecipeStore((state) => state.recipes);
   const recipesNumber = Object.keys(recipes).length;
   // Currently filters all recipes client-side
@@ -27,9 +27,9 @@ const MyRecipes = () => {
 
   const navigate = useNavigate();
   useEffect(() => {
-    fetchValidatedRecipes();
+    fetchPublishedRecipes();
     fetchTags();
-  }, [fetchValidatedRecipes, fetchTags]);
+  }, [fetchPublishedRecipes, fetchTags]);
 
   // eslint-disable-next-line jsdoc/require-jsdoc
   const handleFilterChange = (filters) => {
