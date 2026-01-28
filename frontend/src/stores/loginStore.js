@@ -68,6 +68,10 @@ export const useLoginStore = create(
           registrationEmail: null,
         });
       },
+
+      clearErrors: () => {
+        set({ error: null });
+      },
     })),
     {
       name: 'auth-store',
@@ -75,6 +79,7 @@ export const useLoginStore = create(
         user: state.user,
         token: state.token,
         isAuthenticated: state.isAuthenticated,
+        error: state.error,
       }),
       onRehydrateStorage: () => (state, error) => {
         state.hasHydrated = true;

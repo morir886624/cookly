@@ -34,6 +34,7 @@ const loginService = async (email, password) => {
   const refreshToken = generateRefreshToken(user.user_id);
 
   return {
+    // TODO: Reduce object to onlt return Id and token. Other info should be translitted differently
     userId: user.user_id,
     email: user.email,
     pseudonyme: user.pseudonyme,

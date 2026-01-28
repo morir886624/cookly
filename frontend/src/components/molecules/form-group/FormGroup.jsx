@@ -118,26 +118,27 @@ const FormGroup = ({
           Mot de passe oublié ?
         </NavLink>
       )}
-
-      {/* Status messages */}
-      {hasError && (
-        <div id={errorId} className={styles.message} role="alert">
-          <AlertCircle className={styles.errorIcon} />
-          <p className={styles.messageError}>{error}</p>
-        </div>
-      )}
-      {hasSuccess && (
-        <div id={successId} className={`${styles.message} ${styles.messageSuccess}`}>
-          <CheckCircle className={styles.successIcon} />
-          <p className={styles.messageSuccess}>{success}</p>
-        </div>
-      )}
-      {hasHelper && (
-        <div id={helperId} className={`${styles.message}`}>
-          <Info className={styles.helperIcon} />
-          <p>{helper}</p>
-        </div>
-      )}
+      <div className={styles.messageWrapper}>
+        {/* Status messages */}
+        {hasError && (
+          <div id={errorId} className={styles.message} role="alert">
+            <AlertCircle className={styles.errorIcon} />
+            <p className={styles.messageError}>{error}</p>
+          </div>
+        )}
+        {hasSuccess && (
+          <div id={successId} className={`${styles.message} ${styles.messageSuccess}`}>
+            <CheckCircle className={styles.successIcon} />
+            <p className={styles.messageSuccess}>{success}</p>
+          </div>
+        )}
+        {hasHelper && (
+          <div id={helperId} className={`${styles.message}`}>
+            <Info className={styles.helperIcon} />
+            <p>{helper}</p>
+          </div>
+        )}
+      </div>
 
       {/* Helper */}
     </div>
