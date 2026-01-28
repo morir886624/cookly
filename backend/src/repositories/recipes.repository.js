@@ -1,13 +1,37 @@
 import { prisma } from '../config/database';
 
-const findValidatedRecipes = async () => {
+const findPublishedRecipes = async () => {
   return prisma.recipes.findMany({
     where: {
       status: {
-        label: 'validated',
+        label: 'published',
       },
     },
     include: {
+      recipe_tags: {
+        include: { tags: true },
+      },
+      users: {
+        select: {
+          user_id: true,
+          pseudonyme: true,
+        },
+      },
+    },
+  });
+};
+
+const findRecipesByStatus = async (statuses) => {
+  return prisma.recipes.findMany({
+    where: {
+      status: {
+        label: {
+          in: statuses,
+        },
+      },
+    },
+    include: {
+      status: true,
       recipe_tags: {
         include: { tags: true },
       },
@@ -52,4 +76,4 @@ const findRecipeById = async (recipeId) => {
   });
 };
 
-export { findValidatedRecipes, findRecipeById };
+export { findPublishedRecipes, findRecipeById, findRecipesByStatus };

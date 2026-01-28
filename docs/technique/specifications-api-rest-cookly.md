@@ -212,15 +212,16 @@ Toutes les erreurs renvoient un objet JSON avec la structure suivante :
 
 ### 4.3 Recipes
 
-| Verbe  | Point d'accès       | Request body                                                                                         | Response type                                                                                                                                                                                       | Code d'état             | Fonction                                                                                            |
-| ------ | ------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------- |
-| GET    | /recipes            | -                                                                                                    | `{ recipes: array, total: number }`                                                                                                                                                                 | 200                     | Liste de toutes les recettes publiées. Accessible à tous (visiteurs inclus).                        |
-| GET    | /recipes/:id        | -                                                                                                    | `{ recipeId, title, description, image, prepTime, cookTime, servings, difficulty, difficultySource, rating, ratingsCount, tags, badges, ingredients, steps, author, status, createdAt, updatedAt }` | 200, 404                | Détail complet d'une recette. Accessible à tous si published, ownership ou admin si autres statuts. |
-| POST   | /recipes            | `{ title, description, prepTime, cookTime, servings, declaredDifficulty, tags, ingredients, steps }` | `{ recipeId, title, status, message }`                                                                                                                                                              | 201, 400, 401           | Création d'une nouvelle recette (statut "pending" par défaut). Auth requise.                        |
-| PATCH  | /recipes/:id        | `{ title, description, prepTime, cookTime, servings, declaredDifficulty, tags, ingredients, steps}`  | `{ message, status }`                                                                                                                                                                               | 200, 400, 401, 403, 404 | Modification d'une recette (repasse en "pending" si published). Ownership ou admin requis.          |
-| DELETE | /recipes/:id        | -                                                                                                    | -                                                                                                                                                                                                   | 204, 401, 403, 404      | Suppression définitive d'une recette. Ownership ou admin requis.                                    |
-| PUT    | /recipes/:id/image  | `{ image: file }`                                                                                    | `{ imageUrl }`                                                                                                                                                                                      | 200, 400, 401, 403, 404 | Upload/remplacement de la photo principale (max 5 Mo, JPG/PNG/WebP). Ownership ou admin requis.     |
-| POST   | /recipes/:id/report | `{ reason: string }`                                                                                 | `{ reportId: number, message: string }`                                                                                                                                                             | 201, 400, 401, 409      | Signalement d'une recette problématique. Auth requise.                                              |
+| Verbe  | Point d'accès       | Request body                                                 | Response type                                                | Code d'état             | Fonction                                                     |
+| ------ | ------------------- | ------------------------------------------------------------ | ------------------------------------------------------------ | ----------------------- | ------------------------------------------------------------ |
+| GET    | /recipes            | -                                                            | `{ recipes: array, total: number }`                          | 200                     | Liste de toutes les recettes publiées. Accessible à tous (visiteurs inclus). |
+| GET    | /recipes/all        | -                                                            | ```{recipes: array, total: number}```                        | 200, 401, 403           | Liste de toutes les recettes. Filtrable par statut. **Admin/modérateur** |
+| GET    | /recipes/:id        | -                                                            | `{ recipeId, title, description, image, prepTime, cookTime, servings, difficulty, difficultySource, rating, ratingsCount, tags, badges, ingredients, steps, author, status, createdAt, updatedAt }` | 200, 404                | Détail complet d'une recette. Accessible à tous si published, ownership ou admin si autres statuts. |
+| POST   | /recipes            | `{ title, description, prepTime, cookTime, servings, declaredDifficulty, tags, ingredients, steps }` | `{ recipeId, title, status, message }`                       | 201, 400, 401           | Création d'une nouvelle recette (statut "pending" par défaut). Auth requise. |
+| PATCH  | /recipes/:id        | `{ title, description, prepTime, cookTime, servings, declaredDifficulty, tags, ingredients, steps}` | `{ message, status }`                                        | 200, 400, 401, 403, 404 | Modification d'une recette (repasse en "pending" si published). Ownership ou admin requis. |
+| DELETE | /recipes/:id        | -                                                            | -                                                            | 204, 401, 403, 404      | Suppression définitive d'une recette. Ownership ou admin requis. |
+| PUT    | /recipes/:id/image  | `{ image: file }`                                            | `{ imageUrl }`                                               | 200, 400, 401, 403, 404 | Upload/remplacement de la photo principale (max 5 Mo, JPG/PNG/WebP). Ownership ou admin requis. |
+| POST   | /recipes/:id/report | `{ reason: string }`                                         | `{ reportId: number, message: string }`                      | 201, 400, 401, 409      | Signalement d'une recette problématique. Auth requise.       |
 
 #### 4.3.1 Notes techniques
 
@@ -231,8 +232,20 @@ Toutes les erreurs renvoient un objet JSON avec la structure suivante :
 - `published` : Publiée et visible par tous
 - `hidden` : Masquée suite à modération (visible par auteur + admins)
 
-**Filtrage côté client :**
-La V1 renvoie toutes les recettes publiées via `GET /recipes`, le tri/filtrage se fait côté React. Pour optimisation future, possibilité d'ajouter des query params.
+**Tri :** 
+
+Les recettes sont triées côté bakend, /recipes ne renvoie que le recettes ```published``
+Utiliser /recipes/all pour les actions admin et modérateur
+
+Exemples : 
+
+``````
+GET /recipes/all?status=pending                              
+GET /recipes/all?status=pending,hidden
+GET /recipes/all?status=published,pending
+``````
+
+
 
 **Difficulté :**
 
