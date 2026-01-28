@@ -1,4 +1,5 @@
-import { loginService, refreshTokenService, registerService } from '../services/auth.service.js';
+import { log } from 'node:console';
+import { loginService, refreshTokenService, registerService, verifyEmailService } from '../services/auth.service.js';
 import { ValidationError } from '../utils/errors.js';
 
 /**
@@ -29,11 +30,9 @@ const login = async (req, res) => {
  */
 const register = async (req, res) => {
   const { email, password } = req.body;
-
   if (!email || !password) {
     throw new ValidationError('Email et mot de passe requis');
   }
-
   const result = await registerService(email, password);
   res.status(201).json(result);
 };
@@ -55,4 +54,27 @@ const refresh = async (req, res) => {
   res.status(200).json(result);
 };
 
-export { login, register, refresh };
+/**
+ * POST /api/auth/verify-email?token=<token>
+ * Verify email with token from email link
+ *
+ * Query params: { token: string }
+ * Response: { userId, token, refreshToken, role, email, pseudonyme, message }
+ */
+const verifyEmail = async (req, res) => {
+  const { token } = req.query;
+
+  if (!token) {
+    throw new ValidationError('Token de vérification requis');
+  }
+
+  const result = await verifyEmailService(token);
+  res.status(200).json(result);
+};
+
+export {
+  login,
+  register,
+  refresh,
+  verifyEmail
+};

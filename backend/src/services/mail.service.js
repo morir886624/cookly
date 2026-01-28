@@ -4,7 +4,7 @@ import nodemailer from 'nodemailer';
 const transporter = nodemailer.createTransport({
   host: process.env.MAIL_HOST,
   port: process.env.MAIL_PORT,
-  auth: process.env.MAIL_USER
+  auth: process.env.MAIL_APP_USER
     ? {
         user: process.env.MAIL_APP_USER,
         pass: process.env.MAIL_APP_PASSWORD,
@@ -17,7 +17,7 @@ async function sendResetPasswordEmail(to, token) {
   const resetLink = `${process.env.FRONTEND_URL}/reset-password?token=${token}`;
 
   await transporter.sendMail({
-    from: process.env.MAIL_APP_USER,
+    from: `Cookly <${process.env.MAIL_FROM}>`,
     to,
     subject: 'Réinitialisation de votre mot de passe',
     html: `
@@ -37,10 +37,10 @@ async function sendResetPasswordEmail(to, token) {
 
 // Template de mail pour un envoie d'un lien pour confirmer la création d'un nouveau compte.
 async function sendValidationCreateUserEmail(to, token) {
-  const resetLink = `${process.env.FRONTEND_URL}/reset-password?token=${token}`;
+  const verifyLink = `${process.env.FRONTEND_URL}/verify-email?token=${token}`;
 
   await transporter.sendMail({
-    from: `Cookly <${process.env.MAIL_APP_USER}>`,
+  from: process.env.MAIL_FROM,
     to,
     subject: 'Confirmation - Création de compte',
     html: `
@@ -48,7 +48,7 @@ async function sendValidationCreateUserEmail(to, token) {
     <p>Vous avez demandé à créer un nouveau compte sur Cookly.</p>
     </br>
     <p>Afin de confirmer la création du compte, cliquez sur le lien ci-dessous pour continuer :</p>
-    <a href="${resetLink}">${resetLink}</a>
+    <a href="${verifyLink}">${verifyLink}</a>
     <p><i>(Ce lien est valable pendant 15 minutes.)</i></p>
     </br>
     </br>
@@ -59,4 +59,7 @@ async function sendValidationCreateUserEmail(to, token) {
 }
 
 // Export des fonctions
-export { sendResetPasswordEmail, sendValidationCreateUserEmail };
+export {
+  sendResetPasswordEmail,
+  sendValidationCreateUserEmail
+};
