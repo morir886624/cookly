@@ -8,17 +8,12 @@ import { useEffect } from 'react';
 
 const AdministrationPage = () => {
   // // // recettes
-  // const { pendingRecipes, fetchRecipesByStatus } = useRecipeStore();
-  // useEffect(() => {
-  //   fetchRecipesByStatus('pending');
-  // }, [fetchRecipesByStatus]);
-  // console.log(pendingRecipes)
-
-  const { recipes, fetchPublishedRecipes } = useRecipeStore();
+  const { pendingRecipes, hiddenRecipes, fetchRecipesByStatus } = useRecipeStore();
   useEffect(() => {
-    fetchPublishedRecipes();
-  }, [fetchPublishedRecipes]);
-  console.log(recipes);
+    fetchRecipesByStatus('pending');
+    fetchRecipesByStatus('hidden');
+  }, [fetchRecipesByStatus]);
+
   //handleRecipeAction =
   // liste des actions
   const getRecipePendingActions = () => ADMINISTRATION_ACTIONS.recipePending;
@@ -33,7 +28,7 @@ const AdministrationPage = () => {
       {/* Recettes à valider */}
       <RecipeSection
         title="Recettes à valider"
-        recipes={recipes}
+        recipes={pendingRecipes}
         getRecipeActions={getRecipePendingActions}
         isAdmin={true}
         status="pending"
@@ -41,7 +36,7 @@ const AdministrationPage = () => {
       {/* recettes masquées */}
       <RecipeSection
         title="Recettes masquées"
-        recipes={[]}
+        recipes={hiddenRecipes}
         getRecipeActions={getRecipeHiddenActions}
         isAdmin={true}
       />
