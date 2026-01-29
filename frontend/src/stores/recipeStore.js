@@ -31,6 +31,9 @@ export const useRecipeStore = create(
   persist(
     devtools((set, get) => ({
       recipes: [],
+      pendingRecipes: [],
+      hiddenRecipes: [],
+      draftRecipes: [],
       tags: [],
       selectedFilters: {
         tagIds: [],
@@ -50,9 +53,9 @@ export const useRecipeStore = create(
           set({ error: err.message || 'Impossible de charger les recettes', loading: false });
         }
       },
-      
+
       /**
-       * 
+       *
        * @param {String} status - pending, hidden
        */
       fetchRecipesByStatus: async (status) => {
@@ -68,7 +71,7 @@ export const useRecipeStore = create(
           set({ error: err.message || 'Impossible de charger les recettes', loading: false });
         }
       },
-      
+
       fetchTags: async () => {
         try {
           const data = await fetchTags();
@@ -82,7 +85,7 @@ export const useRecipeStore = create(
           set({ error: err.message || 'Impossible de charger les tags' });
         }
       },
-      
+
       setSelectedFilters: (filters) => {
         set({ selectedFilters: filters });
       },
@@ -99,7 +102,7 @@ export const useRecipeStore = create(
           },
         }));
       },
-      
+
       getRecipePortions: (recipeId, recipe) => {
         const state = get();
         if (state.recipePortions[recipeId]) {
@@ -119,8 +122,6 @@ export const useRecipeStore = create(
       clearPortions: () => {
         set({ recipePortions: {} });
       },
-
-
     })),
     {
       name: 'recipe-store',

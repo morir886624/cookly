@@ -666,8 +666,7 @@ VALUES
     5,
     2,
     FALSE,
-    'https://images.unsplash.com/photo-1555939594-58d7cb561a1f?w=800'
-  );
+'https://assets.tmecosys.com/image/upload/t_web_rdp_recipe_584x480_1_5x/img/recipe/ras/Assets/7c4bfc48-6734-49e3-9beb-c5864f971b2d/Derivates/6d67d145-ab3e-42d0-9f4a-32152d6ef7ed.jpg'  );
 
 INSERT INTO
   Recipe_ingredients (recipe_id, ingredient_id, quantity, unit_id)

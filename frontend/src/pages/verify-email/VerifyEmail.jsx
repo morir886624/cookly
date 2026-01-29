@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import Button from '@/components/atoms/button/Button';
-import { verifyEmailToken } from '@/services/api';
+import { verifyEmailToken, getMe } from '@/services/api';
 import styles from './VerifyEmail.module.css';
-
+import { CheckCircle2, OctagonMinus, TriangleAlert } from 'lucide-react';
+import useLoginStore from '../../stores/loginStore';
 /**
  * Email verification page.
  * User comes here after clicking the confirmation link in their verification email
@@ -18,37 +19,48 @@ const VerifyEmail = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const [isSuccess, setIsSuccess] = useState(false);
-
+  const { setAuthToken, setUser } = useLoginStore();
   const token = searchParams.get('token');
-  const email = searchParams.get('email');
 
   // Verify email on component mount
   useEffect(() => {
-    if (token && !isLoading) {
-      verifyEmail();
+    if (!token) {
+      return;
     }
-  }, [token]);
 
-  const verifyEmail = async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const result = await verifyEmailToken(token);
-      setIsSuccess(true);
-      toast.success('Email vérifié avec succès! Veuillez vous connecter.');
-      
-      // Redirect to login after 2 seconds
-      setTimeout(() => {
-        navigate('/login');
-      }, 5000);
-    } catch (err) {
-      setError(err.message);
-      toast.error(err.message);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    let timer;
 
+    const verify = async () => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const response = await verifyEmailToken(token);
+        setAuthToken(response);
+
+        const userData = await getMe(response.accessToken);
+        setUser(userData);
+        setIsSuccess(true);
+        toast.info('Redirection en cours...', { autoClose: 4000 });
+
+        timer = setTimeout(() => {
+          navigate('/');
+        }, 5000);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    verify();
+
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
+  }, [token, setAuthToken, navigate]);
+
+  if (error) {
+    console.error(error);
+  }
   return (
     <div className={styles.verifyEmail}>
       <div className={styles.container}>
@@ -61,27 +73,33 @@ const VerifyEmail = () => {
           </div>
         ) : isSuccess ? (
           <div className={styles.successContainer}>
-            <p className={styles.successMessage}>✓ Email vérifié avec succès!</p>
+            <div className={`${styles.messageWrapper} ${styles.successMessage}`}>
+              <CheckCircle2 />
+              <p>Email vérifié avec succès!</p>
+            </div>
             <p>Redirection vers la page de connexion...</p>
           </div>
         ) : !token ? (
           <div className={styles.errorContainer}>
-            <p className={styles.errorMessage}>❌ Token de vérification manquant</p>
+            <div className={`${styles.messageWrapper} ${styles.errorMessage}`}>
+              <OctagonMinus />
+              <p>Token de vérification manquant</p>
+            </div>
+
             <p>Veuillez cliquer sur le lien dans votre email.</p>
+
             <Button onClick={() => navigate('/login')}>Retour à la connexion</Button>
           </div>
         ) : error ? (
           <div className={styles.errorContainer}>
-            <p className={styles.errorMessage}>❌ Erreur de vérification</p>
-            <p>{error}</p>
+            <div className={`${styles.messageWrapper} ${styles.errorMessage}`}>
+              <TriangleAlert />
+              <p>Erreur de vérification</p>
+            </div>
             <p>Veuillez réessayer ou créer un nouveau compte.</p>
             <Button onClick={() => navigate('/login')}>Retour à la connexion</Button>
           </div>
         ) : null}
-
-        {email && (
-          <p className={styles.emailInfo}>Email en cours de vérification: <strong>{email}</strong></p>
-        )}
       </div>
     </div>
   );

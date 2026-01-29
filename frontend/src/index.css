@@ -348,3 +348,10 @@ p:last-child {
 .Toastify__progress-bar {
   background: linear-gradient(to right, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.9));
 }
+
+@media screen and (min-width:768px) {
+  .Toastify__toast-container {
+    top: calc(var(--header-height-mobile) + var(--spacing-3)) !important;
+    padding: var(--spacing-3);
+  }
+}

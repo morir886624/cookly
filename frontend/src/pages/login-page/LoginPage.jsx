@@ -1,12 +1,13 @@
 import styles from './LoginPage.module.css';
 import Button from '@/components/atoms/button/Button.jsx';
 import { toast } from 'react-toastify';
-import { useLoginStore } from '@/stores/loginStore';
+import useLoginStore from '@/stores/loginStore';
 import { useEffect } from 'react';
-import { NavLink, useFormAction, useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import FormGroup from '@/components/molecules/form-group/FormGroup';
 import { minLength, required, email } from '@/utils/validators';
 import useFormControl from '@/hooks/useFormControl';
+import { register } from '@/services/api';
 
 /**
  * LoginPage Component
@@ -18,15 +19,7 @@ import useFormControl from '@/hooks/useFormControl';
  * @returns {JSX.Element} Login page with dual form interface
  */
 const LoginPage = () => {
-  const {
-    loginUser,
-    registerUser,
-    error,
-    isAuthenticated,
-    registrationEmail,
-    loading,
-    clearErrors,
-  } = useLoginStore();
+  const { login, error, isAuthenticated, loading, clearErrors } = useLoginStore();
 
   const navigate = useNavigate();
 
@@ -49,39 +42,34 @@ const LoginPage = () => {
     }
   }, [isAuthenticated, navigate]);
 
-  // Redirect to email verification after successful registration
-  useEffect(() => {
-    if (registrationEmail) {
-      toast.success(`Un email de validation a été envoyé à ${registrationEmail}`, {
-        position: 'top-center',
-        autoClose: 3000,
-      });
-
-      // Redirect after 2 seconds to allow user to see the toast
-      const timer = setTimeout(() => {
-        navigate(`/verify-email?email=${encodeURIComponent(registrationEmail)}`);
-      }, 2000);
-
-      return () => clearTimeout(timer);
-    }
-  }, [registrationEmail, navigate]);
-
   // Error management from store
   useEffect(() => {
     if (error) {
       toast.error(error);
       clearErrors();
     }
-  }, [error]);
+  }, [error, clearErrors]);
 
   // eslint-disable-next-line jsdoc/require-jsdoc
   const handleLoginSubmit = (formValues) => {
-    loginUser(formValues);
+    console.log('Form values:', formValues);
+    login(formValues);
   };
 
   // eslint-disable-next-line jsdoc/require-jsdoc
-  const handleRegisterSubmit = (formValues) => {
-    registerUser(formValues);
+  const handleRegisterSubmit = async (formValues) => {
+    try {
+      await register(formValues);
+      // Backend already sent email - just tell user to check it
+      toast.success(
+        `Un email de vérification a été envoyé à ${formValues.email}. Vérifiez votre boîte mail.`,
+        {
+          autoClose: false,
+        }
+      );
+    } catch (err) {
+      toast.error(err.message || 'Impossible de créer le compte');
+    }
   };
 
   return (

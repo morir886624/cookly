@@ -16,8 +16,11 @@ const AdministrationPage = () => {
 
   //handleRecipeAction =
   // liste des actions
+  // eslint-disable-next-line jsdoc/require-jsdoc
   const getRecipePendingActions = () => ADMINISTRATION_ACTIONS.recipePending;
+  // eslint-disable-next-line jsdoc/require-jsdoc
   const getRecipeHiddenActions = () => ADMINISTRATION_ACTIONS.recipeHidden;
+  // eslint-disable-next-line jsdoc/require-jsdoc
   const getReviewActions = () => ADMINISTRATION_ACTIONS.review;
   return (
     <div className={styles.adminPage}>

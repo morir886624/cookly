@@ -5,7 +5,7 @@ import { ChartColumn, Settings, ShieldHalf, Triangle } from 'lucide-react';
 import PortionsCounter from '@/components/atoms/portions-counter/PortionsCounter';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
-import { useLoginStore } from '@/stores/loginStore';
+import useLoginStore from '@/stores/loginStore';
 
 /**
  * User profile page - displays profile information, statistics, and preferences
@@ -106,9 +106,9 @@ const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
           <h2>Statistiques :</h2>
         </header>
         <ul>
-          <li>{recipes} recettes créées</li>
-          <li>{favorites} favors</li>
-          <li>Membre depuis {createdAt}</li>
+          <li>{recipes || '3'} recettes créées</li>
+          <li>{favorites || '12'} favors</li>
+          <li>Membre depuis {createdAt || "aujourd'hui"}</li>
         </ul>
       </section>
 

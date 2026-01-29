@@ -2,9 +2,9 @@
 
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
-import { login, register } from '../services/api';
+import { getMe, loginUser } from '../services/api';
 
-export const useLoginStore = create(
+const useLoginStore = create(
   persist(
     devtools((set) => ({
       user: null,
@@ -13,16 +13,20 @@ export const useLoginStore = create(
       loading: false,
       error: null,
       hasHydrated: false,
-      registrationEmail: null, // Email en attente de vérification
-      
+
       // Action : Login
-      loginUser: async ({ email, password }) => {
+      // eslint-disable-next-line jsdoc/require-jsdoc
+      login: async ({ email, password }) => {
         set({ loading: true, error: null });
         try {
-          const data = await login({ email, password });
+          // First API call
+          const data = await loginUser({ email, password });
+
+          const userData = await getMe(data.token);
           set({
-            user: data.user,
+            user: userData,
             token: data.token,
+            refreshToken: data.refreshToken,
             isAuthenticated: true,
             loading: false,
           });
@@ -35,26 +39,21 @@ export const useLoginStore = create(
         }
       },
 
-      // Action : Register - Envoie un email de vérification
-      registerUser: async ({ email, password }) => {
-        set({ loading: true, error: null });
-        try {
-          const data = await register({ email, password });
-          set({
-            email: email,
-            password: password,
-            loading: false,
-            error: null,
-          });
+      // Fills store with user data from /auth/me after email login
+      // eslint-disable-next-line jsdoc/require-jsdoc
+      setUser: (userData) => {
+        set({
+          user: userData,
+        });
+      },
 
-          return true;
-        } catch (err) {
-          set({
-            error: err.message || 'Impossible de créer le compte',
-            loading: false,
-          });
-          return false;
-        }
+      // eslint-disable-next-line jsdoc/require-jsdoc
+      setAuthToken: ({ accessToken, refreshToken }) => {
+        set({
+          token: accessToken,
+          refreshToken: refreshToken,
+          isAuthenticated: true,
+        });
       },
 
       logoutUser: () => {
@@ -65,7 +64,6 @@ export const useLoginStore = create(
           isAuthenticated: false,
           loading: false,
           error: null,
-          registrationEmail: null,
         });
       },
 
@@ -75,6 +73,7 @@ export const useLoginStore = create(
     })),
     {
       name: 'auth-store',
+      // eslint-disable-next-line jsdoc/require-jsdoc
       partialize: (state) => ({
         user: state.user,
         token: state.token,
@@ -87,3 +86,5 @@ export const useLoginStore = create(
     }
   )
 );
+
+export default useLoginStore;
