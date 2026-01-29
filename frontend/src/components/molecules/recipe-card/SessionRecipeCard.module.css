@@ -52,14 +52,19 @@
   cursor: pointer;
   padding: 0;
   flex-shrink: 0;
+  height: 100%;
   min-width: var(--touch-target);
   min-height: var(--touch-target);
-  margin-bottom: auto;
   margin-top: var(--spacing-3);
 }
 
+
 .action svg {
   stroke-width: 3px;
+}
+
+.action svg:hover {
+  cursor: pointer;
 }
 
 .removing {
