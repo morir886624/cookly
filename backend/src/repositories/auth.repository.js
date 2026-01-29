@@ -26,8 +26,8 @@ const updateEmailVerificationToken = async (userId, token, expiresAt) =>
     },
     include: { roles: true },
   });
-
-const verifyEmailByToken = async (userId, email) =>
+prisma.us;
+const verifyEmailByToken = async (userId) =>
   prisma.users.update({
     where: { user_id: userId },
     data: {
@@ -38,10 +38,4 @@ const verifyEmailByToken = async (userId, email) =>
     include: { roles: true },
   });
 
-export {
-  findByEmail,
-  findById,
-  createUser,
-  updateEmailVerificationToken,
-  verifyEmailByToken
-};
+export { findByEmail, findById, createUser, updateEmailVerificationToken, verifyEmailByToken };

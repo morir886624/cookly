@@ -1,9 +1,20 @@
-import { findByEmail, findById, createUser, updateEmailVerificationToken, verifyEmailByToken } from '../repositories/auth.repository.js';
+import {
+  findByEmail,
+  findById,
+  createUser,
+  updateEmailVerificationToken,
+  verifyEmailByToken,
+} from '../repositories/auth.repository.js';
 import { ConflictError, UnauthorizedError, ValidationError } from '../utils/errors.js';
 import bcrypt from 'bcrypt';
-import { generateAccessToken, generateRefreshToken, verifyToken, generateEmailVerificationToken, verifyEmailToken } from '../utils/jwt.js';
+import {
+  generateAccessToken,
+  generateRefreshToken,
+  verifyToken,
+  generateEmailVerificationToken,
+  verifyEmailToken,
+} from '../utils/jwt.js';
 import { sendValidationCreateUserEmail } from './mail.service.js';
-import { log } from 'node:console';
 
 /**
  * Login user with email and password
@@ -21,26 +32,34 @@ const loginService = async (email, password) => {
 
   const isValid = await bcrypt.compare(password, user.password_hash);
 
-  console.log('Password comparison:');
-  console.log('Provided password:', password);
-  console.log('Stored hash:', user.password_hash);
-  console.log('Match result:', isValid);
-
   if (!isValid) {
     throw new UnauthorizedError('Email ou mot de passe incorrect');
+  }
+
+  if (!user.email_verified) {
+    throw new UnauthorizedError('Veuillez vérifier votre email avant de vous connecter');
   }
 
   const token = generateAccessToken(user.user_id, user.roles.label, user.email);
   const refreshToken = generateRefreshToken(user.user_id);
 
   return {
-    // TODO: Reduce object to onlt return Id and token. Other info should be translitted differently
+    token,
+    refreshToken,
+  };
+};
+
+const fetchMe = async (userId) => {
+  const user = await findById(userId);
+  if (!user) {
+    throw new UnauthorizedError('Utilisateur introuvable');
+  }
+
+  return {
     userId: user.user_id,
     email: user.email,
     pseudonyme: user.pseudonyme,
     role: user.roles.label,
-    token,
-    refreshToken,
   };
 };
 
@@ -68,7 +87,7 @@ const registerService = async (email, password) => {
   const emailPrefix = trimmedEmail.split('@')[0];
   const pseudonyme = `${emailPrefix}${Date.now().toString().slice(-4)}`;
   console.log(emailPrefix);
-  
+
   const newUser = await createUser({
     email: trimmedEmail,
     password_hash: hashedPassword,
@@ -91,10 +110,7 @@ const registerService = async (email, password) => {
   await sendValidationCreateUserEmail(newUser.email, emailVerificationToken);
 
   return {
-    userId: newUser.user_id,
-    email: newUser.email,
-    pseudonyme: newUser.pseudonyme,
-    message: 'Un email de vérification a été envoyé. Veuillez cliquer sur le lien pour confirmer votre compte.',
+    success: true,
   };
 };
 
@@ -108,7 +124,6 @@ const refreshTokenService = async (refreshToken) => {
 
     const newToken = generateAccessToken(user.user_id, user.roles.label, user.email);
     const newRefreshToken = generateRefreshToken(user.user_id);
-
 
     return {
       token: newToken,
@@ -126,39 +141,32 @@ const refreshTokenService = async (refreshToken) => {
  * 2. Update user email_verified to true
  * 3. Return success message
  */
-const verifyEmailService = async (token) => {
-  try {
-    const decoded = verifyEmailToken(token);
-    const user = await findById(decoded.userId);
+const verifyEmailService = async (verificationToken) => {
+  const decoded = verifyEmailToken(verificationToken);
+  const user = await findById(decoded.userId);
 
-    if (!user) {
-      throw new UnauthorizedError('Utilisateur introuvable');
-    }
-
-    // Check if token is still valid (not expired in database)
-    if (!user.email_verify_token || user.email_verify_token !== token) {
-      throw new UnauthorizedError('Token de vérification invalide');
-    }
-
-    if (user.email_verify_expires && new Date() > user.email_verify_expires) {
-      throw new UnauthorizedError('Token de vérification expiré');
-    }
-
-    // Verify email in database - mark email as verified
-    const verifiedUser = await verifyEmailByToken(user.user_id, user.email);
-
-    return {
-      success: true,
-      userId: verifiedUser.user_id,
-      email: verifiedUser.email,
-      message: 'Email vérifié avec succès. Veuillez vous connecter avec vos identifiants.',
-    };
-  } catch (error) {
-    if (error instanceof UnauthorizedError) {
-      throw error;
-    }
-    throw new UnauthorizedError('Vérification d\'email échouée');
+  if (!user) {
+    throw new UnauthorizedError('Utilisateur introuvable');
   }
+
+  // Check if token is still valid (not expired in database)
+  if (!user.email_verify_token || user.email_verify_token !== verificationToken) {
+    throw new UnauthorizedError('Token de vérification invalide');
+  }
+
+  if (user.email_verify_expires && new Date() > user.email_verify_expires) {
+    throw new UnauthorizedError('Token de vérification expiré');
+  }
+
+  // Verify email in database - mark email as verified
+  const verifiedUser = await verifyEmailByToken(user.user_id, user.email);
+
+  const accessToken = generateAccessToken(verifiedUser.user_id);
+  const refreshToken = generateRefreshToken(verifiedUser.user_id);
+  return {
+    accessToken,
+    refreshToken,
+  };
 };
 
-export { loginService, registerService, refreshTokenService, verifyEmailService };
+export { loginService, fetchMe, registerService, refreshTokenService, verifyEmailService };

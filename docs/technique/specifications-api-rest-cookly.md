@@ -12,7 +12,7 @@ footer: Scécifications API REST - Projet CDA - Page ${pageNo} / ${totalPages}
 ---
 
 **Date de création :** 04/01/2025 - T. KARCHER
-**Date de modification :** 27/01/2025 - T. KARCHER
+**Date de modification :** 29/01/2025 - T. KARCHER
 **Matière :** Documentation
 
 ---
@@ -140,11 +140,12 @@ Toutes les erreurs renvoient un objet JSON avec la structure suivante :
 
 | Verbe | Point d'accès         | Request body                             | Response type                                             | Code d'état   | Fonction                                                                                                     |
 | ----- | --------------------- | ---------------------------------------- | --------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------ |
-| POST  | /auth/register        | `{ email: string, password: string }`    | `{ userId: number, token: string, refreshToken: string }` | 201, 401, 409 | Inscription d'un nouvel utilisateur (username auto-généré à partir de l'email) et génération d'un token JWT. |
-| POST  | /auth/login           | `{ email: string, password: string}`     | `{userId: number, token: string, refreshToken: string}`   | 200, 401      | Connexion et génération de tokens JWT.                                                                       |
+| POST  | /auth/register        | `{ email: string, password: string }`    | `{ success: true }`                                       | 201, 400, 409 | Inscription d'un nouvel utilisateur, génération d'un token email, envoi du lien de vérification.             |
+| POST  | /auth/login           | `{ email: string, password: string}`     | `{ token: string, refreshToken: string }`                 | 200, 401      | Connexion et génération de tokens JWT. Email doit être vérifié. Appeler `/auth/me` pour les données user.   |
+| GET   | /auth/me              | -                                        | `{ userId: number, email: string, pseudonyme: string, role: string }` | 200, 401      | Récupération des données de l'utilisateur authentifié. Protégé par Authorization header.                    |
+| GET   | /auth/verify-email    | Query: `?token=<token>`                  | `{ accessToken: string, refreshToken: string }`          | 200, 400, 401 | Vérification d'email avec lien de confirmation. Retourne tokens pour auto-connexion.                         |
 | POST  | /auth/forgot-password | `{ email: string }`                      | `{ message: string }`                                     | 200, 400      | Demande de réinitialisation de mot de passe via email.                                                       |
 | POST  | /auth/reset-password  | `{ token: string, newPassword: string }` | `{ message: string }`                                     | 200, 400      | Définition d'un nouveau mot de passe avec validation du token temporaire.                                    |
-| POST  | /auth/verify-email    | `{token: string}`                        | `{ token: string, refreshToken: string }`                 | 200, 400, 401 | Vérification d'email avec lien de confirmation                                                               |
 
 #### 4.1.2 Could have
 

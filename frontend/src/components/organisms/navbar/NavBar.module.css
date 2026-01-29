@@ -142,10 +142,12 @@
 }
 
 .adminActions a {
+  width: 100%;
   display: flex;
-  width: fit-content;
+  justify-content: flex-start;
   flex-direction: row;
   white-space: nowrap;
+  text-align: left;
 }
 
 .adminActions a p {

@@ -1,10 +1,7 @@
 // src/services/auth.js
 import { API_URL } from './config';
 
-/**
- * Connexion FAKE via json-server
- */
-export const login = async ({ email, password }) => {
+export const loginUser = async ({ email, password }) => {
   try {
     const response = await fetch(`${API_URL}/auth/login`, {
       method: 'POST',
@@ -20,12 +17,6 @@ export const login = async ({ email, password }) => {
     const data = await response.json();
 
     return {
-      user: {
-        id: data.userId,
-        email: data.email,
-        pseudonyme: data.pseudonyme,
-        role: data.role,
-      },
       token: data.token,
       refreshToken: data.refreshToken,
     };
@@ -36,13 +27,33 @@ export const login = async ({ email, password }) => {
   }
 };
 
+export const getMe = async (token) => {
+  try {
+    const response = await fetch(`${API_URL}/auth/me`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error?.message || 'Erreur lors de la récupération des données');
+    }
+
+    return data;
+  } catch (error) {
+    console.error('getMe error', error);
+    throw error;
+  }
+};
+
 /**
  * Création de compte - Envoie un email de vérification
  */
 export const register = async ({ email, password }) => {
   try {
-    const normalizedEmail = email.trim().toLowerCase();
-
     // Create user and send verification email
     const response = await fetch(`${API_URL}/auth/register`, {
       method: 'POST',
@@ -51,13 +62,11 @@ export const register = async ({ email, password }) => {
       },
       body: JSON.stringify({
         email: email,
-        password: password
+        password: password,
       }),
     });
-    console.log(response);
-    
+
     if (!response.ok) {
-      const text = await response.text();
       //console.error('json-server error:', response.status, text);
       throw new Error('Impossible de créer le compte !');
     }
@@ -93,7 +102,7 @@ export const verifyEmailToken = async (token) => {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error?.message || 'Erreur de vérification d\'email');
+      throw new Error(data.error?.message || "Erreur de vérification d'email");
     }
 
     return data;

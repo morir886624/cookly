@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { useLoginStore } from '../stores/loginStore';
+import useLoginStore from '../stores/loginStore';
 import { useEffect } from 'react';
 
 const ProtectedRoute = ({ children, requiredRole }) => {
