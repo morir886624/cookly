@@ -18,6 +18,14 @@ export const env = {
 
   // Logging
   LOG_LEVEL: process.env.LOG_LEVEL || 'debug',
+
+  // Mail
+  MAIL_HOST: process.env.MAIL_HOST,
+  MAIL_PORT: parseInt(process.env.MAIL_PORT || '1025'),
+  MAIL_APP_USER: process.env.MAIL_APP_USER || undefined,
+  MAIL_APP_PASSWORD: process.env.MAIL_APP_PASSWORD || undefined,
+  MAIL_FROM: process.env.MAIL_FROM,
+  FRONTEND_URL: process.env.FRONTEND_URL || 'http://localhost:5173',
 };
 
 // Validate required variables

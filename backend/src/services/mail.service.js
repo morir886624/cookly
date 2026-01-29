@@ -1,65 +1,82 @@
+import path from 'node:path';
+import fs from 'fs';
+import { fileURLToPath } from 'node:url';
 import nodemailer from 'nodemailer';
+import { env } from '../config/env.js';
+
+// Get the directory of the current file
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Construct path relative to src/services/mail.service.js → src/templates/emails
+const TEMPLATES_DIR = path.resolve(__dirname, '..', 'templates', 'emails');
 
 // Création du mail transporter
 const transporter = nodemailer.createTransport({
-  host: process.env.MAIL_HOST,
-  port: process.env.MAIL_PORT,
-  auth: process.env.MAIL_APP_USER
+  host: env.MAIL_HOST,
+  port: env.MAIL_PORT,
+  auth: env.MAIL_APP_USER
     ? {
-        user: process.env.MAIL_APP_USER,
-        pass: process.env.MAIL_APP_PASSWORD,
+        user: env.MAIL_APP_USER,
+        pass: env.MAIL_APP_PASSWORD,
       }
     : undefined,
 });
 
-// Template de mail pour un envoie d'un lien pour réinitialiser le mot de passe.
-async function sendResetPasswordEmail(to, token) {
-  const resetLink = `${process.env.FRONTEND_URL}/reset-password?token=${token}`;
+/**
+ * Read email template from file and replace placeholders
+ */
+const renderTemplate = (templateName, variables) => {
+  const templatePath = path.join(TEMPLATES_DIR, `${templateName}.html`);
+
+  if (!fs.existsSync(templatePath)) {
+    throw new Error(`Email template not found: ${templatePath}`);
+  }
+
+  let html = fs.readFileSync(templatePath, 'utf-8');
+
+  Object.entries(variables).forEach(([key, value]) => {
+    html = html.replace(new RegExp(`{{${key}}}`, 'g'), value);
+  });
+
+  return html;
+};
+
+/**
+ * Send verification email
+ */
+async function sendValidationCreateUserEmail(to, token) {
+  const verifyLink = `${env.FRONTEND_URL}/verify-email?token=${token}`;
+
+  const html = renderTemplate('verify-email', {
+    VERIFY_LINK: verifyLink,
+  });
 
   await transporter.sendMail({
-    from: `Cookly <${process.env.MAIL_FROM}>`,
+    from: `Cookly <${env.MAIL_FROM}>`,
     to,
-    subject: 'Réinitialisation de votre mot de passe',
-    html: `
-    <p>Bonjour,</p>
-    <p>Vous avez demandé à réinitialiser votre mot de passe.</p>
-    </br>
-    <p>Afin de poursuivre la procédure, cliquez sur le lien ci-dessous pour continuer :</p>
-    <a href="${resetLink}">${resetLink}</a>
-    <p><i>(Ce lien est valable pendant 15 minutes.)</i></p>
-    </br>
-    </br>
-    <p>Cordialement,</p>
-    <p>L'équipe Cookly</p>
-    `,
+    subject: 'Confirmez votre email - Cookly',
+    html,
   });
 }
 
-// Template de mail pour un envoie d'un lien pour confirmer la création d'un nouveau compte.
-async function sendValidationCreateUserEmail(to, token) {
-  const verifyLink = `${process.env.FRONTEND_URL}/verify-email?token=${token}`;
+/**
+ * Send password reset email
+ */
+async function sendResetPasswordEmail(to, token) {
+  const resetLink = `${env.FRONTEND_URL}/reset-password?token=${token}`;
+
+  const html = renderTemplate('reset-password', {
+    RESET_LINK: resetLink,
+  });
 
   await transporter.sendMail({
-  from: process.env.MAIL_FROM,
+    from: `Cookly <${env.MAIL_FROM}>`,
     to,
-    subject: 'Confirmation - Création de compte',
-    html: `
-    <p>Bonjour,</p>
-    <p>Vous avez demandé à créer un nouveau compte sur Cookly.</p>
-    </br>
-    <p>Afin de confirmer la création du compte, cliquez sur le lien ci-dessous pour continuer :</p>
-    <a href="${verifyLink}">${verifyLink}</a>
-    <p><i>(Ce lien est valable pendant 15 minutes.)</i></p>
-    </br>
-    </br>
-    <p>Cordialement,</p>
-    <p>L'équipe Cookly</p>
-    `,
+    subject: 'Réinitialisez votre mot de passe - Cookly',
+    html,
   });
 }
 
 // Export des fonctions
-export {
-  sendResetPasswordEmail,
-  sendValidationCreateUserEmail
-};
+export { sendResetPasswordEmail, sendValidationCreateUserEmail };
