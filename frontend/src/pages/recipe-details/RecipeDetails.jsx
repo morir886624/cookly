@@ -248,6 +248,7 @@ const RecipeDetails = () => {
                     <div className={styles.reviewsList}>
                       {reviews.map((review) => {
                         return (
+                          // TODO: Think about passing data in the component directly, from the store
                           <ReviewCard
                             key={review.id}
                             reviewId={review.id}
@@ -255,7 +256,7 @@ const RecipeDetails = () => {
                             createdAt={review.createdAt}
                             rating={review.qualityRating || 0}
                             difficulty={review.perceivedDifficulty || 0}
-                            comment={review.commentText || ''}
+                            comment={review.comment || ''}
                           />
                         );
                       })}

@@ -1,9 +1,9 @@
-import { API_URL_MOCK } from '../api/config.js';
+import { API_URL } from '../api/config.js';
 // -------------------- REVIEWS --------------------
 
 export const fetchReviewsByRecipe = async (recipeId) => {
   try {
-    const response = await fetch(`${API_URL_MOCK}/reviews?recipeId=${recipeId}`, {
+    const response = await fetch(`${API_URL}/recipes/${recipeId}/reviews`, {
       method: 'GET',
       headers: {
         Accept: 'application/json',
@@ -25,7 +25,7 @@ export const fetchReviewsByRecipe = async (recipeId) => {
 
 export const createReview = async (recipeId, review) => {
   try {
-    const response = await fetch(`${API_URL_MOCK}/reviews`, {
+    const response = await fetch(`${API_URL}/reviews`, {
       method: 'POST',
       headers: {
         Accept: 'application/json',

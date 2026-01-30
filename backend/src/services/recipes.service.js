@@ -3,6 +3,7 @@ import {
   findRecipesByStatus,
   findRecipeById,
   createRecipeReport,
+  findReviewsByRecipeId,
 } from '../repositories/recipes.repository.js';
 import { NotFoundError } from '../utils/errors.js';
 
@@ -118,6 +119,35 @@ const fetchRecipeById = async (recipeId) => {
   };
 };
 
+/**
+ * Fetch all reviews for a recipe
+ * @param {number} recipeId - Recipe ID
+ * @returns {Promise<object>} { reviews: array, total: number }
+ */
+const fetchReviewsByRecipeId = async (recipeId) => {
+  const reviews = await findReviewsByRecipeId(recipeId);
+
+  const transformed = reviews.map((review) => ({
+    id: review.reviews_id,
+    qualityRating: review.quality_rating,
+    perceivedDifficulty: review.perceived_difficulty,
+    comment: review.comment_text,
+    author: {
+      authorId: review.users.user_id,
+      pseudonyme: review.users.pseudonyme,
+      name: review.users.name,
+    },
+    createdAt: review.created_at,
+    updatedAt: review.updated_at,
+    isEdited: review.is_edited,
+  }));
+
+  return {
+    reviews: transformed,
+    total: reviews.length,
+  };
+};
+
 const submitRecipeReport = async (recipeId, userId, reason, details, authorId) => {
   const report = await createRecipeReport(recipeId, userId, reason, details, authorId);
 
@@ -127,4 +157,10 @@ const submitRecipeReport = async (recipeId, userId, reason, details, authorId) =
   };
 };
 
-export { fetchPublishedRecipes, fetchRecipesByStatus, fetchRecipeById, submitRecipeReport };
+export {
+  fetchPublishedRecipes,
+  fetchRecipesByStatus,
+  fetchRecipeById,
+  fetchReviewsByRecipeId,
+  submitRecipeReport,
+};
