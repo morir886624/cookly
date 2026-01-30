@@ -2,6 +2,7 @@ import {
   findPublishedRecipes,
   findRecipesByStatus,
   findRecipeById,
+  createRecipeReport,
 } from '../repositories/recipes.repository.js';
 import { NotFoundError } from '../utils/errors.js';
 
@@ -46,6 +47,7 @@ const fetchPublishedRecipes = async () => {
   });
 };
 
+// TODO: add for admin / moderation / draft auth check
 const fetchRecipesByStatus = async (statuses) => {
   const recipes = await findRecipesByStatus(statuses);
   if (!recipes) {
@@ -116,9 +118,13 @@ const fetchRecipeById = async (recipeId) => {
   };
 };
 
-// TODO: add for admin / moderation / draft
-// const fetchRecipesByStatus = async (status) => {
-//   const recipes = await findRecipesByStatus(status);
-// };
+const submitRecipeReport = async (recipeId, userId, reason, details, authorId) => {
+  const report = await createRecipeReport(recipeId, userId, reason, details, authorId);
 
-export { fetchPublishedRecipes, fetchRecipesByStatus, fetchRecipeById };
+  return {
+    reportId: `${report.recipe_id}-${report.user_id}`,
+    message: 'Signalement envoyé avec succès',
+  };
+};
+
+export { fetchPublishedRecipes, fetchRecipesByStatus, fetchRecipeById, submitRecipeReport };

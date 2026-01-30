@@ -2,7 +2,6 @@
   position: relative;
   display: flex;
   align-items: center;
-  max-width: 100%;
   overflow: hidden;
   border-radius: var(--radius-sm);
 }
@@ -10,38 +9,36 @@
 /* ============================                                                                                                       
       SIZE VARIANTS                                                                                                                     
   ============================ */
-small {
+.small {
   width: clamp(150px, 50vw, 250px);
+}
+.small input,
+.small textarea {
+  padding: var(--spacing-1) var(--spacing-2);
 }
 
 .medium {
   width: clamp(200px, 70vw, 400px);
+}
+.medium input,
+.medium textarea {
+  padding: var(--spacing-2) var(--spacing-3);
 }
 
 .large {
   width: clamp(300px, 100%, 600px);
 }
 
-.inputWrapper.small .input {
-  padding: var(--spacing-1) var(--spacing-2);
-  font-size: var(--font-size-sm);
-}
-
-.inputWrapper.medium .input {
-  padding: var(--spacing-2) var(--spacing-3);
-  font-size: var(--font-size-base);
-}
-
-.inputWrapper.large .input {
+.large input,
+.large textarea {
   padding: var(--spacing-3) var(--spacing-4);
-  font-size: var(--font-size-lg);
 }
 
 /* ============================
     INPUT BASE
 ============================ */
 
-.input,
+.inputWrapper input,
 .inputWrapper textarea {
   width: 100%;
   border-radius: var(--radius-sm);
@@ -51,39 +48,49 @@ small {
     border-color var(--transition-base),
     box-shadow var(--transition-base);
   box-shadow: var(--shadow-input-default);
+  outline: none;
 }
 
-.input:focus,
-.inputWrapper textarea {
-  outline: none;
-  border-width: 2px;
+/* ============================                                                                                                       
+      FOCUSED STATE                                                                                                                    
+  ============================ */
+
+.inputWrapper input:focus,
+.inputWrapper textarea:focus {
   border-color: var(--color-primary-500);
+  border-width: 2px;
   box-shadow: var(--shadow-input-focus);
 }
-
 /* ============================
   STATUS  VARIANTS
 ============================ */
-.input.error {
+.error input,
+.error textarea {
   border-color: var(--color-error-500);
   border-width: 2px;
   background-color: var(--color-error-100);
   box-shadow: var(--shadow-input-error);
 }
 
-.input.error:focus {
+.error input:focus,
+.error textarea:focus {
   border-color: var(--color-error-500);
+  border-width: 2px;
+
   box-shadow: var(--shadow-input-error);
 }
 
-.input.success {
+.success input,
+.succes textarea {
   border-color: var(--color-success-500);
   border-width: 2px;
   box-shadow: var(--shadow-input-success);
 }
 
-.input.success:focus {
+.success input:focus,
+.success textarea:focus {
   border-color: var(--color-success-500);
+  border-width: 2px;
   box-shadow: var(--shadow-input-success);
 }
 
@@ -91,7 +98,8 @@ small {
       DISABLED STATE                                                                                                                    
   ============================ */
 
-.input:disabled {
+.inputWrapper input:disabled,
+.inputWrapper textarea:disabled {
   background-color: var(--color-neutral-100);
   cursor: not-allowed;
   opacity: 0.6;
@@ -161,10 +169,4 @@ small {
   opacity: 0.7;
   pointer-events: none;
   flex-shrink: 0;
-}
-
-.inputWrapper textarea {
-  resize: vertical;
-  max-height: 250px;
-  min-height: 120px;
 }

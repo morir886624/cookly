@@ -2,6 +2,7 @@ import {
   fetchPublishedRecipes,
   fetchRecipesByStatus,
   fetchRecipeById,
+  submitRecipeReport,
 } from '../services/recipes.service.js';
 import { ForbiddenError, ValidationError } from '../utils/errors.js';
 
@@ -63,4 +64,21 @@ const getRecipeById = async (req, res) => {
   res.status(200).json(recipe);
 };
 
-export { getPublishedRecipes, getAllRecipes, getRecipeById };
+const postRecipeReport = async (req, res) => {
+  const recipeId = Number(req.params.id);
+  const userId = req.user.user_id;
+  const { reason, details, authorId } = req.body;
+
+  if (!reason) {
+    throw new ValidationError('Le motif du signalemnt est requis');
+  }
+
+  if (!authorId || typeof authorId !== 'number') {
+    throw new ValidationError("L'ID de l'auteur du commentaire est requis");
+  }
+
+  const result = await submitRecipeReport(recipeId, userId, reason, details, authorId);
+
+  res.status(201).json(result);
+};
+export { getPublishedRecipes, getAllRecipes, getRecipeById, postRecipeReport };

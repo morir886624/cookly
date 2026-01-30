@@ -31,6 +31,10 @@
   text-align: center;
 }
 
+.tags button {
+  cursor: auto;
+}
+
 .icons,
 .tags {
   display: flex;
@@ -143,7 +147,6 @@
 }
 
 @media screen and (min-width: 768px) {
-
   .sectionHero {
     background-color: var(--color-neutral-100);
   }

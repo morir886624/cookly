@@ -4,16 +4,8 @@
   padding: var(--spacing-2) var(--spacing-4);
 }
 
-.logo:hover {
-  cursor: pointer;
-}
-
 .logo img {
   margin: auto;
-}
-
-.logo img:hover {
-  cursor: pointer;
 }
 
 .navbar header {
@@ -154,6 +146,10 @@
   pointer-events: none;
 }
 
+.adminActions a p {
+  pointer-events: none;
+}
+
 .adminActions li {
   padding: var(--spacing-1) var(--spacing-2);
 }
@@ -226,7 +222,6 @@
     transform-origin: top;
   }
 }
-
 
 @media screen and (min-width: 768px) {
   .adminActions {

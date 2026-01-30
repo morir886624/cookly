@@ -63,8 +63,6 @@ const FormGroup = ({
   helper,
 
   showPasswordReset = false,
-  onPasswordReset,
-
   ...props
 }) => {
   const errorId = `${id}-error`;
@@ -87,7 +85,7 @@ const FormGroup = ({
       .join(' ') || undefined;
 
   return (
-    <div className={styles.formGroup}>
+    <div className={`${styles.formGroup} ${styles[size]}`}>
       {/* Label */}
       {label && (
         <label htmlFor={id}>
@@ -112,12 +110,6 @@ const FormGroup = ({
         {...props}
       />
 
-      {/* Password reset */}
-      {type === 'password' && showPasswordReset && (
-        <NavLink to="/forgot-password" className={styles.passwordResetLink}>
-          Mot de passe oublié ?
-        </NavLink>
-      )}
       <div className={styles.messageWrapper}>
         {/* Status messages */}
         {hasError && (
@@ -137,6 +129,12 @@ const FormGroup = ({
             <Info className={styles.helperIcon} />
             <p>{helper}</p>
           </div>
+        )}
+        {/* Password reset */}
+        {type === 'password' && showPasswordReset && (
+          <NavLink to="/forgot-password" className={styles.passwordResetLink}>
+            Mot de passe oublié ?
+          </NavLink>
         )}
       </div>
 
