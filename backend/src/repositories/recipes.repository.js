@@ -1,4 +1,5 @@
 import { prisma } from '../config/database';
+import { ConflictError, ForbiddenError, NotFoundError } from '../utils/errors';
 
 const findPublishedRecipes = async () => {
   return prisma.recipes.findMany({
@@ -75,5 +76,39 @@ const findRecipeById = async (recipeId) => {
     },
   });
 };
+const createRecipeReport = async (recipeId, userId, reason, details, authorId) => {
+  const recipe = await prisma.recipes.findUnique({
+    where: { recipe_id: recipeId },
+  });
+  if (!recipe) {
+    throw new NotFoundError("Cette recette n'existe pas");
+  }
 
-export { findPublishedRecipes, findRecipeById, findRecipesByStatus };
+  if (userId === authorId) {
+    throw new ForbiddenError('Vous ne pouvez pas signaler votre propre contenu');
+  }
+  const existingReport = await prisma.recipe_reports.findUnique({
+    where: {
+      recipe_id_user_id: {
+        recipe_id: recipeId,
+        user_id: userId,
+      },
+    },
+  });
+
+  if (existingReport) {
+    throw new ConflictError('Vous avez déjà signalé cette recette');
+  }
+
+  const report = await prisma.recipe_reports.create({
+    data: {
+      recipe_id: recipeId,
+      user_id: userId,
+      reason,
+      details: details || null,
+    },
+  });
+  return report;
+};
+
+export { findPublishedRecipes, findRecipeById, findRecipesByStatus, createRecipeReport };

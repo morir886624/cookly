@@ -1,7 +1,7 @@
 // src/pages/RecipeDetails.jsx
 import styles from './RecipeDetails.module.css';
-import { useEffect, useState } from 'react';
-import { NavLink, useParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { useParams } from 'react-router-dom';
 import { useRecipeStore } from '@/stores/recipeStore';
 import { useReviewStore } from '@/stores/reviewStore';
 import FavoriteHeart from '@/components/atoms/favorite-heart/FavoriteHeart';
@@ -15,44 +15,54 @@ import Button from '@/components/atoms/button/Button';
 import DetailsSlider from '@/components/atoms/details-slider/DetailsSlider';
 import IngredientListItem from '@/components/atoms/ingredient-list-item/IngredientListItem';
 import { useNavigate } from 'react-router-dom';
-
 import { Triangle, Undo2 } from 'lucide-react';
 import { useSessionStore } from '@/stores/sessionStore';
 import { toast } from 'react-toastify';
-import ReviewCard from '@/components/molecules/recipe-review/ReviewCard';
+import ReviewCard from '@/components/molecules/review-card/ReviewCard';
 import { fetchRecipeById } from '@/services/api';
 import FormSignaler from '@/components/molecules/form-signaler/FormSignaler';
 import FormReview from '@/components/molecules/form-review/FormReview';
+import useLoginStore from '@/stores/loginStore';
 
 /**
  * RecipeDetails Page Component
+ *
+ * @returns {JSX.element}
  */
 const RecipeDetails = () => {
+  const navigate = useNavigate();
   const { id } = useParams();
   const numericId = Number(id);
-  // ---------------------- Recipe Store ----------------------
 
+  // Recipes store state
   const tags = useRecipeStore((s) => s.tags);
-  // ---------------------- Review Store ----------------------
+
+  const user = useLoginStore((s) => s.user);
+
+  //  Review store states
   const reviewsByRecipe = useReviewStore((s) => s.reviewsByRecipe);
   const reviewsLoading = useReviewStore((s) => s.loading);
   const reviewsError = useReviewStore((s) => s.error);
   const fetchReviews = useReviewStore((s) => s.fetchReviews);
   const clearError = useReviewStore((s) => s.clearError);
-  const [showForm, setShowForm] = useState(false);
-  const [signalType, setSignalType] = useState('recette');
 
-  // ---------------------- Fprm review state ----------------------
+  //  Session store states
+  const { addRecipeToSession } = useSessionStore();
+
+  // FormSignaler states
+  const recipeSignalerRef = useRef(null);
   const [showReviewForm, setShowReviewForm] = useState(false);
 
-  // Get reviews for this recipe
+  // Reviews state
   const reviews = reviewsByRecipe[numericId] || [];
 
+  // UseStates
   const [recipe, setRecipe] = useState([]);
   const [recipeTags, setRecipeTags] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // Recie Loading
   useEffect(() => {
     const loadRecipe = async () => {
       try {
@@ -72,68 +82,54 @@ const RecipeDetails = () => {
     loadRecipe();
   }, [numericId, tags]);
 
-  const navigate = useNavigate();
-  const { addRecipeToSession } = useSessionStore();
-
-  const handleClick = () => {
-    navigate(-1);
-  };
-
-  // ---------------------- Local state ----------------------
+  // Local state for portions counter
   const [portions, setPortions] = useState(() =>
     Number.isFinite(recipe?.defaultServings) ? recipe.defaultServings : 1
   );
 
+  // Tabs management
   const [activeTab, setActiveTab] = useState('ingredients');
-
-  /**
-   * Sync portions when navigating between recipes.
-   */
-  useEffect(() => {
-    const next = Number.isFinite(recipe?.defaultServings) ? recipe.defaultServings : 1;
-    setPortions(next);
-  }, [recipe?.defaultServings]);
-
-  /**
-   * Fetch reviews when the "avis" tab is activated
-   */
+  // Reviews loading
   useEffect(() => {
     if (activeTab === 'avis' && numericId) {
       fetchReviews(numericId);
     }
   }, [activeTab, numericId, fetchReviews]);
 
-  // ---------------------- Computed values ----------------------
+  // Global portions management
+  useEffect(() => {
+    const next = Number.isFinite(recipe?.defaultServings) ? recipe.defaultServings : 1;
+    setPortions(next);
+  }, [recipe?.defaultServings]);
+
+  const handleGoback = () => navigate(-1);
   // eslint-disable-next-line jsdoc/require-jsdoc
   const handleInc = () => setPortions((p) => p + 1);
   // eslint-disable-next-line jsdoc/require-jsdoc
   const handleDec = () => setPortions((p) => (p > 1 ? p - 1 : 1));
-
   // eslint-disable-next-line jsdoc/require-jsdoc
   const formatMinutes = (m) => `${Number(m ?? 0)} min`;
   const preparationTimeStr = formatMinutes(recipe.preparationTime);
-
   // eslint-disable-next-line jsdoc/require-jsdoc
-  const handleTabChange = (tab) => {
-    setActiveTab(tab);
-  };
-
+  const handleTabChange = (tab) => setActiveTab(tab);
   const handleAddRecipetoSession = () => {
     addRecipeToSession(recipe, portions);
     toast.info('Recette ajoutée a la session');
   };
-
-  const handleSignalClick = (type) => {
-    setSignalType(type);
-    setShowForm(true);
+  const openSignalDialog = () => {
+    if (recipeSignalerRef.current) {
+      recipeSignalerRef.current.showModal();
+    }
   };
+  console.log('Reviews :', reviews);
+  console.log('Recipes :', recipe);
+  console.log('User :', user);
 
-  // ---------------------- Early returns ----------------------
+  // Early returns
   if (loading) return <p>Chargement</p>;
   if (error) return <p>Erreur: {error}</p>;
   if (!recipe) return <p>Recette non trouvée</p>;
 
-  // ---------------------- Render ----------------------
   return (
     <div className={styles.recipeDetails}>
       {/* Hero image */}
@@ -146,7 +142,7 @@ const RecipeDetails = () => {
       {/* Header section */}
       <section className={styles.sectionHero}>
         <div className={styles.icons}>
-          <button onClick={handleClick} aria-label="Close recipe" className={styles.buttonClose}>
+          <button onClick={handleGoback} aria-label="Close recipe" className={styles.buttonClose}>
             <Undo2 />
           </button>
           <Badge isOfficial={recipe.isOfficial} size="medium" isApproved={recipe.isApproved} />
@@ -159,7 +155,7 @@ const RecipeDetails = () => {
           {/* Tags */}
           <div className={styles.tags}>
             {recipeTags.map((t) => (
-              <Tag key={t.id} label={t.label} isActive={false} onClick={() => {}} />
+              <Tag key={t.id} label={t.label} isActive={true} />
             ))}
           </div>
 
@@ -185,9 +181,7 @@ const RecipeDetails = () => {
           </div>
         </div>
 
-        <div className={styles.tags}>
-          <Button onClick={handleAddRecipetoSession}>Ajouter à la session</Button>
-        </div>
+        <Button onClick={handleAddRecipetoSession}>Ajouter à la session</Button>
 
         {/* Details slider */}
         <section className={styles.detailsSlider}>
@@ -256,15 +250,12 @@ const RecipeDetails = () => {
                         return (
                           <ReviewCard
                             key={review.id}
-                            id={review.id}
-                            author={
-                              recipe.author?.pseudonyme || recipe.author?.name || 'Utilisateur'
-                            }
+                            reviewId={review.id}
+                            author={review.author}
                             createdAt={review.createdAt}
                             rating={review.qualityRating || 0}
                             difficulty={review.perceivedDifficulty || 0}
                             comment={review.commentText || ''}
-                            onSignal={handleSignalClick}
                           />
                         );
                       })}
@@ -280,22 +271,23 @@ const RecipeDetails = () => {
               </>
             )}
           </div>
-          <div className={styles.signaler}>
-            <Triangle className={styles.triangle} />
 
-            {/* Bouton pour signaler la recette */}
-            <button onClick={() => handleSignalClick('recette')}>Signaler cette recette</button>
+          {/* FormSignaler modal */}
+          {user?.userId !== recipe.author?.id && (
+            <div className={styles.signaler}>
+              <Triangle className={styles.triangle} />
 
-            {/* Affichage conditionnel du formulaire */}
-            {showForm && (
-              <FormSignaler
-                type={signalType}
-                onClose={() => setShowForm(false)}
-                recipeId={numericId}
-                userId={recipe.author?.id}
-              />
-            )}
-          </div>
+              {/* Bouton pour signaler la recette */}
+              <button onClick={() => openSignalDialog()}>Signaler cette recette</button>
+            </div>
+          )}
+          <FormSignaler
+            ref={recipeSignalerRef}
+            type="recipe"
+            targetId={numericId}
+            authorId={recipe.author?.id}
+            onClose={() => recipeSignalerRef.current?.close()}
+          />
         </section>
       </section>
     </div>

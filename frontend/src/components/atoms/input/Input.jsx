@@ -62,7 +62,7 @@ const Input = ({
     onPasswordToggle?.(newState);
   };
   return (
-    <div className={`${styles.inputWrapper} ${styles[size]}`}>
+    <div className={`${styles.inputWrapper} ${styles[size]} ${styles[status]}`}>
       {isTextarea ? (
         <textarea
           id={id}
@@ -70,7 +70,6 @@ const Input = ({
           onChange={onChange}
           placeholder={placeholder}
           disabled={disabled}
-          className={`${styles.input} ${styles[status]}`}
           {...props}
         />
       ) : (
@@ -82,7 +81,6 @@ const Input = ({
             onChange={onChange}
             placeholder={placeholder}
             disabled={disabled}
-            className={`${styles.input} ${styles[status]}`}
             {...props}
           />
           {isPassword && (

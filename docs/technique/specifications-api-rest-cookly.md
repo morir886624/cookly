@@ -138,14 +138,14 @@ Toutes les erreurs renvoient un objet JSON avec la structure suivante :
 
 #### 4.1.1 Must have
 
-| Verbe | Point d'accès         | Request body                             | Response type                                             | Code d'état   | Fonction                                                                                                     |
-| ----- | --------------------- | ---------------------------------------- | --------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------ |
-| POST  | /auth/register        | `{ email: string, password: string }`    | `{ success: true }`                                       | 201, 400, 409 | Inscription d'un nouvel utilisateur, génération d'un token email, envoi du lien de vérification.             |
-| POST  | /auth/login           | `{ email: string, password: string}`     | `{ token: string, refreshToken: string }`                 | 200, 401      | Connexion et génération de tokens JWT. Email doit être vérifié. Appeler `/auth/me` pour les données user.   |
-| GET   | /auth/me              | -                                        | `{ userId: number, email: string, pseudonyme: string, role: string }` | 200, 401      | Récupération des données de l'utilisateur authentifié. Protégé par Authorization header.                    |
-| GET   | /auth/verify-email    | Query: `?token=<token>`                  | `{ accessToken: string, refreshToken: string }`          | 200, 400, 401 | Vérification d'email avec lien de confirmation. Retourne tokens pour auto-connexion.                         |
-| POST  | /auth/forgot-password | `{ email: string }`                      | `{ message: string }`                                     | 200, 400      | Demande de réinitialisation de mot de passe via email.                                                       |
-| POST  | /auth/reset-password  | `{ token: string, newPassword: string }` | `{ message: string }`                                     | 200, 400      | Définition d'un nouveau mot de passe avec validation du token temporaire.                                    |
+| Verbe | Point d'accès         | Request body                             | Response type                                                         | Code d'état   | Fonction                                                                                                  |
+| ----- | --------------------- | ---------------------------------------- | --------------------------------------------------------------------- | ------------- | --------------------------------------------------------------------------------------------------------- |
+| POST  | /auth/register        | `{ email: string, password: string }`    | `{ success: true }`                                                   | 201, 400, 409 | Inscription d'un nouvel utilisateur, génération d'un token email, envoi du lien de vérification.          |
+| POST  | /auth/login           | `{ email: string, password: string}`     | `{ token: string, refreshToken: string }`                             | 200, 401      | Connexion et génération de tokens JWT. Email doit être vérifié. Appeler `/auth/me` pour les données user. |
+| GET   | /auth/me              | -                                        | `{ userId: number, email: string, pseudonyme: string, role: string }` | 200, 401      | Récupération des données de l'utilisateur authentifié. Protégé par Authorization header.                  |
+| GET   | /auth/verify-email    | Query: `?token=<token>`                  | `{ accessToken: string, refreshToken: string }`                       | 200, 400, 401 | Vérification d'email avec lien de confirmation. Retourne tokens pour auto-connexion.                      |
+| POST  | /auth/forgot-password | `{ email: string }`                      | `{ message: string }`                                                 | 200, 400      | Demande de réinitialisation de mot de passe via email.                                                    |
+| POST  | /auth/reset-password  | `{ token: string, newPassword: string }` | `{ message: string }`                                                 | 200, 400      | Définition d'un nouveau mot de passe avec validation du token temporaire.                                 |
 
 #### 4.1.2 Could have
 
@@ -213,16 +213,16 @@ Toutes les erreurs renvoient un objet JSON avec la structure suivante :
 
 ### 4.3 Recipes
 
-| Verbe  | Point d'accès       | Request body                                                 | Response type                                                | Code d'état             | Fonction                                                     |
-| ------ | ------------------- | ------------------------------------------------------------ | ------------------------------------------------------------ | ----------------------- | ------------------------------------------------------------ |
-| GET    | /recipes            | -                                                            | `{ recipes: array, total: number }`                          | 200                     | Liste de toutes les recettes publiées. Accessible à tous (visiteurs inclus). |
-| GET    | /recipes/all        | -                                                            | ```{recipes: array, total: number}```                        | 200, 401, 403           | Liste de toutes les recettes. Filtrable par statut. **Admin/modérateur** |
-| GET    | /recipes/:id        | -                                                            | `{ recipeId, title, description, image, prepTime, cookTime, servings, difficulty, difficultySource, rating, ratingsCount, tags, badges, ingredients, steps, author, status, createdAt, updatedAt }` | 200, 404                | Détail complet d'une recette. Accessible à tous si published, ownership ou admin si autres statuts. |
-| POST   | /recipes            | `{ title, description, prepTime, cookTime, servings, declaredDifficulty, tags, ingredients, steps }` | `{ recipeId, title, status, message }`                       | 201, 400, 401           | Création d'une nouvelle recette (statut "pending" par défaut). Auth requise. |
-| PATCH  | /recipes/:id        | `{ title, description, prepTime, cookTime, servings, declaredDifficulty, tags, ingredients, steps}` | `{ message, status }`                                        | 200, 400, 401, 403, 404 | Modification d'une recette (repasse en "pending" si published). Ownership ou admin requis. |
-| DELETE | /recipes/:id        | -                                                            | -                                                            | 204, 401, 403, 404      | Suppression définitive d'une recette. Ownership ou admin requis. |
-| PUT    | /recipes/:id/image  | `{ image: file }`                                            | `{ imageUrl }`                                               | 200, 400, 401, 403, 404 | Upload/remplacement de la photo principale (max 5 Mo, JPG/PNG/WebP). Ownership ou admin requis. |
-| POST   | /recipes/:id/report | `{ reason: string }`                                         | `{ reportId: number, message: string }`                      | 201, 400, 401, 409      | Signalement d'une recette problématique. Auth requise.       |
+| Verbe  | Point d'accès       | Request body                                                                                         | Response type                                                                                                                                                                                       | Code d'état             | Fonction                                                                                            |
+| ------ | ------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------- |
+| GET    | /recipes            | -                                                                                                    | `{ recipes: array, total: number }`                                                                                                                                                                 | 200                     | Liste de toutes les recettes publiées. Accessible à tous (visiteurs inclus).                        |
+| GET    | /recipes/all        | -                                                                                                    | `{recipes: array, total: number}`                                                                                                                                                                   | 200, 401, 403           | Liste de toutes les recettes. Filtrable par statut. **Admin/modérateur**                            |
+| GET    | /recipes/:id        | -                                                                                                    | `{ recipeId, title, description, image, prepTime, cookTime, servings, difficulty, difficultySource, rating, ratingsCount, tags, badges, ingredients, steps, author, status, createdAt, updatedAt }` | 200, 404                | Détail complet d'une recette. Accessible à tous si published, ownership ou admin si autres statuts. |
+| POST   | /recipes            | `{ title, description, prepTime, cookTime, servings, declaredDifficulty, tags, ingredients, steps }` | `{ recipeId, title, status, message }`                                                                                                                                                              | 201, 400, 401           | Création d'une nouvelle recette (statut "pending" par défaut). Auth requise.                        |
+| PATCH  | /recipes/:id        | `{ title, description, prepTime, cookTime, servings, declaredDifficulty, tags, ingredients, steps}`  | `{ message, status }`                                                                                                                                                                               | 200, 400, 401, 403, 404 | Modification d'une recette (repasse en "pending" si published). Ownership ou admin requis.          |
+| DELETE | /recipes/:id        | -                                                                                                    | -                                                                                                                                                                                                   | 204, 401, 403, 404      | Suppression définitive d'une recette. Ownership ou admin requis.                                    |
+| PUT    | /recipes/:id/image  | `{ image: file }`                                                                                    | `{ imageUrl }`                                                                                                                                                                                      | 200, 400, 401, 403, 404 | Upload/remplacement de la photo principale (max 5 Mo, JPG/PNG/WebP). Ownership ou admin requis.     |
+| POST   | /recipes/:id/report | `{ details: string, reason: string, authorId: number, userId: number }`                              | `{ reportId: number, message: string }`                                                                                                                                                             | 201, 400, 401, 409      | Signalement d'une recette problématique. Auth requise.                                              |
 
 #### 4.3.1 Notes techniques
 
@@ -233,20 +233,18 @@ Toutes les erreurs renvoient un objet JSON avec la structure suivante :
 - `published` : Publiée et visible par tous
 - `hidden` : Masquée suite à modération (visible par auteur + admins)
 
-**Tri :** 
+**Tri :**
 
-Les recettes sont triées côté bakend, /recipes ne renvoie que le recettes ```published``
+Les recettes sont triées côté bakend, /recipes ne renvoie que le recettes ``published`
 Utiliser /recipes/all pour les actions admin et modérateur
 
-Exemples : 
+Exemples :
 
-``````
-GET /recipes/all?status=pending                              
+```
+GET /recipes/all?status=pending
 GET /recipes/all?status=pending,hidden
 GET /recipes/all?status=published,pending
-``````
-
-
+```
 
 **Difficulté :**
 
@@ -308,14 +306,14 @@ Démarrage avec des ingrédients génériques, ajout de variantes selon les beso
 
 ### 4.5 Reviews
 
-| Verbe  | Point d'accès        | Request body                                                           | Response type                                                                                                                                                | Code d'état             | Fonction                                                                                                         |
-| ------ | -------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| GET    | /recipes/:id/reviews | -                                                                      | `{ reviews: array, total: number, averageQuality: number, averageDifficulty: number }`                                                                       | 200, 404                | Liste des avis d'une recette avec moyennes. Accessible à tous.                                                   |
-| POST   | /recipes/:id/reviews | `{ qualityRating: number, difficultyRating: number, comment: string }` | `{ reviewId: number, message: string }`                                                                                                                      | 201, 400, 401, 409      | Création d'un avis (au moins un champ obligatoire parmi les 3). Un seul avis par user par recette. Auth requise. |
-| GET    | /reviews/:id         | -                                                                      | `{ reviewId: number, qualityRating: number, difficultyRating: number, comment: string, author: object, recipeId: number, createdAt: date, updatedAt: date }` | 200, 404                | Détail d'un avis. Accessible à tous.                                                                             |
-| PATCH  | /reviews/:id         | `{ qualityRating: number, difficultyRating: number, comment: string }` | `{ message: string }`                                                                                                                                        | 200, 400, 401, 403, 404 | Modification partielle d'un avis. Ownership requis.                                                              |
-| DELETE | /reviews/:id         | -                                                                      | -                                                                                                                                                            | 204, 401, 403, 404      | Suppression d'un avis. Ownership ou admin requis.                                                                |
-| POST   | /reviews/:id/report  | `{ reason: string }`                                                   | `{ message: string }`                                                                                                                                        | 201, 400, 401           | Signalement d'un avis problématique. Auth requise.                                                               |
+| Verbe  | Point d'accès        | Request body                                                            | Response type                                                                                                                                                | Code d'état             | Fonction                                                                                                         |
+| ------ | -------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| GET    | /recipes/:id/reviews | -                                                                       | `{ reviews: array, total: number, averageQuality: number, averageDifficulty: number }`                                                                       | 200, 404                | Liste des avis d'une recette avec moyennes. Accessible à tous.                                                   |
+| POST   | /recipes/:id/reviews | `{ qualityRating: number, difficultyRating: number, comment: string }`  | `{ reviewId: number, message: string }`                                                                                                                      | 201, 400, 401, 409      | Création d'un avis (au moins un champ obligatoire parmi les 3). Un seul avis par user par recette. Auth requise. |
+| GET    | /reviews/:id         | -                                                                       | `{ reviewId: number, qualityRating: number, difficultyRating: number, comment: string, author: object, recipeId: number, createdAt: date, updatedAt: date }` | 200, 404                | Détail d'un avis. Accessible à tous.                                                                             |
+| PATCH  | /reviews/:id         | `{ qualityRating: number, difficultyRating: number, comment: string }`  | `{ message: string }`                                                                                                                                        | 200, 400, 401, 403, 404 | Modification partielle d'un avis. Ownership requis.                                                              |
+| DELETE | /reviews/:id         | -                                                                       | -                                                                                                                                                            | 204, 401, 403, 404      | Suppression d'un avis. Ownership ou admin requis.                                                                |
+| POST   | /reviews/:id/report  | `{ details: string, reason: string, authorId: number, userId: number }` | `{ message: string }`                                                                                                                                        | 201, 400, 401           | Signalement d'un avis problématique. Auth requise.                                                               |
 
 #### 4.5.1 Notes techniques
 

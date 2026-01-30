@@ -1,21 +1,22 @@
 .formGroup {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  /* gap: var(--spacing-2); */
+  gap: var(--spacing-2);
   padding-bottom: var(--spacing-3);
   align-items: flex-start;
-  /* TODO: fix values with variables */
   max-width: 600px;
-  min-height: 120px;
 }
 
-.formGroup label {
-  padding-bottom: var(--spacing-2);
+.small {
+  width: clamp(150px, 50vw, 250px);
 }
 
-.formGroup :nth-child(2) {
-  padding-bottom: var(--spacing-2);
+.medium {
+  width: clamp(200px, 70vw, 400px);
+}
+
+.large {
+  width: clamp(300px, 100%, 600px);
 }
 
 .required {
@@ -38,7 +39,6 @@
 .message {
   display: flex;
   align-items: flex-start;
-  width: clamp(200px, 70vw, 400px);
   max-width: 100%;
   gap: var(--spacing-3);
   color: var(--color-neutral-700);
@@ -46,8 +46,11 @@
 }
 
 .messageWrapper {
+  display: flex;
+  flex-direction: column;
   min-height: 34px;
-
+  width: 100%;
+  gap: var(--spacing-2);
 }
 
 .message p {

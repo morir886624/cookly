@@ -8,8 +8,8 @@ import { env } from '../config/env.js';
  * @param {string} email - User email
  * @returns {string} JWT access token
  */
-const generateAccessToken = (userId, role, email) =>
-  jwt.sign({ userId, role, email }, env.JWT_SECRET, { expiresIn: env.JWT_EXPIRE });
+const generateAccessToken = (userId) =>
+  jwt.sign({ userId }, env.JWT_SECRET, { expiresIn: env.JWT_EXPIRE });
 
 /**
  * Generate refresh token (long-lived, 7 days)
@@ -50,5 +50,5 @@ export {
   generateRefreshToken,
   verifyToken,
   generateEmailVerificationToken,
-  verifyEmailToken
+  verifyEmailToken,
 };

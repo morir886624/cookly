@@ -1,40 +1,36 @@
-import { useState } from 'react';
-import { Info } from 'lucide-react';
-import styles from './FormSignaler.module.css';
-import Input from '@/components/atoms/input/Input';
-import Button from '@/components/atoms/button/Button';
-import InputSelect from '@/components/atoms/input-select/InputSelect';
-import { useReportStore } from '@/stores/reportStore';
+import { forwardRef, useState } from 'react';
+import { required, maxLength } from '@/utils/validators';
+import useFormControl from '@/hooks/useFormControl';
+import useLoginStore from '@/stores/loginStore';
+import { submitReport } from '@/services/api/reports';
 import FormGroup from '../form-group/FormGroup';
+import InputSelect from '@/components/atoms/input-select/InputSelect';
+import Button from '@/components/atoms/button/Button';
+import styles from './FormSignaler.module.css';
+import { toast } from 'react-toastify';
 
 /**
  * FormSignaler Component
  *
- * Displays a modal form allowing users to report a recipe or a comment.
+ * Modal form for reporting recipes or reviews.
+ * Reason is mandatory. Details are optional (with max length for security).
  *
- * @component
- * @example
- * <FormSignaler
- *   type="recette"
- *   recipeId={123}
- *   userId={456}
- *   onClose={() => setShowForm(false)}
- * />
- *
- * @param {Object} props
- * @param {'recette'|'commentaire'} props.type - Type de contenu signalé.
- * @param {number|string} props.recipeId - ID de la recette ou du contenu.
- * @param {number|string} props.userId - ID de l’utilisateur.
- * @param {() => void} props.onClose - Callback pour fermer le formulaire.
- *
- * @returns {JSX.Element} Formulaire de signalement.
+ * @param {object} props
+ * @param {'recipe'|'review'} props.type - Type of content being reported
+ * @param {number|string} props.targetId - ID of the recipe or review
+ * @param {number|string} props.authorId - ID of the content author
+ * @param {Function} props.onClose - Callback to close the form
+ * @param {ref} ref - Ref to the dialog element
+ * @returns {JSX.element}
  */
-function FormSignaler({ type, recipeId, userId, onClose }) {
-  const [selectedOption, setSelectedOption] = useState('');
-  const [details, setDetails] = useState('');
-
-  const sendReport = useReportStore((state) => state.sendReport);
-  const isLoading = useReportStore((state) => state.isLoading);
+const FormSignaler = forwardRef(function FormSignaler({ type, targetId, authorId, onClose }, ref) {
+  const user = useLoginStore((s) => s.user);
+  const token = useLoginStore((s) => s.token);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState(null);
+  // Check for details required for anyone but users. not sure about admin, need to check
+  // TODO:
+  const notIsUser = user?.role !== 'moderator';
 
   const options = [
     'Contenu inapproprié',
@@ -45,99 +41,98 @@ function FormSignaler({ type, recipeId, userId, onClose }) {
     'Autre',
   ];
 
-  /**
-   * Handles form submission
-   *
-   * @param {Event} e - Form submit event
-   */
-  const handleSubmit = (e) => {
-    e.preventDefault(); // Empêche le reload de la page
-    if (!selectedOption) return;
-
-    const payload = {
-      type,
-      recipeId,
-      userId,
-      reason: selectedOption,
-      details,
-      createdAt: new Date().toISOString(),
-    };
-
-    sendReport(payload);
-    onClose();
+  const validationSchema = {
+    reason: [required('Motif requis')],
+    details: notIsUser
+      ? [
+          required('Détails requis pour les modérateurs et admin'),
+          maxLength(500, 'Maximum 500 caractères'),
+        ]
+      : [maxLength(500, 'Maximum 500 caractères')],
   };
+  const { values, errors, touched, handleChange, setFieldValue, handleBlur, handleSubmit, reset } =
+    useFormControl({ reason: '', details: '' }, validationSchema);
 
-  /**
-   * Resets form and closes modal
-   */
-  const handleCancel = () => {
-    setSelectedOption('');
-    setDetails('');
-    onClose();
-  };
+  const onSubmit = async (formValues) => {
+    setIsSubmitting(true);
+    setSubmitError(null);
 
-  /**
-   * Closes modal when clicking on overlay
-   *
-   * @param {MouseEvent} e
-   */
-  const handleOverlayClick = (e) => {
-    if (e.target.classList.contains(styles.overlay)) {
+    try {
+      await submitReport(type, targetId, formValues, token, authorId);
+      reset();
       onClose();
+    } catch (error) {
+      setSubmitError(error.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleClose = () => {
+    if (ref?.current) {
+      ref.current.close();
+    }
+    onClose();
+  };
+
+  const handleBackdropClick = (e) => {
+    if (e.target === ref?.current) {
+      handleClose();
     }
   };
 
   return (
-    <section className={styles.overlay} onClick={handleOverlayClick}>
-      <div className={styles.reportFormContainer}>
-        <div className={styles.reportTitle}>
-          <h3>Signaler {type === 'recette' ? 'cette recette' : 'ce commentaire'}</h3>
-        </div>
+    <div className={styles.formSignaler}>
+      <dialog ref={ref} onClick={handleBackdropClick}>
+        <div className={styles.reportFormContainer}>
+          <div>
+            <h3>Signaler {type === 'recipe' ? 'cette recette' : 'ce commentaire'}</h3>
+          </div>
 
-        <form onSubmit={handleSubmit}>
-          <div className={styles.formGroup}>
+          <form onSubmit={handleSubmit(onSubmit)}>
             <div className={styles.selectWrapper}>
               <label className={styles.formLabel}>
                 Motif <span>*</span>
               </label>
               <InputSelect
-                value={selectedOption}
-                onChange={(option) => setSelectedOption(option)}
+                value={values.reason}
+                onChange={(option) => setFieldValue('reason', option)}
                 options={options}
                 placeholder="Choisir depuis le menu"
                 size="medium"
               />
+              {touched.reason && errors.reason && (
+                <span className={styles.fieldError}>{errors.reason}</span>
+              )}
             </div>
 
             <FormGroup
-              id="signaling"
+              id="details"
               size="medium"
               type="textarea"
+              required={user?.role !== 'user' ? true : false}
               label="Détails (optionnel)"
-              value={details}
-              onChange={(e) => setDetails(e.target.value)}
+              value={values.details}
+              onChange={handleChange}
+              onBlur={handleBlur}
               placeholder="Expliquez le problème..."
-              status="default"
+              error={touched.details && errors.details ? errors.details : undefined}
               helper="Votre signalement sera examiné par notre équipe de modération."
             />
-          </div>
 
-          <div className={styles.buttonGroup}>
-            <Button variant="secondary" onClick={handleCancel}>
-              Annuler
-            </Button>
-            <Button
-              variant="primary"
-              onClick={handleSubmit}
-              disabled={!selectedOption || isLoading}
-            >
-              {isLoading ? 'Envoi...' : 'Signaler'}
-            </Button>
-          </div>
-        </form>
-      </div>
-    </section>
+            <div className={styles.buttonGroup}>
+              <Button variant="secondary" onClick={handleClose}>
+                Annuler
+              </Button>
+              <Button type="submit" variant="primary" disabled={!values.reason || isSubmitting}>
+                {isSubmitting ? 'Envoi...' : 'Signaler'}
+              </Button>
+            </div>
+          </form>
+        </div>
+      </dialog>
+    </div>
   );
-}
+});
 
 export default FormSignaler;

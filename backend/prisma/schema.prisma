@@ -18,6 +18,7 @@ model comment_reports {
   reviews_id Int
   user_id    Int
   reason     String
+  details    String?
   created_at DateTime? @default(now()) @db.Timestamp(6)
   reviews    reviews   @relation(fields: [reviews_id], references: [reviews_id], onDelete: NoAction, onUpdate: NoAction)
   users      users     @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
@@ -60,6 +61,7 @@ model recipe_reports {
   recipe_id  Int
   user_id    Int
   reason     String
+  details    String?
   created_at DateTime? @default(now()) @db.Timestamp(6)
   recipes    recipes   @relation(fields: [recipe_id], references: [recipe_id], onDelete: NoAction, onUpdate: NoAction)
   users      users     @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)

@@ -40,7 +40,7 @@ const loginService = async (email, password) => {
     throw new UnauthorizedError('Veuillez vérifier votre email avant de vous connecter');
   }
 
-  const token = generateAccessToken(user.user_id, user.roles.label, user.email);
+  const token = generateAccessToken(user.user_id);
   const refreshToken = generateRefreshToken(user.user_id);
 
   return {
