@@ -7,14 +7,13 @@ header:
 footer: [TITRE] - Projet CDA - Page ${pageNo} / ${totalPages}
 ---
 
-
 # Modélisation fonctionnelle
 
 ---
 
 **Date de création :** 11/01/2026 - Moeid MORIR
 **Date de modification :** 11/01/2026 - Moeid MORIR
-**Matière :** Documentation  
+**Matière :** Documentation
 
 ---
 
@@ -42,4 +41,4 @@ footer: [TITRE] - Projet CDA - Page ${pageNo} / ${totalPages}
 
 ---
 
-*Document réalisé dans le cadre de la formation CDA - CCI Campus 2025*
+_Document réalisé dans le cadre de la formation CDA - CCI Campus 2025_
