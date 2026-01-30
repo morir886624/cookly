@@ -1,4 +1,3 @@
-
 // src/stores/reviewStore.js
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
@@ -27,27 +26,12 @@ export const useReviewStore = create(
       try {
         const data = await fetchReviewsByRecipe(recipeId);
         const reviews = Array.isArray(data) ? data : (data.reviews ?? []);
-
-
-        const normalized = reviews.map((r) => ({
-          ...r,
-          id: Number(r.id),
-          recipeId: Number(r.recipeId),
-          rating: Number(r.rating),
-          difficulty: Number(r.difficulty),
-          author: {
-            id: r.author?.id,
-            pseudonyme:
-              r.author?.pseudonyme ??
-              `${r.author?.name ?? ''} ${r.author?.surname ?? ''}`.trim(),
-          },
-        }));
-
+        console.log(reviews);
 
         set((state) => ({
           reviewsByRecipe: {
             ...state.reviewsByRecipe,
-            [recipeId]: normalized,
+            [recipeId]: reviews,
           },
           loading: false,
         }));
@@ -67,10 +51,9 @@ export const useReviewStore = create(
 
       const state = get();
 
-      const alreadyReviewed =
-        state.reviewsByRecipe[recipeId]?.some(
-          (r) => r.author?.id === review.author?.id
-        );
+      const alreadyReviewed = state.reviewsByRecipe[recipeId]?.some(
+        (r) => r.author?.id === review.author?.id
+      );
 
       if (alreadyReviewed) {
         set({ error: 'Vous avez déjà donné un avis sur cette recette' });
@@ -87,10 +70,7 @@ export const useReviewStore = create(
       set((state) => ({
         reviewsByRecipe: {
           ...state.reviewsByRecipe,
-          [recipeId]: [
-            optimisticReview,
-            ...(state.reviewsByRecipe[recipeId] ?? []),
-          ],
+          [recipeId]: [optimisticReview, ...(state.reviewsByRecipe[recipeId] ?? [])],
         },
       }));
 
@@ -109,9 +89,7 @@ export const useReviewStore = create(
         set((state) => ({
           reviewsByRecipe: {
             ...state.reviewsByRecipe,
-            [recipeId]: state.reviewsByRecipe[recipeId].filter(
-              (r) => r.id !== optimisticReview.id
-            ),
+            [recipeId]: state.reviewsByRecipe[recipeId].filter((r) => r.id !== optimisticReview.id),
           },
           error: err.message || 'Impossible d’ajouter l’avis',
         }));

@@ -2,6 +2,7 @@ import {
   fetchPublishedRecipes,
   fetchRecipesByStatus,
   fetchRecipeById,
+  fetchReviewsByRecipeId,
   submitRecipeReport,
 } from '../services/recipes.service.js';
 import { ForbiddenError, ValidationError } from '../utils/errors.js';
@@ -64,6 +65,28 @@ const getRecipeById = async (req, res) => {
   res.status(200).json(recipe);
 };
 
+/**
+   * GET /api/recipes/:id/reviews
+   * Get all reviews for a recipe with aggregates
+   *
+   * Response:
+   * 200: { reviews: [...], total: number, averageQuality: number,
+  averageDifficulty: number }
+   * 404: Recipe not found
+   * 500: Server error
+   */
+const getReviewsByRecipeId = async (req, res) => {
+  const recipeId = Number(req.params.id);
+
+  if (!Number.isFinite(recipeId) || recipeId <= 0) {
+    throw new ValidationError('ID de recette invalide');
+  }
+
+  const result = await fetchReviewsByRecipeId(recipeId);
+
+  res.status(200).json(result);
+};
+
 const postRecipeReport = async (req, res) => {
   const recipeId = Number(req.params.id);
   const userId = req.user.user_id;
@@ -81,4 +104,10 @@ const postRecipeReport = async (req, res) => {
 
   res.status(201).json(result);
 };
-export { getPublishedRecipes, getAllRecipes, getRecipeById, postRecipeReport };
+export {
+  getPublishedRecipes,
+  getAllRecipes,
+  getRecipeById,
+  getReviewsByRecipeId,
+  postRecipeReport,
+};

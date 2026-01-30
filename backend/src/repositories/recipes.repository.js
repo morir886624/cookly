@@ -1,5 +1,5 @@
 import { prisma } from '../config/database';
-import { ConflictError, ForbiddenError, NotFoundError } from '../utils/errors';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../utils/errors';
 
 const findPublishedRecipes = async () => {
   return prisma.recipes.findMany({
@@ -76,6 +76,29 @@ const findRecipeById = async (recipeId) => {
     },
   });
 };
+
+/**
+   * Find all reviews for a recipe
+   * @param {number} recipeId - Recipe ID
+   * @returns {Promise<array>} Array of review objects with author
+  info
+   */
+const findReviewsByRecipeId = async (recipeId) => {
+  return prisma.reviews.findMany({
+    where: { recipe_id: recipeId },
+    include: {
+      users: {
+        select: {
+          user_id: true,
+          pseudonyme: true,
+          name: true,
+        },
+      },
+    },
+    orderBy: { created_at: 'desc' },
+  });
+};
+
 const createRecipeReport = async (recipeId, userId, reason, details, authorId) => {
   const recipe = await prisma.recipes.findUnique({
     where: { recipe_id: recipeId },
@@ -111,4 +134,10 @@ const createRecipeReport = async (recipeId, userId, reason, details, authorId) =
   return report;
 };
 
-export { findPublishedRecipes, findRecipeById, findRecipesByStatus, createRecipeReport };
+export {
+  findPublishedRecipes,
+  findRecipeById,
+  findRecipesByStatus,
+  findReviewsByRecipeId,
+  createRecipeReport,
+};
