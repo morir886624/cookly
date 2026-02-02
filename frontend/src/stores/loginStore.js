@@ -3,6 +3,7 @@
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 import { getMe, loginUser } from '../services/api';
+import { useFavoriteStore } from './favoriteStore';
 
 const useLoginStore = create(
   persist(
@@ -65,6 +66,9 @@ const useLoginStore = create(
           loading: false,
           error: null,
         });
+        // Reset the favorite store
+        const resetFavorites = useFavoriteStore.getState().resetFavorites();
+        resetFavorites();
       },
 
       clearErrors: () => {

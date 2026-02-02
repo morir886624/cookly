@@ -80,7 +80,7 @@ const RecipeCard = ({ recipe, actions, onAction, hideDetails = false, closeSigna
           {!hideDetails && (
             <>
               <div className={styles.favoriteWrapper}>
-                <FavoriteHeart />
+                <FavoriteHeart recipeId={recipe.id} />
               </div>
               <div className={styles.badgeWrapper}>
                 <Badge isOfficial={recipe.isOfficial} isSponsored={recipe.isSponsored} />

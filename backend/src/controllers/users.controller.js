@@ -1,6 +1,13 @@
 import { findAllUsers, updateUserRole } from '../services/users.service.js';
 import { ValidationError } from '../utils/errors.js';
 
+import {
+  fetchUserFavorites, 
+  addFavorites, 
+  removeFavorites
+ } from "../services/users.service.js";
+
+
 /**
  * GET /api/admin/users
  * List all users (admin only)
@@ -38,4 +45,65 @@ const updateUserRoleHandler = async (req, res) => {
   });
 };
 
-export { getAllUsers, updateUserRoleHandler };
+
+
+/**
+ * GET /users/:id/favorites
+ */
+const getFavorites = async (req, res) => {
+  const { id } = req.params;
+
+  // Vérification des paramètres
+  if (!id || isNaN(id)) {
+    throw new ValidationError("ID utilisateur invalide");
+  }
+
+  // Appel du service
+  const favorites = await fetchUserFavorites(Number(id));
+
+  // Retour des données
+  res.status(200).json({ recipes: favorites });
+};
+
+/**
+ * POST /users/:id/favorites
+ */
+ const addFavorite = async (req, res) => {
+  const { id } = req.params;
+  const { recipeId } = req.body;
+
+  if (!recipeId || isNaN(recipeId)) {
+    throw new ValidationError("recipeId requis et doit être un nombre");
+  }
+
+  // Appel du service
+  const result = await addFavorites(Number(id), Number(recipeId));
+
+  // Retourne la réponse
+  res.status(201).json(result);
+};
+
+/**
+ * DELETE /users/:id/favorites/:recipeId
+ * Supprime une recette des favoris de l'utilisateur
+ */
+ const removeFavorite = async (req, res) => {
+  const { id, recipeId } = req.params;
+
+  if (!recipeId || isNaN(recipeId)) {
+    throw new ValidationError("recipeId requis et doit être un nombre");
+  }
+
+  // Appel du service
+  await removeFavorites(Number(id), Number(recipeId));
+
+  // Réponse vide (204)
+  res.sendStatus(204);
+};
+
+export { 
+  getAllUsers, 
+  updateUserRoleHandler,
+  getFavorites, 
+  addFavorite, 
+  removeFavorite };
