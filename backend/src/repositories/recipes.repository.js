@@ -78,6 +78,31 @@ const findRecipeById = async (recipeId) => {
 };
 
 /**
+ * @param {number} recipeId
+ * @param {string} statusLabel
+ * @return {Promise<object>} Updated Recipe with status
+ */
+const updateStatus = async (recipeId, statusLabel) => {
+  const status = await prisma.status.findFirst({
+    where : {
+      label: statusLabel
+    }
+  });
+  if (!status) {
+    throw {
+      code: 'STATUS_NOT_FOUND',
+      message: `Statut "${statusLabel}" introuvable`,
+      status: 400
+    }
+  }
+  return prisma.recipes.update({
+    where : { recipe_id: recipeId},
+    data: { status_id: status.status_id},
+    include: {status: true}
+  })
+}
+
+/**
    * Find all reviews for a recipe
    * @param {number} recipeId - Recipe ID
    * @returns {Promise<array>} Array of review objects with author
@@ -137,7 +162,8 @@ const createRecipeReport = async (recipeId, userId, reason, details, authorId) =
 export {
   findPublishedRecipes,
   findRecipeById,
-  findRecipesByStatus,
+  findRecipesByStatus, 
   findReviewsByRecipeId,
   createRecipeReport,
+  updateStatus,
 };

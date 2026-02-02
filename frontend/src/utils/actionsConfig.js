@@ -24,6 +24,6 @@ export const USER_ACTIONS_BY_ROLE = {
 
 export const ADMINISTRATION_ACTIONS = {
   recipePending: ['Voir la recette', 'Valider', 'Refuser'],
-  recipeHidden: ['Voir la recette', 'Valider', 'Supprimer'],
-  review: ['Voir le contexte', 'Valider', 'Supprimer'],
+  recipeHidden: ['Voir la recette', 'Rétablir', 'Supprimer'],
+  review: ['Voir le contexte', 'Rétablir', 'Supprimer'],
 }

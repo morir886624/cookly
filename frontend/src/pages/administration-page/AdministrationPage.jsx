@@ -1,27 +1,27 @@
 import RecipeSection from '@/components/organisms/recipe-section/RecipeSection';
 import styles from './AdministrationPage.module.css';
-import { useRecipeStore } from '@/stores/recipeStore';
-// import { useReviewStore } from '@/stores/reviewStore';
+import useAdministration from '@/hooks/useAdministration';
 import { ADMINISTRATION_ACTIONS } from '@/utils/actionsConfig';
 import { Settings } from 'lucide-react';
-import { useEffect } from 'react';
+import useAdministrationActions from '@/hooks/useAdministrationActions';
 
 const AdministrationPage = () => {
   // // // recettes
-  const { pendingRecipes, hiddenRecipes, fetchRecipesByStatus } = useRecipeStore();
-  useEffect(() => {
-    fetchRecipesByStatus('pending');
-    fetchRecipesByStatus('hidden');
-  }, [fetchRecipesByStatus]);
+  const { loading, error, pendingRecipes, hiddenRecipes, updateStatus} = useAdministration();
+  const { handleAdminActions: handlePendingActions } = useAdministrationActions('pending', updateStatus);
+  const { handleAdminActions: handleHiddenActions } = useAdministrationActions('hidden', updateStatus);
 
-  //handleRecipeAction =
-  // liste des actions
   // eslint-disable-next-line jsdoc/require-jsdoc
   const getRecipePendingActions = () => ADMINISTRATION_ACTIONS.recipePending;
   // eslint-disable-next-line jsdoc/require-jsdoc
   const getRecipeHiddenActions = () => ADMINISTRATION_ACTIONS.recipeHidden;
   // eslint-disable-next-line jsdoc/require-jsdoc
   const getReviewActions = () => ADMINISTRATION_ACTIONS.review;
+
+  if (loading) return <div>Chargement...</div>;
+
+  if (error) console.error('Erreur:' + error);
+
   return (
     <div className={styles.adminPage}>
       <div className={styles.heading}>
@@ -33,6 +33,7 @@ const AdministrationPage = () => {
         title="Recettes à valider"
         recipes={pendingRecipes}
         getRecipeActions={getRecipePendingActions}
+        handleRecipeAction={handlePendingActions}
         isAdmin={true}
         status="pending"
       />
@@ -41,6 +42,7 @@ const AdministrationPage = () => {
         title="Recettes masquées"
         recipes={hiddenRecipes}
         getRecipeActions={getRecipeHiddenActions}
+        handleRecipeAction={handleHiddenActions}
         isAdmin={true}
       />
       {/* commentaires */}
