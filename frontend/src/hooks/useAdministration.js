@@ -38,7 +38,7 @@ const useAdministration = () => {
    */
   const updateStatus = async (recipeId, status, newStatus) => {
     try {
-      const translatedStatus = statusTranslate(status, newStatus)
+      const translatedStatus = statusTranslate(newStatus)
       toast.success(`Recette ${translatedStatus}`);
       if(status === 'pending'){
         setPendingRecipes((prev) =>  prev.filter((r) => r.id !== recipeId));
