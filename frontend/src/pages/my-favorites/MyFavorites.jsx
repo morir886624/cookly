@@ -1,59 +1,118 @@
+// src/pages/my-favorites/MyFavorites.jsx
 import PageHeader from '@/components/molecules/page-header/PageHeader';
 import styles from './MyFavorites.module.css';
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useMemo } from 'react';
-import filterRecipes from '@/utils/filterRecipes';
 import { useRecipeStore } from '@/stores/recipeStore';
+import { useFavoriteStore } from '@/stores/favoriteStore';
+import useLoginStore from '@/stores/loginStore';
 import Filter from '@/components/molecules/filter/Filter';
+import RecipeList from '@/components/organisms/recipe-list/RecipeList';
+import filterRecipes from '@/utils/filterRecipes';
 
+/**
+ * SessionRecipeCard — UI Molecule for managing recipes inside
+ * a shopping/planning session.
+ *
+ * Displays the recipe thumbnail, title, portion counter, and a remove button.
+ * Supports a slide‑left animation when the recipe is removed.
+ *
+ * All business logic (removal, undo via toast, updating portions) is
+ * delegated to the parent component through callbacks.
+ *
+ * @component
+ *
+ * @param {object} props - Component properties
+ *
+ * @param {object} props.recipe - Recipe data
+ * @param {number|string} props.recipe.id - Unique recipe identifier
+ * @param {string} props.recipe.title - Recipe title
+ * @param {string} [props.recipe.photoUrl] - Optional URL to the recipe image
+ * @param {number} props.recipe.defaultServings - Default number of servings
+ *
+ * @param {number} props.portions - Current portions used in the session
+ *
+ * @param {Function} props.onPortionChange
+ * Callback triggered when the user increases or decreases the portions.
+ * Receives `newPortions: number` as its only argument.
+ *
+ * @param {Function} props.onRemove
+ * Callback fired when the user clicks the remove button.
+ * The parent component is responsible for removing the recipe
+ * and handling undo/toasts.
+ *
+ * @returns {JSX.Element} A fully interactive recipe card for session usage
+ *
+ * @example
+ * <SessionRecipeCard
+ *   recipe={recipe}
+ *   portions={8}
+ *   onPortionChange={(p) => updateSessionRecipePortions(recipe.id, p)}
+ *   onRemove={() => handleRemoveRecipe(recipe.id)}
+ * />
+ */
 const MyFavorites = () => {
   const navigate = useNavigate();
-  const recipes = useRecipeStore((state) => state.recipes);
-  const tags = useRecipeStore((state) => state.tags);
-  const selectedFilters = useRecipeStore((state) => state.selectedFilters);
-  const fetchPublishedRecipes = useRecipeStore((state) => state.fetchPublishedRecipes);
-  const fetchTags = useRecipeStore((state) => state.fetchTags);
-  const setSelectedFilters = useRecipeStore((state) => state.setSelectedFilters);
-  const loading = useRecipeStore((state) => state.loading);
-  const error = useRecipeStore((state) => state.error);
 
+  // Recipe store
+  const recipes = useRecipeStore((s) => s.recipes);
+  const tags = useRecipeStore((s) => s.tags);
+  const selectedFilters = useRecipeStore((s) => s.selectedFilters);
+  const fetchPublishedRecipes = useRecipeStore((s) => s.fetchPublishedRecipes);
+  const fetchTags = useRecipeStore((s) => s.fetchTags);
+  const setSelectedFilters = useRecipeStore((s) => s.setSelectedFilters);
+
+  // Favorite store
+  const { favorites, fetchFavorites, loadingFavorites } = useFavoriteStore();
+
+  // Auth
+  const { user } = useLoginStore();
+  const userId = user?.userId;
+
+  // Load data
   useEffect(() => {
     fetchPublishedRecipes();
     fetchTags();
-  }, [fetchPublishedRecipes, fetchTags]);
 
-  const handleFilterChange = (filters) => {
-    setSelectedFilters(filters);
-  };
+    if (userId) {
+      fetchFavorites(userId);
+    }
+  }, [userId, fetchPublishedRecipes, fetchTags, fetchFavorites]);
 
-  // TODO: à coder en vrai
-  const summary = '3 recettes en favoris';
+  // Keep only favorite recipes (type-safe)
+  const favoriteRecipes = useMemo(() => {
+    return recipes.filter((recipe) => favorites.includes(Number(recipe.id)));
+  }, [recipes, favorites]);
 
-  const filteredRecipes = useMemo(
-    () => filterRecipes(recipes, selectedFilters),
-    [recipes, selectedFilters]
-  );
+  // Apply filters on favorites
+  const filteredFavoriteRecipes = useMemo(() => {
+    return filterRecipes(favoriteRecipes, selectedFilters);
+  }, [favoriteRecipes, selectedFilters]);
 
-  if (loading) return <p>Chargement…</p>;
-  if (error) return <p>Erreur : {error}</p>;
+  const summary = `${filteredFavoriteRecipes.length} recette${filteredFavoriteRecipes.length > 1 ? 's' : ''} en favoris`;
 
   return (
-    <>
-      <Filter tags={tags} selectedFilters={selectedFilters} onFilterChange={handleFilterChange} />
+    <div className={styles.myFavorites}>
+      <Filter tags={tags} selectedFilters={selectedFilters} onFilterChange={setSelectedFilters} />
 
-      <div className={styles.myFavorites}>
-        <PageHeader
-          title="Mes favoris"
-          subtitle={summary}
-          actionButton={{
-            text: "Découvrir d'autres recettes",
-            // eslint-disable-next-line jsdoc/require-jsdoc
-            onClick: () => navigate('/'),
-            variant: 'primary',
-          }}
-        />
-      </div>
-    </>
+      <PageHeader
+        title="Mes favoris"
+        subtitle={summary}
+        actionButton={{
+          text: "Découvrir d'autres recettes",
+          onClick: () => navigate('/'),
+          variant: 'primary',
+        }}
+      />
+
+      {loadingFavorites || recipes.length === 0 ? (
+        <p>Chargement des favoris…</p>
+      ) : filteredFavoriteRecipes.length === 0 ? (
+        <p>Aucune recette en favoris</p>
+      ) : (
+        <RecipeList recipes={filteredFavoriteRecipes} />
+      )}
+    </div>
   );
 };
 

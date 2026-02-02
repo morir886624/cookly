@@ -47,4 +47,61 @@ const updateRole = async (userId, roleLabel) => {
   });
 };
 
-export { fetchAll, updateRole, findById };
+/* ---------------------- FAVORITES ---------------------- */
+
+/**
+ * Returns favorite recipes for a user with full recipe info
+ */
+const findUserFavorites = async (userId) => {
+  const favorites = await prisma.user_favorites.findMany({
+    where: { user_id: Number(userId) },
+    include: {
+      recipes: true, 
+    },
+  });
+
+  return favorites.map(f => f.recipes); 
+};
+
+/**
+ * Add a favorite for a user (safe upsert)
+ */
+const addFavoriteToUser = async (userId, recipeId) => {
+  return prisma.user_favorites.upsert({
+    where: {
+      recipe_id_user_id: { recipe_id: Number(recipeId), user_id: Number(userId) },
+    },
+    create: {
+      recipe_id: Number(recipeId),
+      user_id: Number(userId),
+    },
+    update: {}, // does nothing if already exists
+  });
+};
+
+/**
+ * Remove a favorite for a user safely
+ */
+const removeFavoriteFromUser = async (userId, recipeId) => {
+  try {
+    return await prisma.user_favorites.delete({
+      where: {
+        recipe_id_user_id: { recipe_id: Number(recipeId), user_id: Number(userId) },
+      },
+    });
+  } catch (err) {
+    // If the record doesn't exist, just ignore
+    if (err.code === 'P2025') return null; 
+    throw err;
+  }
+};
+
+
+export { 
+  fetchAll, 
+  updateRole, 
+  findById, 
+  findUserFavorites, 
+  addFavoriteToUser, 
+  removeFavoriteFromUser 
+};

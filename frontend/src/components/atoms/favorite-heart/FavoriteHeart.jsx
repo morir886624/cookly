@@ -1,39 +1,59 @@
-import { Heart } from 'lucide-react';
-import styles from './FavoriteHeart.module.css';
-import { toast } from 'react-toastify';
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import Button from '../button/Button';
-import useLoginStore from '@/stores/loginStore';
-//TODO: check logique pour qu'un coeur ne puis pas être noté en favoris si l'utilsateur n'est
-// login... potentiel problème d'état si connecté -> favoris -> deconnecté
-// TODO: retriéer valeures hardcodées
+import { Heart } from "lucide-react";
+import styles from "./FavoriteHeart.module.css";
+import { toast } from "react-toastify";
+import { useNavigate } from "react-router-dom";
+import Button from "../button/Button";
+import useLoginStore from "@/stores/loginStore";
+import { useFavoriteStore } from "@/stores/favoriteStore";
 
 /**
- * FavoriteHeart Component
- * Heart button to mark a recipe as favorite
- * Shows toast confirmation and redirects to login if not authenticated
+ * FavoriteHeart — UI component that toggles a recipe as favorite.
  *
- * @param {boolean} isFavorited - Initial favorite state (default: false)
- * @returns {JSX.Element}
+ * Displays a heart icon that can be filled or outlined depending on whether
+ * the recipe is currently marked as favorite by the user. Handles authentication
+ * checks, favorite toggling, and feedback via toast notifications.
  *
- * @todo Integrate authentication logic from store
- * @todo Replace hardcoded isLoggedIn with store value
+ * If the user is not authenticated, a toast appears with a button that redirects
+ * to the login page.
+ *
+ * Favorite updates are delegated to the global favorite store (`useFavoriteStore`).
+ *
+ * @component
+ *
+ * @param {object} props - Component properties
+ * @param {number|string} props.recipeId - ID of the recipe to toggle as favorite
+ *
+ * @returns {JSX.Element} Interactive button with a heart icon
  *
  * @example
- * <FavoriteHeart isFavorited={false} />
+ * <FavoriteHeart recipeId={42} />
  */
-const FavoriteHeart = ({ isFavorited = false }) => {
-  const [isFav, setIsFav] = useState(isFavorited);
-  const { isAuthenticated } = useLoginStore();
-  const isLoggedIn = isAuthenticated;
+
+const FavoriteHeart = ({ recipeId }) => {
   const navigate = useNavigate();
-  const handleClick = () => {
-    if (!isLoggedIn) {
+
+  // Auth
+  const { isAuthenticated, user } = useLoginStore();
+  const userId = user?.userId;
+
+  // Favorites store
+  const {
+    toggleFavorite,
+    isFavorite,
+  } = useFavoriteStore();
+
+  const isFav = isFavorite(recipeId);
+
+  const handleClick = async () => {
+    if (!isAuthenticated || !userId) {
       toast.info(
         <div className="custom-toast">
-          <p>Veuillez vous connnecter pour ajouter aux favoris</p>
-          <Button onClick={() => navigate('/login')} variant="secondary" size="medium">
+          <p>Veuillez vous connecter pour ajouter aux favoris</p>
+          <Button
+            onClick={() => navigate("/login")}
+            variant="secondary"
+            size="medium"
+          >
             Se connecter
           </Button>
         </div>,
@@ -41,21 +61,22 @@ const FavoriteHeart = ({ isFavorited = false }) => {
       );
       return;
     }
-    if (isFav) {
-      toast.info('Recette retirée des favoris');
-      setIsFav(!isFav);
-    }
-    if (!isFav) {
-      toast.info('Recette ajoutée favoris');
-      setIsFav(!isFav);
+    try {
+      await toggleFavorite(userId, recipeId);
+      toast[isFav ? "info" : "success"](
+        isFav
+          ? "Recette retirée des favoris"
+          : "Recette ajoutée aux favoris"
+      );
+    } catch {
+      toast.error("Erreur lors de la mise à jour des favoris");
     }
   };
+
   return (
-    <>
-      <button onClick={handleClick} className={`${styles.favoriteheart} filled`}>
-        <Heart fill={isFav ? 'currentColor' : 'none'} />
-      </button>
-    </>
+    <button onClick={handleClick} className={styles.favoriteheart}>
+      <Heart fill={isFav ? "currentColor" : "none"} />
+    </button>
   );
 };
 

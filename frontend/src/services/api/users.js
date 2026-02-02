@@ -20,18 +20,15 @@ export const fetchAllUsers = async () => {
       );
     }
 
-    const data = await response.json();
-    return data;
+    return await response.json();
   } catch (error) {
     console.error('fetchUsers error:', error);
     throw error;
   }
 };
+
 /**
  * Update a user's role (promotion/demotion).
- * @param {number} userId - User ID to update
- * @param {string} role - Role to assign ('user' or 'moderator')
- * @returns {Promise<object>} Response message
  */
 export const updateUserRole = async (userId, role) => {
   try {
@@ -51,4 +48,57 @@ export const updateUserRole = async (userId, role) => {
     console.error('updateUserRole error:', error);
     throw error;
   }
+};
+
+/* ------------------------------------------------------------- */
+/*                        FAVORITES API                          */
+/* ------------------------------------------------------------- */
+
+/**
+ * GET /users/:id/favorites
+ * @returns {Promise<number[]>} Array of recipe IDs
+ */
+
+export const getFavorites = async (userId) => {
+  const response = await fetch(`${API_URL}/users/${userId}/favorites`, {
+    method: 'GET',
+    headers: { Accept: 'application/json' },
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(`HTTP ${response.status}: ${text || 'Erreur récupération favoris'}`);
+  }
+
+  const data = await response.json();
+
+  return Array.isArray(data.recipes) ? data.recipes : [];
+};
+
+export const addFavorite = async (userId, recipeId) => {
+  const response = await fetch(`${API_URL}/users/${userId}/favorites`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ recipeId }),
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(`HTTP ${response.status}: ${text || 'Erreur ajout favori'}`);
+  }
+
+  return true;
+};
+
+export const removeFavorite = async (userId, recipeId) => {
+  const response = await fetch(`${API_URL}/users/${userId}/favorites/${recipeId}`, {
+    method: 'DELETE',
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(`HTTP ${response.status}: ${text || 'Erreur suppression favori'}`);
+  }
+
+  return true;
 };

@@ -1,5 +1,7 @@
 import styles from './HomePage.module.css';
 import { useRecipeStore } from '../../stores/recipeStore';
+import { useFavoriteStore } from '../../stores/favoriteStore';
+import useLoginStore from '../../stores/loginStore';
 import { useEffect, useMemo } from 'react';
 import RecipeList from '@/components/organisms/recipe-list/RecipeList';
 import Filter from '@/components/molecules/filter/Filter';
@@ -16,10 +18,18 @@ const HomePage = () => {
   const fetchTags = useRecipeStore((state) => state.fetchTags);
   const setSelectedFilters = useRecipeStore((state) => state.setSelectedFilters);
 
+  const { user } = useLoginStore();
+  const userId = user?.userId;
+  const fetchFavorites = useFavoriteStore((state) => state.fetchFavorites);
+
   useEffect(() => {
     fetchPublishedRecipes();
     fetchTags();
-  }, [fetchPublishedRecipes, fetchTags]);
+    
+    if (userId) {
+      fetchFavorites(userId);
+    }
+  }, [fetchPublishedRecipes, fetchTags, fetchFavorites, userId]);
 
   // eslint-disable-next-line jsdoc/require-jsdoc
   const handleFilterChange = (filters) => {

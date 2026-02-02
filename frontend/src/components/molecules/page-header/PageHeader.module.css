@@ -6,7 +6,8 @@
   padding: var(--spacing-4) clamp(var(--spacing-3), 6vw, var(--spacing-6));
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-card);
-  margin-top: var(--spacing-8);
+  margin: var(--spacing-7) var(--spacing-4);
+  
 }
 
 .pageHeader h1 {

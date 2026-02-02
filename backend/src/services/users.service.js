@@ -1,15 +1,18 @@
-import { fetchAll, updateRole, findById } from '../repositories/users.repository.js';
-import { ForbiddenError, NotFoundError, ValidationError } from '../utils/errors.js';
+// src/services/users.service.js
+import { 
+  fetchAll, 
+  updateRole, 
+  findById, 
+  findUserFavorites, 
+  addFavoriteToUser, 
+  removeFavoriteFromUser 
+} from "../repositories/users.repository.js";
+import { ValidationError, NotFoundError, ForbiddenError } from '../utils/errors.js';
 
-/**
- * Fetch all users and transform to API format
- * - Converts snake_case DB fields to camelCase
- * - Extracts role label from nested roles object
- * - Omits sensitive fields (password)
- */
+/* ---------------------- USERS ---------------------- */
+
 const findAllUsers = async () => {
   const users = await fetchAll();
-
   return users.map(({ user_id, is_active, created_at, updated_at, roles, ...rest }) => ({
     id: user_id,
     role: roles.label,
@@ -20,22 +23,13 @@ const findAllUsers = async () => {
   }));
 };
 
-/**
- * Update user role with validation
- * @param {number} userId - User ID to update
- * @param {string} newRoleLabel - New role label (user, moderator)
- * @returns {Promise<object>} Updated user object
- * @throws {object} Error with code, message, status
- */
 const updateUserRole = async (userId, newRoleLabel) => {
   if (!newRoleLabel || typeof newRoleLabel !== 'string') {
     throw new ValidationError('Le rôle doit être fourni');
   }
 
   const currentUser = await findById(userId);
-  if (!currentUser) {
-    throw new NotFoundError(`Utilisateur ${userId} introuvable`);
-  }
+  if (!currentUser) throw new NotFoundError(`Utilisateur ${userId} introuvable`);
 
   const currentRole = currentUser.roles.label;
 
@@ -51,6 +45,7 @@ const updateUserRole = async (userId, newRoleLabel) => {
   if (!validTransitions[currentRole]?.includes(newRoleLabel)) {
     throw new ValidationError(`Transition de ${currentRole} vers ${newRoleLabel} non autorisée`);
   }
+
   const updatedUser = await updateRole(userId, newRoleLabel);
 
   return {
@@ -63,4 +58,44 @@ const updateUserRole = async (userId, newRoleLabel) => {
   };
 };
 
-export { findAllUsers, updateUserRole };
+/* ---------------------- FAVORITES ---------------------- */
+
+// Transform DB recipe → API camelCase
+const transformFavoriteRecipe = (dbRecipe) => ({
+  id: dbRecipe.recipe_id,
+  title: dbRecipe.title,
+  photoUrl: dbRecipe.photo_url,
+  difficulty: dbRecipe.difficulty,
+  createdAt: dbRecipe.created_at,
+});
+
+// GET /users/:id/favorites
+const fetchUserFavorites= async (userId) => {
+  const dbRows = await findUserFavorites(userId); 
+
+  return dbRows.map((row) => transformFavoriteRecipe(row));
+};
+
+// POST /users/:id/favorites
+const addFavorites= async (userId, recipeId) => {
+  if (!recipeId) throw new ValidationError("recipeId requis");
+
+  await addFavoriteToUser(userId, recipeId);
+
+  return { message: "Recette ajoutée aux favoris" };
+};
+
+// DELETE /users/:id/favorites/:recipeId
+const removeFavorites= async (userId, recipeId) => {
+  if (!recipeId) throw new ValidationError("recipeId requis");
+
+  await removeFavoriteFromUser(userId, recipeId);
+};
+
+export {
+  findAllUsers,
+  updateUserRole,
+  fetchUserFavorites,
+  addFavorites,
+  removeFavorites,
+};

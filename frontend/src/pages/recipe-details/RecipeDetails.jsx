@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useRecipeStore } from '@/stores/recipeStore';
 import { useReviewStore } from '@/stores/reviewStore';
+import { useFavoriteStore } from '@/stores/favoriteStore';
+import useLoginStore from '@/stores/loginStore';
 import FavoriteHeart from '@/components/atoms/favorite-heart/FavoriteHeart';
 import Badge from '@/components/atoms/badge/Badge';
 import DifficultyHats from '@/components/atoms/difficulty-hats/DifficultyHats';
@@ -22,48 +24,89 @@ import ReviewCard from '@/components/molecules/review-card/ReviewCard';
 import { fetchRecipeById } from '@/services/api';
 import FormSignaler from '@/components/molecules/form-signaler/FormSignaler';
 import FormReview from '@/components/molecules/form-review/FormReview';
-import useLoginStore from '@/stores/loginStore';
 
 /**
  * RecipeDetails Page Component
  *
- * @returns {JSX.element}
+ * Displays comprehensive details about a single recipe including:
+ * - Recipe photo, title, author, and metadata (difficulty, rating, cooking time)
+ * - Interactive portions counter
+ * - Tabbed interface for ingredients, cooking steps, and user reviews
+ * - Favorite toggle functionality
+ * - Add to shopping session capability
+ * - User review submission form
+ * - Recipe reporting/signaling feature
+ *
+ * The component handles:
+ * - Loading recipe data from API
+ * - Syncing user favorites from the database
+ * - Managing portions for ingredient calculations
+ * - Tab navigation between different recipe sections
+ * - Conditional rendering based on authentication status
+ *
+ * @component
+ * @returns {JSX.Element} Recipe details page with interactive features
+ *
+ * @example
+ * // Accessed via route /recipes/:id
+ * <Route path="/recipes/:id" element={<RecipeDetails />} />
  */
 const RecipeDetails = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const numericId = Number(id);
 
-  // Recipes store state
+  // ---------------------- Recipe Store ----------------------
   const tags = useRecipeStore((s) => s.tags);
 
-  const user = useLoginStore((s) => s.user);
+  // ---------------------- Auth Store ----------------------
+  const { user } = useLoginStore();
+  const userId = user?.userId;
 
-  //  Review store states
+  // ---------------------- Favorite Store ----------------------
+  const fetchFavorites = useFavoriteStore((state) => state.fetchFavorites);
+
+  // ---------------------- Review Store ----------------------
   const reviewsByRecipe = useReviewStore((s) => s.reviewsByRecipe);
   const reviewsLoading = useReviewStore((s) => s.loading);
   const reviewsError = useReviewStore((s) => s.error);
   const fetchReviews = useReviewStore((s) => s.fetchReviews);
   const clearError = useReviewStore((s) => s.clearError);
 
-  //  Session store states
+  // ---------------------- Session Store ----------------------
   const { addRecipeToSession } = useSessionStore();
 
-  // FormSignaler states
+  // ---------------------- FormSignaler states ----------------------
+  /** @type {React.MutableRefObject<HTMLDialogElement|null>} Reference to signal recipe modal dialog */
   const recipeSignalerRef = useRef(null);
+
+  // ---------------------- Form review state ----------------------
+  /** @type {[boolean, Function]} Controls visibility of review submission form */
   const [showReviewForm, setShowReviewForm] = useState(false);
 
-  // Reviews state
+  /** @type {Array} Reviews for current recipe from store */
   const reviews = reviewsByRecipe[numericId] || [];
 
-  // UseStates
+  // ---------------------- Recipe State ----------------------
+  /** @type {[object, Function]} Current recipe data */
   const [recipe, setRecipe] = useState([]);
+
+  /** @type {[Array, Function]} Tags associated with current recipe */
   const [recipeTags, setRecipeTags] = useState([]);
+
+  /** @type {[boolean, Function]} Loading state for recipe fetch */
   const [loading, setLoading] = useState(true);
+
+  /** @type {[string|null, Function]} Error message if recipe fetch fails */
   const [error, setError] = useState(null);
 
-  // Recie Loading
+  // ---------------------- Recipe Loading ----------------------
   useEffect(() => {
+    /**
+     * Load recipe details from API and filter relevant tags
+     * Sets recipe data and handles loading/error states
+     * Also loads user favorites if authenticated
+     */
     const loadRecipe = async () => {
       try {
         const recipe = await fetchRecipeById(numericId);
@@ -80,56 +123,103 @@ const RecipeDetails = () => {
       }
     };
     loadRecipe();
-  }, [numericId, tags]);
 
-  // Local state for portions counter
+    // Load user favorites from database if authenticated
+    if (userId) {
+      fetchFavorites(userId);
+    }
+  }, [numericId, tags, userId, fetchFavorites]);
+
+  // ---------------------- Local state ----------------------
+  /**
+   * Current portions selected by user
+   * Initialized with recipe's default servings or 1 if not available
+   * @type {[number, Function]}
+   */
   const [portions, setPortions] = useState(() =>
     Number.isFinite(recipe?.defaultServings) ? recipe.defaultServings : 1
   );
 
-  // Tabs management
+  // ---------------------- Tabs management ----------------------
   const [activeTab, setActiveTab] = useState('ingredients');
-  // Reviews loading
+
+  // ---------------------- Reviews loading ----------------------
+  /**
+   * Fetch reviews when user switches to the 'avis' tab
+   * Prevents unnecessary API calls when on other tabs
+   */
   useEffect(() => {
     if (activeTab === 'avis' && numericId) {
       fetchReviews(numericId);
     }
   }, [activeTab, numericId, fetchReviews]);
 
-  // Global portions management
+  // ---------------------- Global portions management ----------------------
+  /**
+   * Synchronize portions counter when navigating between different recipes
+   * Resets to recipe's default servings on recipe change
+   */
   useEffect(() => {
     const next = Number.isFinite(recipe?.defaultServings) ? recipe.defaultServings : 1;
     setPortions(next);
   }, [recipe?.defaultServings]);
 
+  // ---------------------- Handlers ----------------------
+
+  /**
+   * Navigate back to previous page
+   */
   const handleGoback = () => navigate(-1);
-  // eslint-disable-next-line jsdoc/require-jsdoc
+
+  /**
+   * Increment portions counter
+   */
   const handleInc = () => setPortions((p) => p + 1);
-  // eslint-disable-next-line jsdoc/require-jsdoc
+
+  /**
+   * Decrement portions counter (minimum 1)
+   */
   const handleDec = () => setPortions((p) => (p > 1 ? p - 1 : 1));
-  // eslint-disable-next-line jsdoc/require-jsdoc
+
+  /**
+   * Format minutes to display string
+   * @param {number} m - Number of minutes
+   * @returns {string} Formatted string (e.g., "30 min")
+   */
   const formatMinutes = (m) => `${Number(m ?? 0)} min`;
+
+  /** @type {string} Formatted preparation time string */
   const preparationTimeStr = formatMinutes(recipe.preparationTime);
-  // eslint-disable-next-line jsdoc/require-jsdoc
+
+  /**
+   * Handle tab change in details slider
+   * @param {string} tab - Tab identifier ('ingredients', 'etapes', 'avis')
+   */
   const handleTabChange = (tab) => setActiveTab(tab);
+
+  /**
+   * Add recipe to shopping session with current portions
+   */
   const handleAddRecipetoSession = () => {
     addRecipeToSession(recipe, portions);
     toast.info('Recette ajoutée a la session');
   };
+
+  /**
+   * Open the signal/report recipe modal dialog
+   */
   const openSignalDialog = () => {
     if (recipeSignalerRef.current) {
       recipeSignalerRef.current.showModal();
     }
   };
-  console.log('Reviews :', reviews);
-  console.log('Recipes :', recipe);
-  console.log('User :', user);
 
-  // Early returns
+  // ---------------------- Early returns ----------------------
   if (loading) return <p>Chargement</p>;
   if (error) return <p>Erreur: {error}</p>;
   if (!recipe) return <p>Recette non trouvée</p>;
 
+  // ---------------------- Render ----------------------
   return (
     <div className={styles.recipeDetails}>
       {/* Hero image */}
@@ -147,7 +237,7 @@ const RecipeDetails = () => {
           </button>
           <Badge isOfficial={recipe.isOfficial} size="medium" isApproved={recipe.isApproved} />
           <span className={styles.favorite}>
-            <FavoriteHeart />
+            <FavoriteHeart recipeId={numericId} />
           </span>
         </div>
 
@@ -248,7 +338,6 @@ const RecipeDetails = () => {
                     <div className={styles.reviewsList}>
                       {reviews.map((review) => {
                         return (
-                          // TODO: Think about passing data in the component directly, from the store
                           <ReviewCard
                             key={review.id}
                             reviewId={review.id}
