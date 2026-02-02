@@ -11,6 +11,23 @@ const useAdministrationActions = (context, onStatusUpdate) => {
    * @param {number} cardId - ID to act on
    */
   const handleAdminActions = (actionLabel, cardId) => {
+    if (context === 'pending'){
+      switch (actionLabel) {
+        case 'Voir la recette':
+          console.log('Voir la recette ' + cardId);
+          break;
+        case 'Valider':
+          updateRecipeStatus(cardId, 'published')
+          if (onStatusUpdate) onStatusUpdate(cardId, context,'published')
+          break;
+        case 'Refuser':
+          console.log('Refuser ' + cardId);
+          break;
+        default:
+          console.warn(`Action ${actionLabel} not implemented`);
+          break;
+      }
+    }
     if (context === 'hidden'){
       switch (actionLabel) {
         case 'Voir la recette':
