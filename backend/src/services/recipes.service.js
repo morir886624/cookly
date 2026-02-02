@@ -4,8 +4,9 @@ import {
   findRecipeById,
   createRecipeReport,
   findReviewsByRecipeId,
+  updateStatus,
 } from '../repositories/recipes.repository.js';
-import { NotFoundError } from '../utils/errors.js';
+import { NotFoundError, ValidationError } from '../utils/errors.js';
 
 /**
  * Fetch all recipes and transform to API format
@@ -119,6 +120,49 @@ const fetchRecipeById = async (recipeId) => {
   };
 };
 
+const updateRecipeStatus = async (recipeId, newStatusLabel) => {
+  if (!newStatusLabel || typeof newStatusLabel !== 'string') {
+    throw new ValidationError('Le status doit être fourni');
+  }
+  const currentRecipe = await findRecipeById(recipeId);
+  if (!currentRecipe) {
+    throw new NotFoundError("Cette recette n'existe pas");
+  }
+  
+  const updateRecipe = await updateStatus(recipeId, newStatusLabel)
+
+  return {
+    id: currentRecipe.recipe_id,
+    title: currentRecipe.title,
+    description: currentRecipe.description,
+    prepTime: currentRecipe.preparation_time,
+    cookTime: currentRecipe.cooking_time,
+    defaultServings: currentRecipe.default_servings,
+    photoUrl: currentRecipe.photo_url,
+    isOfficial: currentRecipe.is_official,
+    isSponsored: currentRecipe.is_sponsored,
+    status: updateRecipe.status.label,
+    difficulty: currentRecipe.difficulty,
+    averageQuality: currentRecipe.average_quality,
+    reviewCount: currentRecipe.review_count,
+    tagIds: currentRecipe.recipe_tags.map((rt) => rt.tag_id),
+    author: {
+      id: currentRecipe.users.user_id,
+      pseudonyme: currentRecipe.users.pseudonyme,
+    },
+    createdAt: currentRecipe.created_at,
+    steps: currentRecipe.steps,
+    ingredients: currentRecipe.recipe_ingredients.map((ri) => ({
+      id: ri.ingredient_id,
+      name: ri.ingredients.name,
+      quantity: ri.quantity,
+      unit: ri.ingredient_units.units.label,
+      categoryId: ri.ingredients.category_id,
+    })),
+  };
+}
+
+
 /**
  * Fetch all reviews for a recipe
  * @param {number} recipeId - Recipe ID
@@ -163,4 +207,5 @@ export {
   fetchRecipeById,
   fetchReviewsByRecipeId,
   submitRecipeReport,
+  updateRecipeStatus,
 };

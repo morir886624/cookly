@@ -59,7 +59,7 @@ export const fetchRecipeById = async (recipeId) => {
 /**
  * Fetch Recipes by status
  * @param {number} recipeStatus - ID of the status being searched for
- * @returns {Promise<object>} Array of recipe objects
+ * @returns {Promise<object>} Array of recipe objects 
  */
 export const fetchRecipesByStatus = async(recipeStatus) => {
   try {
@@ -85,3 +85,30 @@ export const fetchRecipesByStatus = async(recipeStatus) => {
     throw err;
   }
 };
+
+/**
+ * @param {number} recipeId - ID of the recipe
+ * @param {string} status - pending, hidden ...
+ * @returns {Promise<object>}
+ */
+export const updateRecipeStatus = async(recipeId, status) => {
+  try {
+    const response = await fetch(`${API_URL}/recipes/${recipeId}/status`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status }),
+    });
+
+    if (!response.ok) {
+      const text = await response.text();
+      throw new Error(
+        `HTTP ${response.status}: ${text || 'Erreur du changement de statut'}`
+      );
+    }
+    return await response.json();
+  } catch (err) {
+    // Log for debugging and rethrow for UI handling
+    console.error('updateRecipeStatus error:', err);
+    throw err;
+  }
+}

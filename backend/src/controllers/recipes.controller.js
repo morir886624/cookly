@@ -4,6 +4,7 @@ import {
   fetchRecipeById,
   fetchReviewsByRecipeId,
   submitRecipeReport,
+  updateRecipeStatus,
 } from '../services/recipes.service.js';
 import { ForbiddenError, ValidationError } from '../utils/errors.js';
 
@@ -104,10 +105,31 @@ const postRecipeReport = async (req, res) => {
 
   res.status(201).json(result);
 };
+const updateRecipeStatusHandler = async (req, res) => {
+  // Validate recipeId 
+  const recipeId = parseInt(req.params.id);
+  if (isNaN(recipeId)){
+    throw new ValidationError('ID recette invalide')
+  }
+
+  const { status } = req.body;
+  if (!status){
+    throw new ValidationError('Le champ "status" est obligatoire');
+  }
+
+  const updateRecipe = await updateRecipeStatus(recipeId, status)
+
+  return res.status(200).json({
+    message: 'Recette modifié',
+    recipe: updateRecipe,
+  })
+}
+
 export {
   getPublishedRecipes,
   getAllRecipes,
-  getRecipeById,
+  getRecipeById, 
+  updateRecipeStatusHandler,
   getReviewsByRecipeId,
   postRecipeReport,
 };

@@ -9,3 +9,15 @@ export const roleTranslate = (role) => {
     return 'membre';
   }
 };
+
+export const statusTranslate = (status) => {
+  if (status === 'published') {
+    return 'publiée';
+  }
+  if (status === 'pendding') {
+    return 'En attente';
+  }
+  if (status === 'hidden') {
+    return 'masquée';
+  }
+}
