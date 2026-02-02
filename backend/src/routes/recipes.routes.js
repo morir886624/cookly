@@ -5,6 +5,7 @@ import {
   getAllRecipes,
   postRecipeReport,
   getReviewsByRecipeId,
+  updateRecipeStatusHandler,
 } from '../controllers/recipes.controller.js';
 import { authenticate } from '../middleware/authenticate.js';
 import asyncHandler from '../middleware/asyncHandler.js';
@@ -14,7 +15,7 @@ router.get('/', asyncHandler(getPublishedRecipes));
 router.get('/all', asyncHandler(getAllRecipes));
 router.get('/:id', asyncHandler(getRecipeById));
 router.get('/:id/reviews', asyncHandler(getReviewsByRecipeId));
-
 router.post('/:id/report', authenticate, asyncHandler(postRecipeReport));
+router.patch('/:id/status', asyncHandler(updateRecipeStatusHandler));
 
 export default router;

@@ -5,10 +5,14 @@ import { useRecipeStore } from '@/stores/recipeStore';
 import { ADMINISTRATION_ACTIONS } from '@/utils/actionsConfig';
 import { Settings } from 'lucide-react';
 import { useEffect } from 'react';
+import useAdministrationActions from '@/hooks/useAdministrationActions';
 
 const AdministrationPage = () => {
   // // // recettes
   const { pendingRecipes, hiddenRecipes, fetchRecipesByStatus } = useRecipeStore();
+  const { handleAdminActions: handlePendingActions } = useAdministrationActions('pending');
+  const { handleAdminActions: handleHiddenActions } = useAdministrationActions('hidden');
+
   useEffect(() => {
     fetchRecipesByStatus('pending');
     fetchRecipesByStatus('hidden');
@@ -41,6 +45,7 @@ const AdministrationPage = () => {
         title="Recettes masquées"
         recipes={hiddenRecipes}
         getRecipeActions={getRecipeHiddenActions}
+        handleRecipeAction={handleHiddenActions}
         isAdmin={true}
       />
       {/* commentaires */}
