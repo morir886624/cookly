@@ -1,12 +1,12 @@
 // src/services/users.service.js
-import { 
-  fetchAll, 
-  updateRole, 
-  findById, 
-  findUserFavorites, 
-  addFavoriteToUser, 
-  removeFavoriteFromUser 
-} from "../repositories/users.repository.js";
+import {
+  fetchAll,
+  updateRole,
+  findById,
+  findUserFavorites,
+  addFavoriteToUser,
+  removeFavoriteFromUser,
+} from '../repositories/users.repository.js';
 import { ValidationError, NotFoundError, ForbiddenError } from '../utils/errors.js';
 
 /* ---------------------- USERS ---------------------- */
@@ -61,41 +61,41 @@ const updateUserRole = async (userId, newRoleLabel) => {
 /* ---------------------- FAVORITES ---------------------- */
 
 // Transform DB recipe → API camelCase
-const transformFavoriteRecipe = (dbRecipe) => ({
-  id: dbRecipe.recipe_id,
-  title: dbRecipe.title,
-  photoUrl: dbRecipe.photo_url,
-  difficulty: dbRecipe.difficulty,
-  createdAt: dbRecipe.created_at,
-});
+const transformFavoriteRecipe = (dbRecipe) => {
+  const difficulty =
+    dbRecipe.review_count >= 30 ? dbRecipe.average_difficulty : dbRecipe.declared_difficulty;
+  return {
+    id: dbRecipe.recipe_id,
+    title: dbRecipe.title,
+    photoUrl: dbRecipe.photo_url,
+    difficulty,
+    averageQuality: dbRecipe.average_quality,
+    reviewCount: dbRecipe.review_count,
+    createdAt: dbRecipe.created_at,
+  };
+};
 
 // GET /users/:id/favorites
-const fetchUserFavorites= async (userId) => {
-  const dbRows = await findUserFavorites(userId); 
+const fetchUserFavorites = async (userId) => {
+  const dbRows = await findUserFavorites(userId);
 
   return dbRows.map((row) => transformFavoriteRecipe(row));
 };
 
 // POST /users/:id/favorites
-const addFavorites= async (userId, recipeId) => {
-  if (!recipeId) throw new ValidationError("recipeId requis");
+const addFavorites = async (userId, recipeId) => {
+  if (!recipeId) throw new ValidationError('recipeId requis');
 
   await addFavoriteToUser(userId, recipeId);
 
-  return { message: "Recette ajoutée aux favoris" };
+  return { message: 'Recette ajoutée aux favoris' };
 };
 
 // DELETE /users/:id/favorites/:recipeId
-const removeFavorites= async (userId, recipeId) => {
-  if (!recipeId) throw new ValidationError("recipeId requis");
+const removeFavorites = async (userId, recipeId) => {
+  if (!recipeId) throw new ValidationError('recipeId requis');
 
   await removeFavoriteFromUser(userId, recipeId);
 };
 
-export {
-  findAllUsers,
-  updateUserRole,
-  fetchUserFavorites,
-  addFavorites,
-  removeFavorites,
-};
+export { findAllUsers, updateUserRole, fetchUserFavorites, addFavorites, removeFavorites };
