@@ -122,6 +122,7 @@ export const useRecipeStore = create(
       clearPortions: () => {
         set({ recipePortions: {} });
       },
+      
     })),
     {
       name: 'recipe-store',
