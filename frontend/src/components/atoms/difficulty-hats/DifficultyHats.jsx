@@ -12,7 +12,7 @@ import styles from './DifficultyHats.module.css';
  *
  * @returns {JSX.Element}
  */
-const DifficultyHats = ({ difficulty = 1, value, onChange }) => {
+const DifficultyHats = ({ difficulty = 1, value, onChange, variant = '' }) => {
   // 🔹 priorité à la valeur contrôlée (form)
   const currentValue = value ?? difficulty;
 
@@ -20,7 +20,7 @@ const DifficultyHats = ({ difficulty = 1, value, onChange }) => {
   const isClickable = typeof onChange === 'function';
 
   return (
-    <div className={styles.difficultyhats}>
+    <div className={`${styles.difficultyhats} ${styles[variant]}`}>
       <div className={styles.hats}>
         {[0, 1, 2].map((index) => (
           <ChefHat
@@ -29,11 +29,7 @@ const DifficultyHats = ({ difficulty = 1, value, onChange }) => {
               ${isFilled(index) ? styles.filled : ''}
               ${isClickable ? styles.clickable : ''}
             `}
-            onClick={
-              isClickable
-                ? () => onChange(index + 1)
-                : undefined
-            }
+            onClick={isClickable ? () => onChange(index + 1) : undefined}
           />
         ))}
       </div>

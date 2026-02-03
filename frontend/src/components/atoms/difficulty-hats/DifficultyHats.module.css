@@ -6,6 +6,10 @@
   width: fit-content;
 }
 
+.review {
+  align-items: flex-start;
+}
+
 .hats {
   display: flex;
   gap: var(--spacing-2);

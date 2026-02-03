@@ -23,28 +23,23 @@ const submitReport = async (type, targetId, report, token, authorId) => {
   };
   console.log(payload);
 
-  try {
-    const response = await fetch(`${API_URL}${endpoint}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(payload),
-    });
+  const response = await fetch(`${API_URL}${endpoint}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(payload),
+  });
 
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.error?.message || 'Erreur lors du signalement');
-    }
-
-    const data = await response.json();
-    toast.success('Signalement envoyé avec succès !');
-    return data;
-  } catch (error) {
-    toast.error(error.message);
-    throw error;
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.error?.message || 'Erreur lors du signalement');
   }
+
+  const data = await response.json();
+  toast.success('Signalement envoyé avec succès !');
+  return data;
 };
 
 export { submitReport };

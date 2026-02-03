@@ -5,6 +5,7 @@ import {
   fetchReviewsByRecipeId,
   submitRecipeReport,
   updateRecipeStatus,
+  submitReview,
 } from '../services/recipes.service.js';
 import { ForbiddenError, ValidationError } from '../utils/errors.js';
 
@@ -106,30 +107,77 @@ const postRecipeReport = async (req, res) => {
   res.status(201).json(result);
 };
 const updateRecipeStatusHandler = async (req, res) => {
-  // Validate recipeId 
+  // Validate recipeId
   const recipeId = parseInt(req.params.id);
-  if (isNaN(recipeId)){
-    throw new ValidationError('ID recette invalide')
+  if (isNaN(recipeId)) {
+    throw new ValidationError('ID recette invalide');
   }
 
   const { status } = req.body;
-  if (!status){
+  if (!status) {
     throw new ValidationError('Le champ "status" est obligatoire');
   }
 
-  const updateRecipe = await updateRecipeStatus(recipeId, status)
+  const updateRecipe = await updateRecipeStatus(recipeId, status);
 
   return res.status(200).json({
     message: 'Recette modifié',
     recipe: updateRecipe,
-  })
-}
+  });
+};
+
+/**
+ * POST /api/recipes/:id/reviews
+ * Submit a review for a recipe
+ *
+ * Request:
+ * - params: id (recipe ID)
+ * - body: { qualityRating?, perceivedDifficulty?, comment? }
+ * - auth: Bearer token (extracts userId)
+ *
+ * Response:
+ * 201: { reviewId, message }
+ * 400: Validation error
+ * 401: Unauthorized
+ * 404: Recipe not found
+ * 409: Duplicate review
+ */
+const postReview = async (req, res) => {
+  const recipeId = Number(req.params.id);
+  const userId = req.user.user_id;
+  const { qualityRating, perceivedDifficulty, comment } = req.body;
+  console.log(comment);
+  // Validate recipe ID
+  if (!Number.isFinite(recipeId) || recipeId <= 0) {
+    throw new ValidationError('ID de recette invalide');
+  }
+
+  // Validate rating ranges if provided
+  if (qualityRating !== undefined && qualityRating !== null) {
+    if (!Number.isFinite(qualityRating) || qualityRating < 1 || qualityRating > 5) {
+      throw new ValidationError('La note de qualité doit être entre 1 et 5');
+    }
+  }
+
+  if (perceivedDifficulty !== undefined && perceivedDifficulty !== null) {
+    if (
+      !Number.isFinite(perceivedDifficulty) ||
+      perceivedDifficulty < 1 ||
+      perceivedDifficulty > 3
+    ) {
+      throw new ValidationError('La note de difficulté doit être entre 1 et 3');
+    }
+  }
+  const result = await submitReview(recipeId, userId, qualityRating, perceivedDifficulty, comment);
+  res.status(200).json(result);
+};
 
 export {
   getPublishedRecipes,
   getAllRecipes,
-  getRecipeById, 
+  getRecipeById,
   updateRecipeStatusHandler,
   getReviewsByRecipeId,
   postRecipeReport,
+  postReview,
 };

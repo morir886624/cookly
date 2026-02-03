@@ -4,6 +4,7 @@ import cors from 'cors';
 import apiRouter from './routes/index.js';
 import requestLogger from './middleware/requestLogger.js';
 import errorHandler from './middleware/errorHandler.js';
+import { NotFoundError } from './utils/errors.js';
 const app = express();
 const PORT = env.PORT;
 
@@ -35,6 +36,10 @@ app.get('/', (req, res) => {
       status: '/api/status',
     },
   });
+});
+
+app.use((req, res, next) => {
+  throw new NotFoundError(`Route ${req.method} ${req.path} n'existe pas`);
 });
 
 app.use(errorHandler);

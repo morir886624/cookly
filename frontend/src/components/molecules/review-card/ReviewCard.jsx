@@ -26,9 +26,11 @@ import useLoginStore from '@/stores/loginStore';
    */
 const ReviewCard = ({ reviewId, author, createdAt, rating, difficulty, comment }) => {
   const reviewSignalerRef = useRef(null);
-  // console.log({ author, id });
-  const { authorId, pseudonyme, name } = author;
   const user = useLoginStore((s) => s.user);
+  // console.log({ author, id });
+  if (!author) return;
+
+  const { authorId, pseudonyme, name } = author;
   const openSignalDialog = () => {
     if (reviewSignalerRef.current) {
       reviewSignalerRef.current.showModal();
@@ -48,7 +50,7 @@ const ReviewCard = ({ reviewId, author, createdAt, rating, difficulty, comment }
             <span>{pseudonyme || name || 'Utilisateur'}</span>
           </div>
 
-          {user?.userId !== author?.authorId ? (
+          {user?.userId !== authorId ? (
             <button className={styles.signaler} onClick={openSignalDialog}>
               Signaler
             </button>

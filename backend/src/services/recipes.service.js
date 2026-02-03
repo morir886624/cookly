@@ -6,7 +6,8 @@ import {
   findReviewsByRecipeId,
   updateStatus,
 } from '../repositories/recipes.repository.js';
-import { NotFoundError, ValidationError } from '../utils/errors.js';
+import { findUserReviewForRecipe, createReview } from '../repositories/reviews.repository.js';
+import { ConflictError, NotFoundError, ValidationError } from '../utils/errors.js';
 
 /**
  * Fetch all recipes and transform to API format
@@ -128,8 +129,8 @@ const updateRecipeStatus = async (recipeId, newStatusLabel) => {
   if (!currentRecipe) {
     throw new NotFoundError("Cette recette n'existe pas");
   }
-  
-  const updateRecipe = await updateStatus(recipeId, newStatusLabel)
+
+  const updateRecipe = await updateStatus(recipeId, newStatusLabel);
 
   return {
     id: currentRecipe.recipe_id,
@@ -160,8 +161,7 @@ const updateRecipeStatus = async (recipeId, newStatusLabel) => {
       categoryId: ri.ingredients.category_id,
     })),
   };
-}
-
+};
 
 /**
  * Fetch all reviews for a recipe
@@ -201,6 +201,53 @@ const submitRecipeReport = async (recipeId, userId, reason, details, authorId) =
   };
 };
 
+/**
+ * Submit a review for a recipe
+ *
+ * @param {number} recipeId - Recipe ID
+ * @param {number} userId - User ID (from auth token)
+ * @param {number} qualityRating - Quality rating (1-5) or null
+ * @param {number} perceivedDifficulty - Perceived difficulty (1-3) or null
+ * @param {string} commentText - Comment text or null
+ * @returns {Promise<object>} { reviewId, message }
+ */
+const submitReview = async (recipeId, userId, qualityRating, perceivedDifficulty, commentText) => {
+  console.log(commentText);
+  if (!qualityRating && !perceivedDifficulty && !commentText) {
+    throw new ValidationError('Au moins un champ est requis');
+  }
+
+  const recipe = await findRecipeById(recipeId);
+  if (!recipe) {
+    throw new NotFoundError("Cette recette n'existe pas");
+  }
+
+  const existingReview = await findUserReviewForRecipe(userId, recipeId);
+  if (existingReview) {
+    throw new ConflictError('Vous avez déjà posté un avis sur cette recette');
+  }
+
+  const review = await createReview(
+    recipeId,
+    userId,
+    qualityRating,
+    perceivedDifficulty,
+    commentText
+  );
+  return {
+    reviewId: review.reviews_id,
+    qualityRating: review.quality_rating,
+    perceivedDifficulty: review.perceived_difficulty,
+    comment: review.comment_text,
+    createdAt: review.created_at,
+    author: {
+      id: review.users.user_id,
+      pseudonyme: review.users.pseudonyme,
+    },
+    message: 'Avis créé avec succès',
+  };
+};
+
 export {
   fetchPublishedRecipes,
   fetchRecipesByStatus,
@@ -208,4 +255,5 @@ export {
   fetchReviewsByRecipeId,
   submitRecipeReport,
   updateRecipeStatus,
+  submitReview,
 };
