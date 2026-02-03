@@ -10,6 +10,11 @@ const authenticate = async (req, res, next) => {
     }
 
     const token = authHeader.substring(7);
+
+    if (!token || token === 'undefined' || token === 'null') {
+      throw new UnauthorizedError('Vous devez vous connecter pour réaliser cette action');
+    }
+
     const decoded = verifyToken(token);
 
     const user = await prisma.users.findUnique({
@@ -28,8 +33,10 @@ const authenticate = async (req, res, next) => {
     next();
   } catch (error) {
     // Convert JWT library errors to our UnauthorizedError
-    if (error.name === 'TokenExpiredError' || error.name === 'JsonWebTokenError') {
-      next(new UnauthorizedError('Token invalide ou expiré'));
+    if (error.name === 'TokenExpiredError') {
+      next(new UnauthorizedError('Vous devez vous reconnecter pour réaliser cette action'));
+    } else if (error.name === 'JsonWebTokenError') {
+      next(new UnauthorizedError("Erreur d'authentification"));
     } else {
       next(error); // Pass through custom errors
     }

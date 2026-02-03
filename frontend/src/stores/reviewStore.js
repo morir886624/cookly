@@ -2,12 +2,13 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { fetchReviewsByRecipe, createReview } from '../services/api/review.js';
+import { toast } from 'react-toastify';
 
 /**
  * Zustand store for managing reviews state
  */
 export const useReviewStore = create(
-  devtools((set, get) => ({
+  devtools((set) => ({
     // ---------------------- State ----------------------
     reviewsByRecipe: {}, // { [recipeId]: Review[] }
     loading: false,
@@ -15,9 +16,6 @@ export const useReviewStore = create(
 
     // ---------------------- Actions ----------------------
 
-    /**
-     * Fetch reviews for a given recipe
-     */
     fetchReviews: async (recipeId) => {
       if (!recipeId) return;
 
@@ -26,8 +24,6 @@ export const useReviewStore = create(
       try {
         const data = await fetchReviewsByRecipe(recipeId);
         const reviews = Array.isArray(data) ? data : (data.reviews ?? []);
-        console.log(reviews);
-
         set((state) => ({
           reviewsByRecipe: {
             ...state.reviewsByRecipe,
@@ -43,49 +39,41 @@ export const useReviewStore = create(
       }
     },
 
-    /**
-     * Add a review with optimistic UI update
-     */
-    addReview: async (recipeId, review) => {
-      if (!recipeId || !review) return;
-
-      const state = get();
-
-      const alreadyReviewed = state.reviewsByRecipe[recipeId]?.some(
-        (r) => r.author?.id === review.author?.id
-      );
-
-      if (alreadyReviewed) {
-        set({ error: 'Vous avez déjà donné un avis sur cette recette' });
-        return;
-      }
-
+    // eslint-disable-next-line jsdoc/require-jsdoc
+    addReview: async (recipeId, review, token) => {
+      if (!recipeId || !review || !token) return;
+      console.log(review);
       const optimisticReview = {
         ...review,
-        id: Date.now(), // temp ID
+        id: Date.now(), // temp ID for optimistic display, will be overidden by real one
         recipeId,
         createdAt: new Date().toISOString(),
       };
 
+      // Optimistic update - show review immediately
       set((state) => ({
         reviewsByRecipe: {
           ...state.reviewsByRecipe,
           [recipeId]: [optimisticReview, ...(state.reviewsByRecipe[recipeId] ?? [])],
         },
+        error: null,
       }));
 
       try {
-        const saved = await createReview(recipeId, review);
+        const response = await createReview(recipeId, review, token);
 
+        // Replace optimistic review with real one from server
         set((state) => ({
           reviewsByRecipe: {
             ...state.reviewsByRecipe,
             [recipeId]: state.reviewsByRecipe[recipeId].map((r) =>
-              r.id === optimisticReview.id ? saved : r
+              r.id === optimisticReview.id ? { ...response, id: response.reviewId } : r
             ),
           },
         }));
+        toast.success('Avis créé avec succès');
       } catch (err) {
+        // Rollback optimistic update on error
         set((state) => ({
           reviewsByRecipe: {
             ...state.reviewsByRecipe,
@@ -93,12 +81,11 @@ export const useReviewStore = create(
           },
           error: err.message || 'Impossible d’ajouter l’avis',
         }));
+        toast.error(err.message || "Impossible d'ajouter l'avis");
       }
     },
 
-    /**
-     * Clear reviews
-     */
+    // eslint-disable-next-line jsdoc/require-jsdoc
     clearReviews: (recipeId) => {
       if (!recipeId) {
         set({ reviewsByRecipe: {}, error: null });
@@ -112,6 +99,9 @@ export const useReviewStore = create(
       });
     },
 
+    // eslint-disable-next-line jsdoc/require-jsdoc
     clearError: () => set({ error: null }),
   }))
 );
+
+export default useReviewStore;

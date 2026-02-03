@@ -77,27 +77,16 @@ const RecipeDetails = () => {
   const { addRecipeToSession } = useSessionStore();
 
   // ---------------------- FormSignaler states ----------------------
-  /** @type {React.MutableRefObject<HTMLDialogElement|null>} Reference to signal recipe modal dialog */
   const recipeSignalerRef = useRef(null);
+  const reviewFormRef = useRef(null);
 
   // ---------------------- Form review state ----------------------
-  /** @type {[boolean, Function]} Controls visibility of review submission form */
-  const [showReviewForm, setShowReviewForm] = useState(false);
-
-  /** @type {Array} Reviews for current recipe from store */
   const reviews = reviewsByRecipe[numericId] || [];
 
   // ---------------------- Recipe State ----------------------
-  /** @type {[object, Function]} Current recipe data */
   const [recipe, setRecipe] = useState([]);
-
-  /** @type {[Array, Function]} Tags associated with current recipe */
   const [recipeTags, setRecipeTags] = useState([]);
-
-  /** @type {[boolean, Function]} Loading state for recipe fetch */
   const [loading, setLoading] = useState(true);
-
-  /** @type {[string|null, Function]} Error message if recipe fetch fails */
   const [error, setError] = useState(null);
 
   // ---------------------- Recipe Loading ----------------------
@@ -164,37 +153,16 @@ const RecipeDetails = () => {
     setPortions(next);
   }, [recipe?.defaultServings]);
 
-  // ---------------------- Handlers ----------------------
-
-  /**
-   * Navigate back to previous page
-   */
   const handleGoback = () => navigate(-1);
-
-  /**
-   * Increment portions counter
-   */
   const handleInc = () => setPortions((p) => p + 1);
-
-  /**
-   * Decrement portions counter (minimum 1)
-   */
   const handleDec = () => setPortions((p) => (p > 1 ? p - 1 : 1));
 
-  /**
-   * Format minutes to display string
-   * @param {number} m - Number of minutes
-   * @returns {string} Formatted string (e.g., "30 min")
-   */
+  // eslint-disable-next-line jsdoc/require-jsdoc
   const formatMinutes = (m) => `${Number(m ?? 0)} min`;
 
-  /** @type {string} Formatted preparation time string */
   const preparationTimeStr = formatMinutes(recipe.preparationTime);
 
-  /**
-   * Handle tab change in details slider
-   * @param {string} tab - Tab identifier ('ingredients', 'etapes', 'avis')
-   */
+  // eslint-disable-next-line jsdoc/require-jsdoc
   const handleTabChange = (tab) => setActiveTab(tab);
 
   /**
@@ -311,7 +279,12 @@ const RecipeDetails = () => {
             {/* Reviews tab */}
             {activeTab === 'avis' && (
               <>
-                <Button variant="secondary" onClick={() => setShowReviewForm(true)}>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    reviewFormRef.current?.showModal();
+                  }}
+                >
                   Je donne mon avis
                 </Button>
                 <section className={styles.reviews}>
@@ -351,12 +324,12 @@ const RecipeDetails = () => {
                       })}
                     </div>
                   )}
-                  {showReviewForm && (
-                    <FormReview
-                      difficulty={recipe.difficulty}
-                      onClose={() => setShowReviewForm(false)}
-                    />
-                  )}
+
+                  <FormReview
+                    ref={reviewFormRef}
+                    recipeId={numericId}
+                    // onClose={() => reviewFormRef?.current.onClose()}
+                  />
                 </section>
               </>
             )}

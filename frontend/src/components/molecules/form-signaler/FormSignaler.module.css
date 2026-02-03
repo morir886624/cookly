@@ -15,9 +15,7 @@
 .formSignaler dialog::backdrop {
   background-color: rgba(0, 0, 0, 0.5);
 }
-body:has(dialog[open]) {
-  overflow: hidden;
-}
+
 
 .reportFormContainer h3 {
   margin-bottom: var(--spacing-3);
@@ -27,6 +25,7 @@ body:has(dialog[open]) {
   field-sizing: content;
   resize: none;
 }
+
 .selectWrapper {
   display: grid;
   width: clamp(200px, 70vw, 400px);

@@ -1,10 +1,13 @@
-import { useState } from 'react';
+import { forwardRef, useState } from 'react';
 import styles from './FormReview.module.css';
 import Button from '@/components/atoms/button/Button';
 import FormGroup from '../form-group/FormGroup';
 import Stars from '@/components/atoms/stars/Star';
 import DifficultyHats from '@/components/atoms/difficulty-hats/DifficultyHats';
-import { useReviewStore } from '@/stores/formReviewStore';
+import { maxLength } from '@/utils/validators';
+import useFormControl from '@/hooks/useFormControl';
+import useLoginStore from '@/stores/loginStore';
+import useReviewStore from '@/stores/reviewStore';
 
 /**
  * FormReview Component
@@ -23,113 +26,108 @@ import { useReviewStore } from '@/stores/formReviewStore';
  *   onClose={() => setShowReviewForm(false)}
  * />
  *
- * @param {Object} props
+ * @param {object} props
  * @param {number|string} props.recipeId - ID of the reviewed recipe
  * @param {() => void} props.onClose - Callback to close the modal
  *
  * @returns {JSX.Element} Review submission modal
  */
-function FormReview({ recipeId, onClose }) {
-  /** Selected star rating (1–5) */
-  const [rating, setRating] = useState(0);
+const FormReview = forwardRef(function FormReview({ recipeId, onClose }, ref) {
+  const validationSchema = { comment: [maxLength(1000, 'Maximum 1000 caractères')] };
+  const token = useLoginStore((s) => s.token);
+  const { addReview } = useReviewStore();
+  const { values, errors, touched, handleChange, setFieldValue, handleBlur, handleSubmit, reset } =
+    useFormControl({ rating: null, difficultyValue: null, comment: '' }, validationSchema);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  /** Review comment text */
-  const [comment, setComment] = useState('');
+  // eslint-disable-next-line jsdoc/require-jsdoc
+  const onSubmit = async (formValues) => {
+    setIsSubmitting(true);
+    // Call store action - it handles API, state update, and toasts
+    await addReview(
+      recipeId,
+      {
+        qualityRating: formValues.rating,
+        perceivedDifficulty: formValues.difficultyValue,
+        comment: formValues.comment,
+      },
+      token
+    );
+    reset();
 
-  /** Selected difficulty value (1–3) */
-  const [difficultyValue, setDifficultyValue] = useState(0);
-
-  /** Store actions */
-  const sendReview = useReviewStore((state) => state.sendReview);
-  const isLoading = useReviewStore((state) => state.isLoading);
-
-  /**
-   * Handles form submission
-   *
-   * Prevents default browser submission and sends the review
-   * payload to the backend through the Zustand store.
-   *
-   * @param {React.FormEvent<HTMLFormElement>} e - Form submit event
-   */
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    const payload = {
-      rating,
-      difficulty: difficultyValue,
-      comment,
-      recipeId
-    };
-
-    await sendReview(payload);
-    onClose();
+    handleClose();
+    setIsSubmitting(false);
   };
 
-  /**
-   * Closes modal when clicking on the overlay background
-   *
-   * @param {React.MouseEvent<HTMLElement>} e - Mouse click event
-   */
-  const handleOverlayClick = (e) => {
-    if (e.target.classList.contains(styles.overlay)) {
-      onClose();
+  const handleClose = () => {
+    if (ref?.current) {
+      ref.current.close();
+    }
+    onClose?.();
+  };
+
+  // eslint-disable-next-line jsdoc/require-jsdoc
+  const handleBackdropClick = (e) => {
+    if (e.target === ref?.current) {
+      handleClose();
     }
   };
 
   return (
-    <section className={styles.overlay} onClick={handleOverlayClick}>
-      <div className={styles.formContainer}>
+    <div className={styles.formReview}>
+      <dialog ref={ref} onClick={handleBackdropClick}>
         <div className={styles.reviewTitle}>
           <h3>Donnez votre avis</h3>
         </div>
 
         {/* Review form */}
-        <form onSubmit={handleSubmit}>
+        {/* React warning is false positive - ref only accessed in event handler */}
+        {/* eslint-disable-next-line react-hooks/refs */}
+        <form onSubmit={handleSubmit(onSubmit)}>
           <div className={styles.formGroup}>
             <FormGroup
-              label="Commentaire"
+              id="comment"
               type="textarea"
+              label="Commentaire"
+              value={values.comment}
+              onChange={handleChange}
+              onBlur={handleBlur}
               placeholder="Partagez votre expérience..."
-              value={comment}
-              onChange={(e) => setComment(e.target.value)}
+              error={touched.comment && errors.comment ? errors.comment : undefined}
             />
           </div>
 
           <div className={styles.icons}>
             {/* Star rating selector */}
-            <Stars
-              rating={rating}
-              onChange={setRating}
-            />
+            <Stars rating={values.rating} onChange={(rating) => setFieldValue('rating', rating)} />
 
             {/* Difficulty selector */}
             <DifficultyHats
-              value={difficultyValue}
-              onChange={setDifficultyValue}
+              value={values.difficultyValue}
+              variant="review"
+              onChange={(difficulty) => setFieldValue('difficultyValue', difficulty)}
             />
           </div>
 
           <div className={styles.buttonGroup}>
-            <Button
-              variant="secondary"
-              type="button"
-              onClick={onClose}
-            >
+            <Button variant="secondary" type="button" onClick={handleClose}>
               Annuler
             </Button>
 
             <Button
               variant="primary"
               type="submit"
-              disabled={!rating || !difficultyValue || isLoading}
+              disabled={
+                (!values.rating && !values.difficultyValue && !values.comment.trim()) ||
+                isSubmitting
+              }
             >
-              {isLoading ? 'Envoi...' : 'Envoyer'}
+              {isSubmitting ? 'Envoi...' : 'Envoyer'}
             </Button>
           </div>
         </form>
-      </div>
-    </section>
+      </dialog>
+    </div>
   );
-}
-
+});
 export default FormReview;

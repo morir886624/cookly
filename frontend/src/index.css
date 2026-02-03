@@ -229,6 +229,11 @@ fieldset {
   border: none;
 }
 
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
+
 /* ========================================
    TYPOGRAPHY
    ======================================== */

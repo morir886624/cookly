@@ -38,11 +38,6 @@ const login = async (req, res) => {
 const getMe = async (req, res) => {
   const authHeader = req.headers.authorization;
 
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    throw new ValidationError('Token requis');
-  }
-
-  // TODO: Create auth middleware
   const token = authHeader.substring(7);
   const decoded = verifyToken(token);
 

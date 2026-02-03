@@ -27,10 +27,9 @@ const FormSignaler = forwardRef(function FormSignaler({ type, targetId, authorId
   const user = useLoginStore((s) => s.user);
   const token = useLoginStore((s) => s.token);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState(null);
   // Check for details required for anyone but users. not sure about admin, need to check
   // TODO:
-  const notIsUser = user?.role !== 'moderator';
+  const isModoOrAdmin = user?.role === 'moderator' || user?.role === 'admin';
 
   const options = [
     'Contenu inapproprié',
@@ -43,7 +42,7 @@ const FormSignaler = forwardRef(function FormSignaler({ type, targetId, authorId
 
   const validationSchema = {
     reason: [required('Motif requis')],
-    details: notIsUser
+    details: isModoOrAdmin
       ? [
           required('Détails requis pour les modérateurs et admin'),
           maxLength(500, 'Maximum 500 caractères'),
@@ -55,17 +54,17 @@ const FormSignaler = forwardRef(function FormSignaler({ type, targetId, authorId
 
   const onSubmit = async (formValues) => {
     setIsSubmitting(true);
-    setSubmitError(null);
 
     try {
       await submitReport(type, targetId, formValues, token, authorId);
       reset();
       onClose();
     } catch (error) {
-      setSubmitError(error.message);
+      toast.error(error.message);
     } finally {
       setIsSubmitting(false);
     }
+    handleClose();
   };
 
   const handleClose = () => {
