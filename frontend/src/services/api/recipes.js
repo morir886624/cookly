@@ -14,15 +14,11 @@ export const fetchPublishedRecipes = async () => {
     });
 
     if (!response.ok) {
-      // Provide more context to debug
-      const text = await response.text();
-      throw new Error(
-        `HTTP ${response.status}: ${text || 'Erreur lors de la récupération des recettes'}`
-      );
+      const errorData = response.json();
+      throw new Error(errorData.error?.message || 'Erreur lors de la récupération des recettes');
     }
 
     const data = await response.json();
-
     return data.recipes;
   } catch (err) {
     // Log for debugging and rethrow for UI handling
@@ -41,17 +37,14 @@ export const fetchRecipeById = async (recipeId) => {
     });
 
     if (!response.ok) {
-      // Provide more context to debug
-      const text = await response.text();
-      throw new Error(
-        `HTTP ${response.status}: ${text || 'Erreur lors de la récupération de la recette'}`
-      );
+      const errorData = response.json();
+      throw new Error(errorData.error?.message || 'Erreur lors de la récupération de la recette');
     }
     const data = await response.json();
     return data;
   } catch (err) {
     // Log for debugging and rethrow for UI handling
-    console.error('fetchPublishedRecipes error:', err);
+    console.error('fetchById:', err);
     throw err;
   }
 };
@@ -59,9 +52,9 @@ export const fetchRecipeById = async (recipeId) => {
 /**
  * Fetch Recipes by status
  * @param {number} recipeStatus - ID of the status being searched for
- * @returns {Promise<object>} Array of recipe objects 
+ * @returns {Promise<object>} Array of recipe objects
  */
-export const fetchRecipesByStatus = async(recipeStatus) => {
+export const fetchRecipesByStatus = async (recipeStatus) => {
   try {
     const response = await fetch(`${API_URL}/recipes/all?status=${recipeStatus}`, {
       method: 'GET',
@@ -71,11 +64,8 @@ export const fetchRecipesByStatus = async(recipeStatus) => {
     });
 
     if (!response.ok) {
-      // Provide more context to debug
-      const text = await response.text();
-      throw new Error(
-        `HTTP ${response.status}: ${text || 'Erreur lors de la récupération des recettes'}`
-      );
+      const errorData = response.json();
+      throw new Error(errorData.error?.message || 'Erreur lors de la récupération des recettes');
     }
     const data = await response.json();
     return data;
@@ -91,7 +81,7 @@ export const fetchRecipesByStatus = async(recipeStatus) => {
  * @param {string} status - pending, hidden ...
  * @returns {Promise<object>}
  */
-export const updateRecipeStatus = async(recipeId, status) => {
+export const updateRecipeStatus = async (recipeId, status) => {
   try {
     const response = await fetch(`${API_URL}/recipes/${recipeId}/status`, {
       method: 'PATCH',
@@ -100,10 +90,8 @@ export const updateRecipeStatus = async(recipeId, status) => {
     });
 
     if (!response.ok) {
-      const text = await response.text();
-      throw new Error(
-        `HTTP ${response.status}: ${text || 'Erreur du changement de statut'}`
-      );
+      const errorData = await response.json();
+      throw new Error(errorData.error?.message || 'Erreur du changement de statut');
     }
     return await response.json();
   } catch (err) {
@@ -111,4 +99,4 @@ export const updateRecipeStatus = async(recipeId, status) => {
     console.error('updateRecipeStatus error:', err);
     throw err;
   }
-}
+};

@@ -9,8 +9,8 @@ export const fetchCategories = async () => {
       },
     });
     if (!response.ok) {
-      const text = await response.text();
-      throw new Error(`HTTP ${response.status}: ${text || 'Failed to load categories'}`);
+      const errorData = await response.json();
+      throw new Error(errorData.error?.message || 'Erreur lors du chargement des catégories');
     }
 
     const data = await response.json();

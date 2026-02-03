@@ -10,8 +10,8 @@ export const fetchTags = async () => {
     });
 
     if (!response.ok) {
-      const text = await response.text();
-      throw new Error(`HTTP ${response.status}: ${text || 'Failed to load tags'}`);
+      const errorData = response.json();
+      throw new Error(errorData.error?.message || 'Erreur lors du chargement des tags');
     }
 
     const data = await response.json();

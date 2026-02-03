@@ -67,7 +67,7 @@ const useLoginStore = create(
           error: null,
         });
         // Reset the favorite store
-        const resetFavorites = useFavoriteStore.getState().resetFavorites();
+        const resetFavorites = useFavoriteStore.getState().resetFavorites;
         resetFavorites();
       },
 

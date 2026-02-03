@@ -14,9 +14,9 @@ export const fetchAllUsers = async () => {
     });
 
     if (!response.ok) {
-      const text = await response.text();
+      const errorData = await response.json();
       throw new Error(
-        `HTTP ${response.status}: ${text || 'Erreur lors de la récupération des utilisateurs'}`
+        errorData.error?.message || 'Erreur lors de la récupération des utilisateurs'
       );
     }
 
@@ -39,8 +39,8 @@ export const updateUserRole = async (userId, role) => {
     });
 
     if (!response.ok) {
-      const text = await response.text();
-      throw new Error(`HTTP ${response.status}: ${text || 'Erreur mise à jour rôle'}`);
+      const errorData = response.json();
+      throw new Error(errorData.error?.message || 'Erreur mise à jour rôle');
     }
 
     return await response.json();
@@ -66,8 +66,8 @@ export const getFavorites = async (userId) => {
   });
 
   if (!response.ok) {
-    const text = await response.text();
-    throw new Error(`HTTP ${response.status}: ${text || 'Erreur récupération favoris'}`);
+    const errorData = await response.json();
+    throw new Error(errorData.error?.message || 'Erreur récupération favoris');
   }
 
   const data = await response.json();
@@ -83,8 +83,8 @@ export const addFavorite = async (userId, recipeId) => {
   });
 
   if (!response.ok) {
-    const text = await response.text();
-    throw new Error(`HTTP ${response.status}: ${text || 'Erreur ajout favori'}`);
+    const errorData = await response.json();
+    throw new Error(errorData.error?.message || 'Erreur ajout favori');
   }
 
   return true;
@@ -96,8 +96,8 @@ export const removeFavorite = async (userId, recipeId) => {
   });
 
   if (!response.ok) {
-    const text = await response.text();
-    throw new Error(`HTTP ${response.status}: ${text || 'Erreur suppression favori'}`);
+    const errorData = await response.json();
+    throw new Error(errorData.error?.message || 'Erreur suppression favori');
   }
 
   return true;

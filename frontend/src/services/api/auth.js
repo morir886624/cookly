@@ -36,11 +36,12 @@ export const getMe = async (token) => {
         Authorization: `Bearer ${token}`,
       },
     });
-    const data = await response.json();
 
     if (!response.ok) {
       throw new Error(data.error?.message || 'Erreur lors de la récupération des données');
     }
+
+    const data = await response.json();
 
     return data;
   } catch (error) {
@@ -67,8 +68,9 @@ export const register = async ({ email, password }) => {
     });
 
     if (!response.ok) {
+      const errorData = await response.json();
       //console.error('json-server error:', response.status, text);
-      throw new Error('Impossible de créer le compte !');
+      throw new Error(errorData.error?.message || 'Impossible de créer le compte !');
     }
 
     const user = await response.json();
@@ -99,11 +101,11 @@ export const verifyEmailToken = async (token) => {
       },
     });
 
-    const data = await response.json();
-
     if (!response.ok) {
       throw new Error(data.error?.message || "Erreur de vérification d'email");
     }
+
+    const data = await response.json();
 
     return data;
   } catch (err) {
