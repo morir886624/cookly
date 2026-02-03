@@ -34,8 +34,8 @@ const submitReport = async (type, targetId, report, token, authorId) => {
     });
 
     if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.message || 'Erreur lors du signalement');
+      const errorData = await response.json();
+      throw new Error(errorData.error?.message || 'Erreur lors du signalement');
     }
 
     const data = await response.json();

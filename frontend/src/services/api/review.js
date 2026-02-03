@@ -11,12 +11,12 @@ export const fetchReviewsByRecipe = async (recipeId) => {
     });
 
     if (!response.ok) {
-      const text = await response.text();
-      throw new Error(`HTTP ${response.status}: ${text || 'Failed to load reviews'}`);
+      const errorData = await response.json();
+      throw new Error(errorData.error?.message || 'Erreur lors du chargement des avis');
     }
 
     const data = await response.json();
-    return data; // [{ id, recipeId, rating, difficulty, comment, author, createdAt }]
+    return data;
   } catch (err) {
     console.error('fetchReviewsByRecipe error:', err);
     throw err;
@@ -39,8 +39,8 @@ export const createReview = async (recipeId, review) => {
     });
 
     if (!response.ok) {
-      const text = await response.text();
-      throw new Error(`HTTP ${response.status}: ${text || 'Failed to create review'}`);
+      const errorData = await response.json();
+      throw new Error(errorData.error?.message || "Erreur lors de la création de l'avis");
     }
 
     const data = await response.json();
