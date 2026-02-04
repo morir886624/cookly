@@ -1,3 +1,4 @@
+import fetchWithAuth from './apiClient';
 import { API_URL } from './config';
 
 /**
@@ -5,49 +6,19 @@ import { API_URL } from './config';
  * @returns {Promise<Array>} Array of user objects
  */
 export const fetchAllUsers = async () => {
-  try {
-    const response = await fetch(`${API_URL}/admin/users`, {
-      method: 'GET',
-      headers: {
-        Accept: 'application/json',
-      },
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(
-        errorData.error?.message || 'Erreur lors de la récupération des utilisateurs'
-      );
-    }
-
-    return await response.json();
-  } catch (error) {
-    console.error('fetchUsers error:', error);
-    throw error;
-  }
+  const data = await fetchWithAuth(`${API_URL}/admin/users`, {
+    method: 'GET',
+  });
+  return data;
 };
 
-/**
- * Update a user's role (promotion/demotion).
- */
+// eslint-disable-next-line jsdoc/require-jsdoc
 export const updateUserRole = async (userId, role) => {
-  try {
-    const response = await fetch(`${API_URL}/users/${userId}/role`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ role }),
-    });
-
-    if (!response.ok) {
-      const errorData = response.json();
-      throw new Error(errorData.error?.message || 'Erreur mise à jour rôle');
-    }
-
-    return await response.json();
-  } catch (error) {
-    console.error('updateUserRole error:', error);
-    throw error;
-  }
+  const data = await fetchWithAuth(`${API_URL}/users/${userId}/role`, {
+    method: 'PATCH',
+    body: JSON.stringify({ role }),
+  });
+  return data;
 };
 
 /* ------------------------------------------------------------- */
@@ -59,46 +30,28 @@ export const updateUserRole = async (userId, role) => {
  * @returns {Promise<number[]>} Array of recipe IDs
  */
 
+// eslint-disable-next-line jsdoc/require-jsdoc
 export const getFavorites = async (userId) => {
-  const response = await fetch(`${API_URL}/users/${userId}/favorites`, {
+  const data = await fetchWithAuth(`${API_URL}/users/${userId}/favorites`, {
     method: 'GET',
-    headers: { Accept: 'application/json' },
   });
-
-  if (!response.ok) {
-    const errorData = await response.json();
-    throw new Error(errorData.error?.message || 'Erreur récupération favoris');
-  }
-
-  const data = await response.json();
 
   return Array.isArray(data.recipes) ? data.recipes : [];
 };
 
+// eslint-disable-next-line jsdoc/require-jsdoc
 export const addFavorite = async (userId, recipeId) => {
-  const response = await fetch(`${API_URL}/users/${userId}/favorites`, {
+  await fetchWithAuth(`${API_URL}/users/${userId}/favorites`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ recipeId }),
   });
-
-  if (!response.ok) {
-    const errorData = await response.json();
-    throw new Error(errorData.error?.message || 'Erreur ajout favori');
-  }
-
   return true;
 };
 
+// eslint-disable-next-line jsdoc/require-jsdoc
 export const removeFavorite = async (userId, recipeId) => {
-  const response = await fetch(`${API_URL}/users/${userId}/favorites/${recipeId}`, {
+  await fetchWithAuth(`${API_URL}/users/${userId}/favorites/${recipeId}`, {
     method: 'DELETE',
   });
-
-  if (!response.ok) {
-    const errorData = await response.json();
-    throw new Error(errorData.error?.message || 'Erreur suppression favori');
-  }
-
   return true;
 };

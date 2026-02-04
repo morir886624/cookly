@@ -40,9 +40,8 @@ export const useReviewStore = create(
     },
 
     // eslint-disable-next-line jsdoc/require-jsdoc
-    addReview: async (recipeId, review, token) => {
-      if (!recipeId || !review || !token) return;
-      console.log(review);
+    addReview: async (recipeId, review) => {
+      if (!recipeId || !review) return;
       const optimisticReview = {
         ...review,
         id: Date.now(), // temp ID for optimistic display, will be overidden by real one
@@ -60,7 +59,7 @@ export const useReviewStore = create(
       }));
 
       try {
-        const response = await createReview(recipeId, review, token);
+        const response = await createReview(recipeId, review);
 
         // Replace optimistic review with real one from server
         set((state) => ({

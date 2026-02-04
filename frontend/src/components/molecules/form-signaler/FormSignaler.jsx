@@ -7,7 +7,6 @@ import FormGroup from '../form-group/FormGroup';
 import InputSelect from '@/components/atoms/input-select/InputSelect';
 import Button from '@/components/atoms/button/Button';
 import styles from './FormSignaler.module.css';
-import { toast } from 'react-toastify';
 
 /**
  * FormSignaler Component
@@ -25,7 +24,6 @@ import { toast } from 'react-toastify';
  */
 const FormSignaler = forwardRef(function FormSignaler({ type, targetId, authorId, onClose }, ref) {
   const user = useLoginStore((s) => s.user);
-  const token = useLoginStore((s) => s.token);
   const [isSubmitting, setIsSubmitting] = useState(false);
   // Check for details required for anyone but users. not sure about admin, need to check
   // TODO:
@@ -52,10 +50,11 @@ const FormSignaler = forwardRef(function FormSignaler({ type, targetId, authorId
   const { values, errors, touched, handleChange, setFieldValue, handleBlur, handleSubmit, reset } =
     useFormControl({ reason: '', details: '' }, validationSchema);
 
+  // eslint-disable-next-line jsdoc/require-jsdoc
   const onSubmit = async (formValues) => {
     setIsSubmitting(true);
 
-    await submitReport(type, targetId, formValues, token, authorId);
+    await submitReport(type, targetId, formValues, authorId);
     reset();
     handleClose();
     setIsSubmitting(false);
@@ -68,6 +67,7 @@ const FormSignaler = forwardRef(function FormSignaler({ type, targetId, authorId
     onClose();
   };
 
+  // eslint-disable-next-line jsdoc/require-jsdoc
   const handleBackdropClick = (e) => {
     if (e.target === ref?.current) {
       handleClose();

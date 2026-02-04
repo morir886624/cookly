@@ -1,4 +1,5 @@
 import { API_URL } from '../api/config.js';
+import fetchWithAuth from './apiClient.js';
 // -------------------- REVIEWS --------------------
 
 export const fetchReviewsByRecipe = async (recipeId) => {
@@ -23,14 +24,10 @@ export const fetchReviewsByRecipe = async (recipeId) => {
   }
 };
 
-export const createReview = async (recipeId, review, token) => {
-  const response = await fetch(`${API_URL}/recipes/${recipeId}/reviews`, {
+// eslint-disable-next-line jsdoc/require-jsdoc
+export const createReview = async (recipeId, review) => {
+  const data = await fetchWithAuth(`${API_URL}/recipes/${recipeId}/reviews`, {
     method: 'POST',
-    headers: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
     body: JSON.stringify({
       qualityRating: review.qualityRating,
       perceivedDifficulty: review.perceivedDifficulty,
@@ -38,11 +35,5 @@ export const createReview = async (recipeId, review, token) => {
     }),
   });
 
-  if (!response.ok) {
-    const errorData = await response.json();
-    throw new Error(errorData.error?.message || "Erreur lors de la création de l'avis");
-  }
-
-  const data = await response.json();
   return data;
 };
