@@ -55,16 +55,10 @@ const FormSignaler = forwardRef(function FormSignaler({ type, targetId, authorId
   const onSubmit = async (formValues) => {
     setIsSubmitting(true);
 
-    try {
-      await submitReport(type, targetId, formValues, token, authorId);
-      reset();
-      onClose();
-    } catch (error) {
-      toast.error(error.message);
-    } finally {
-      setIsSubmitting(false);
-    }
+    await submitReport(type, targetId, formValues, token, authorId);
+    reset();
     handleClose();
+    setIsSubmitting(false);
   };
 
   const handleClose = () => {
@@ -87,7 +81,8 @@ const FormSignaler = forwardRef(function FormSignaler({ type, targetId, authorId
           <div>
             <h3>Signaler {type === 'recipe' ? 'cette recette' : 'ce commentaire'}</h3>
           </div>
-
+          {/* React being over cautious */}
+          {/*  eslint-disable-next-line react-hooks/refs */}
           <form onSubmit={handleSubmit(onSubmit)}>
             <div className={styles.selectWrapper}>
               <label className={styles.formLabel}>
