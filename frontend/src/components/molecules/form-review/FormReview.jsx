@@ -54,7 +54,6 @@ const FormReview = forwardRef(function FormReview({ recipeId, onClose }, ref) {
       token
     );
     reset();
-
     handleClose();
     setIsSubmitting(false);
   };

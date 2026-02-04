@@ -1,3 +1,4 @@
+import fetchWithAuth from './apiClient';
 import { API_URL } from './config';
 
 /**
@@ -14,7 +15,7 @@ export const fetchPublishedRecipes = async () => {
     });
 
     if (!response.ok) {
-      const errorData = response.json();
+      const errorData = await response.json();
       throw new Error(errorData.error?.message || 'Erreur lors de la récupération des recettes');
     }
 
@@ -27,6 +28,7 @@ export const fetchPublishedRecipes = async () => {
   }
 };
 
+// eslint-disable-next-line jsdoc/require-jsdoc
 export const fetchRecipeById = async (recipeId) => {
   try {
     const response = await fetch(`${API_URL}/recipes/${recipeId}`, {
@@ -37,7 +39,7 @@ export const fetchRecipeById = async (recipeId) => {
     });
 
     if (!response.ok) {
-      const errorData = response.json();
+      const errorData = await response.json();
       throw new Error(errorData.error?.message || 'Erreur lors de la récupération de la recette');
     }
     const data = await response.json();
@@ -55,25 +57,10 @@ export const fetchRecipeById = async (recipeId) => {
  * @returns {Promise<object>} Array of recipe objects
  */
 export const fetchRecipesByStatus = async (recipeStatus) => {
-  try {
-    const response = await fetch(`${API_URL}/recipes/all?status=${recipeStatus}`, {
-      method: 'GET',
-      headers: {
-        Accept: 'application/json',
-      },
-    });
-
-    if (!response.ok) {
-      const errorData = response.json();
-      throw new Error(errorData.error?.message || 'Erreur lors de la récupération des recettes');
-    }
-    const data = await response.json();
-    return data;
-  } catch (err) {
-    // Log for debugging and rethrow for UI handling
-    console.error('fetchRecipeByStatus error:', err);
-    throw err;
-  }
+  const data = await fetchWithAuth(`${API_URL}/recipes/all?status=${recipeStatus}`, {
+    method: 'GET',
+  });
+  return data;
 };
 
 /**
@@ -82,21 +69,9 @@ export const fetchRecipesByStatus = async (recipeStatus) => {
  * @returns {Promise<object>}
  */
 export const updateRecipeStatus = async (recipeId, status) => {
-  try {
-    const response = await fetch(`${API_URL}/recipes/${recipeId}/status`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status }),
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.error?.message || 'Erreur du changement de statut');
-    }
-    return await response.json();
-  } catch (err) {
-    // Log for debugging and rethrow for UI handling
-    console.error('updateRecipeStatus error:', err);
-    throw err;
-  }
+  const data = await fetchWithAuth(`${API_URL}/recipes/${recipeId}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
+  });
+  return data;
 };

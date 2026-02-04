@@ -90,12 +90,12 @@ const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
         <div className={styles.button}>
           <Button
             onClick={() => {
-              navigate('/update-profile');
+              navigate('/profil-update');
               console.error("Vérifier logique d'accés, route");
             }}
             variant="ghost"
           >
-            Modifier le profile
+            Modifier le profil
           </Button>
         </div>
       </header>

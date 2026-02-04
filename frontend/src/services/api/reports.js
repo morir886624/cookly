@@ -1,6 +1,7 @@
 // frontend/src/services/api/reports.js
 import { toast } from 'react-toastify';
 import { API_URL } from './config';
+import fetchWithAuth from './apiClient';
 
 /**
  * Submit a report for a recipe or comment
@@ -8,11 +9,10 @@ import { API_URL } from './config';
  * @param {string} type - 'recipe' | 'review'
  * @param {number} targetId - recipe ID or review ID
  * @param {object} report - Report with reason and optionnal details
- * @param {string} token  - JWT token for authentication
  * @param {number} authorId  - Author id for ownership check and traceability
  * @returns {Promise<object>}
  */
-const submitReport = async (type, targetId, report, token, authorId) => {
+const submitReport = async (type, targetId, report, authorId) => {
   const endpoint =
     type === 'recipe' ? `/recipes/${targetId}/report` : `/reviews/${targetId}/report`;
 
@@ -21,25 +21,18 @@ const submitReport = async (type, targetId, report, token, authorId) => {
     details: report.details,
     authorId,
   };
-  console.log(payload);
+  try {
+    const data = await fetchWithAuth(`${API_URL}${endpoint}`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
 
-  const response = await fetch(`${API_URL}${endpoint}`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify(payload),
-  });
-
-  if (!response.ok) {
-    const errorData = await response.json();
-    throw new Error(errorData.error?.message || 'Erreur lors du signalement');
+    toast.success('Signalement envoyé avec succès');
+    return data;
+  } catch (error) {
+    toast.error(error.message || 'Erreur lors du signalement');
+    return null;
   }
-
-  const data = await response.json();
-  toast.success('Signalement envoyé avec succès !');
-  return data;
 };
 
 export { submitReport };

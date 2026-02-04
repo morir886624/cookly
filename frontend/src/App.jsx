@@ -16,6 +16,7 @@ import Session from './pages/session/Session';
 import ProtectedRoute from './routes/ProtectedRoute';
 import UserManagement from './pages/user-management/UserManagement';
 import AdministrationPage from './pages/administration-page/AdministrationPage';
+import UpdateProfil from './pages/update-profil/UpdateProfil';
 
 /**
  *Application starting point
@@ -77,14 +78,18 @@ function App() {
               </ProtectedRoute>
             }
           />
-        <Route
-          path='/administration'
-          element={
-            <ProtectedRoute requiredRole="admin">
-              <AdministrationPage />
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/administration"
+            element={
+              <ProtectedRoute requiredRole="admin">
+                <AdministrationPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/my-recipes" element={<MyRecipes />} />
+          <Route path="/favorites" element={<MyFavorites />} />
+          <Route path="/profil-update" element={<UpdateProfil />} />
         </Route>
       </Routes>
       <ToastContainer

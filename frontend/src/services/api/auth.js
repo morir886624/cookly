@@ -1,6 +1,8 @@
 // src/services/auth.js
+import fetchWithAuth from './apiClient';
 import { API_URL } from './config';
 
+// eslint-disable-next-line jsdoc/require-jsdoc
 export const loginUser = async ({ email, password }) => {
   try {
     const response = await fetch(`${API_URL}/auth/login`, {
@@ -27,27 +29,17 @@ export const loginUser = async ({ email, password }) => {
   }
 };
 
+// eslint-disable-next-line jsdoc/require-jsdoc
 export const getMe = async (token) => {
-  try {
-    const response = await fetch(`${API_URL}/auth/me`, {
+  const data = await fetchWithAuth(
+    `${API_URL}/auth/me`,
+    {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    });
-
-    if (!response.ok) {
-      throw new Error(data.error?.message || 'Erreur lors de la récupération des données');
-    }
-
-    const data = await response.json();
-
-    return data;
-  } catch (error) {
-    console.error('getMe error', error);
-    throw error;
-  }
+    },
+    true,
+    token
+  );
+  return data;
 };
 
 /**
@@ -88,10 +80,7 @@ export const register = async ({ email, password }) => {
   }
 };
 
-/**
- * Vérifier l'email - appel backend simple pour afficher le résultat
- * Le backend gère TOUTE la logique de vérification
- */
+// eslint-disable-next-line jsdoc/require-jsdoc
 export const verifyEmailToken = async (token) => {
   try {
     const response = await fetch(`${API_URL}/auth/verify-email?token=${token}`, {
@@ -102,7 +91,8 @@ export const verifyEmailToken = async (token) => {
     });
 
     if (!response.ok) {
-      throw new Error(data.error?.message || "Erreur de vérification d'email");
+      const errorData = await response.json();
+      throw new Error(errorData.error?.message || "Erreur de vérification d'email");
     }
 
     const data = await response.json();
