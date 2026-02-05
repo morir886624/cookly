@@ -30,7 +30,11 @@ const submitReport = async (type, targetId, report, authorId) => {
     toast.success('Signalement envoyé avec succès');
     return data;
   } catch (error) {
-    toast.error(error.message || 'Erreur lors du signalement');
+    // Auth errors: apiClient already showed toast, don't duplicate
+    // Other errors: show toast here
+    if (!error.isAuthError || !error.status) {
+      toast.error(error.message || 'Erreur lors du signalement');
+    }
     return null;
   }
 };

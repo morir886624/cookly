@@ -25,7 +25,7 @@ const HomePage = () => {
   useEffect(() => {
     fetchPublishedRecipes();
     fetchTags();
-    
+
     if (userId) {
       fetchFavorites(userId);
     }
@@ -47,6 +47,7 @@ const HomePage = () => {
     <>
       <Filter tags={tags} selectedFilters={selectedFilters} onFilterChange={handleFilterChange} />
       <div className={styles.heading}>
+        <title>Recettes | Cookly</title>
         <h1>Découvrez nos recettes</h1>
         <p>Batch cooking simplifié : recettes + liste de courses automatique</p>
       </div>

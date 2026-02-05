@@ -196,11 +196,17 @@ const useFormControl = (initialValues, validationSchema = {}) => {
    */
   const isDirty = JSON.stringify(values) !== JSON.stringify(initialValues);
 
+  const dirtyFields = Object.keys(values).reduce((acc, fieldName) => {
+    acc[fieldName] = values[fieldName] !== initialValues[fieldName];
+    return acc;
+  }, {});
+
   return {
     values,
     errors,
     touched,
     isDirty,
+    dirtyFields,
     isValidating,
     handleChange,
     handleBlur,

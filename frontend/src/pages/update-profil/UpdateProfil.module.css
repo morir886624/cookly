@@ -1,14 +1,41 @@
-.divVariant {
-  background-color: var(--color-neutral-200);
-  padding: var(--spacing-4);
-  border-radius: var(--radius-lg);
+.updateProfil {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--spacing-4);
-  margin-bottom: var(--spacing-6);
-  width: 100%;
+  margin-top: var(--spacing-5)
 }
+
+
+.avatar,
+.informations,
+.security,
+.dangerZone {
+  width: 100%;
+  max-width: clamp(320px, 100%, 600px);
+  padding: var(--spacing-4) clamp(var(--spacing-3), 5vw, var(--spacing-8));
+}
+
+
+.informations,
+.security {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.avatar,
+.security {
+  background-color: var(--color-neutral-100);
+}
+
+.core {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: var(--spacing-3);
+}
+
 
 /* Avatar */
 .imageWrapper {
@@ -23,18 +50,22 @@
   box-shadow: var(--shadow-card);
 }
 
-.profilPicture {
+.imageWrapper img {
   width: 100%;
-  height: 100%;
+  max-width: 100%;
   object-fit: cover;
+}
+
+.updateProfil button {
+  margin: 0;
 }
 
 /* Texte + bouton */
 .rightElement {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-2);
+  align-items: flex-start;
+  gap: var(--spacing-3);
   text-align: center;
 }
 
@@ -42,4 +73,22 @@
   font-weight: 600;
   margin: 0;
   color: var(--color-neutral-700);
+}
+
+.buttonWrapper {
+
+  margin: auto;
+  margin-top: var(--spacing-4);
+  display: flex;
+  justify-content: center;
+  gap: var(--spacing-3);
+}
+
+.dangerZone {
+  margin-top: var(--spacing-8);
+  background-color: var(--color-error-100);
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  align-items: center;
 }

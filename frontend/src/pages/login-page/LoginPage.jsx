@@ -5,7 +5,7 @@ import useLoginStore from '@/stores/loginStore';
 import { useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import FormGroup from '@/components/molecules/form-group/FormGroup';
-import { minLength, required, email } from '@/utils/validators';
+import { minLength, required, emailCheck } from '@/utils/validators';
 import useFormControl from '@/hooks/useFormControl';
 import { register } from '@/services/api';
 
@@ -24,7 +24,7 @@ const LoginPage = () => {
   const navigate = useNavigate();
 
   const loginSchema = {
-    email: [required('Email requis'), email()],
+    email: [required('Email requis'), emailCheck()],
     // TODO: set minLenght to 12 for prod, and cpaital letter and number
     password: [required('Mot de passe requis'), minLength(3)],
   };
@@ -52,7 +52,6 @@ const LoginPage = () => {
 
   // eslint-disable-next-line jsdoc/require-jsdoc
   const handleLoginSubmit = (formValues) => {
-    console.log('Form values:', formValues);
     login(formValues);
   };
 
@@ -74,6 +73,7 @@ const LoginPage = () => {
 
   return (
     <div className={styles.loginpage}>
+      <title>Connexion | Cookly</title>
       <h1>Connexion</h1>
       <form className={styles.loginForm} onSubmit={handleSubmit(handleLoginSubmit)}>
         <FormGroup
