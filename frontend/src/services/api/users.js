@@ -1,3 +1,4 @@
+import { toast } from 'react-toastify';
 import fetchWithAuth from './apiClient';
 import { API_URL } from './config';
 
@@ -54,4 +55,60 @@ export const removeFavorite = async (userId, recipeId) => {
     method: 'DELETE',
   });
   return true;
+};
+
+/* ------------------------------------------------------------- */
+/*                       PROFILE CHANGES                          */
+/* ------------------------------------------------------------- */
+
+// eslint-disable-next-line jsdoc/require-jsdoc
+export const updateUserProfile = async (userId, { username, email }) => {
+  try {
+    const data = await fetchWithAuth(`${API_URL}/users/${userId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        ...(username && { username }),
+        ...(email && { email }),
+      }),
+    });
+    toast.success('Profil mis à jour');
+    return data;
+  } catch (error) {
+    if (!error.isAuthError || !error.status) {
+      toast.error(error.message || 'Erreur lors du signalement');
+    }
+  }
+};
+
+// eslint-disable-next-line jsdoc/require-jsdoc
+export const updateUserPassword = async (userId, { oldPassword, newPassword }) => {
+  try {
+    const data = await fetchWithAuth(`${API_URL}/users/${userId}/password`, {
+      method: 'PUT',
+      body: JSON.stringify({ oldPassword, newPassword }),
+    });
+    toast.success(
+      'Modification prise en compte, un e-mail vous à été envpoyé pour confirmer votre identité',
+      { autoClose: false }
+    );
+    return data;
+  } catch (error) {
+    if (!error.isAuthError || !error.status) {
+      toast.error(error.message || 'Erreur lors du signalement');
+    }
+  }
+};
+
+// eslint-disable-next-line jsdoc/require-jsdoc
+export const uploadUserAvatar = async (userId, file) => {
+  const formData = new FormData();
+  formData.append('avatar', file);
+
+  const data = await fetchWithAuth(`${API_URL}/users/${userId}/avatar`, {
+    method: 'PUT',
+    body: formData,
+  });
+  toast.success('Photo mise à jour');
+
+  return data;
 };

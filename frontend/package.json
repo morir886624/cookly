@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "fix": "^0.0.6",
     "lucide-react": "^0.562.0",
     "luxon": "^3.7.2",
     "react": "^19.2.0",

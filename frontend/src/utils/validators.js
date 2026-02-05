@@ -45,7 +45,7 @@ const required = (message = 'Ce champ est requis') => {
  * validator('invalid-email') // returns error message
  * validator('test@mail.com') // returns null
  */
-const email = (message = 'Format email invalide') => {
+const emailCheck = (message = 'Format email invalide') => {
   return (value) => {
     if (!value) return null;
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -109,4 +109,4 @@ const passwordStrength = (
   };
 };
 
-export { required, email, minLength, maxLength, passwordStrength };
+export { required, emailCheck, minLength, maxLength, passwordStrength };

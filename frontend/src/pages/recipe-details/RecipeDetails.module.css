@@ -148,14 +148,23 @@
 
 @media screen and (min-width: 768px) {
   .sectionHero {
+    margin-top: 0;
     background-color: var(--color-neutral-100);
   }
 
   .imageHero {
     position: relative;
+
+    overflow: hidden;
   }
 
   .imageHero img {
+    border-top-left-radius: var(--radius-lg);
+    border-top-right-radius: var(--radius-lg);
     margin: auto;
+    max-width: 680px;
+    box-shadow: var(--shadow-card);
+    object-position: center;
+    object-fit: cover;
   }
 }

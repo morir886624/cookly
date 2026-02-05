@@ -15,17 +15,20 @@ const fetchWithAuth = async (url, options = {}, requiresAuth = true, tokenOverri
 
   // If auth required but no token, throw error
   if (requiresAuth && !token) {
-    const error = new Error('Vous devez être connectés');
+    const error = new Error('Vous devez être connectés pour réaliser cette action');
     error.isAuthError = true;
     throw error;
   }
 
   // Prepare headers
   const headers = {
-    'Content-Type': 'application/json',
     Accept: 'application/json',
     ...options.headers,
   };
+
+  if (!(options.body instanceof FormData)) {
+    headers['Content-type'] = 'application/json';
+  }
 
   if (token) {
     headers.Authorization = `Bearer ${token}`;
