@@ -106,7 +106,7 @@ Ce document regroupe les documents concernant la modélisation statique. C'est �
 **Notes :**
 - `is_active` : Utilisé pour la déactivation volontaire par l'utilisateur (pause de compte). Les admins n'utilisent pas ce champ, ils utilisent les champs de ban.
 - `banned_at` : Date du bannissement par un admin. Combinée avec `ban_until` pour déterminer si l'utilisateur est actuellement banni.
-- `ban_until` : NULL = bannissement permanent, une date = bannissement temporaire (débannissement automatique possible après expiration).
+- `ban_until` : NULL = bannissement permanent, une date = bannissement temporaire (rétablissement automatique possible après expiration).
 - `ban_reason` : Stocké pour audit et notification à l'utilisateur.
 - `marked_for_deletion_at` : Initialisée lors d'une demande de suppression de compte (RGPD). La suppression définitive intervient 30 jours après cette date.
 - `anonymized` : Flag indiquant que les données personnelles ont été anonymisées. Les recettes et avis restent visibles avec la mention "Utilisateur supprimé".

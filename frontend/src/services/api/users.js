@@ -58,7 +58,7 @@ export const removeFavorite = async (userId, recipeId) => {
 };
 
 /* ------------------------------------------------------------- */
-/*                       PROFILE CHANGES                          */
+/*                       PROFILE CHANGES                         */
 /* ------------------------------------------------------------- */
 
 // eslint-disable-next-line jsdoc/require-jsdoc
@@ -113,6 +113,10 @@ export const uploadUserAvatar = async (userId, file) => {
   return data;
 };
 
+/* ------------------------------------------------------------- */
+/*                         DELETE ACCOUNT                        */
+/* ------------------------------------------------------------- */
+
 // eslint-disable-next-line jsdoc/require-jsdoc
 export const deleteAccount = async (userId, confirmPassword) => {
   try {
@@ -121,7 +125,7 @@ export const deleteAccount = async (userId, confirmPassword) => {
       body: JSON.stringify({ confirmPassword }),
     });
     toast.success(
-      'Compte marqué pour suppression. Vous pouvez annuler cette action en vous reconnectant et en acédant à la page "Profil" dans les 30 prochains jours',
+      "'Compte supprimé. Contacter nous si vous pensez avoir fait une erreur c'est sans doute le cas :'(",
       { autoClose: false }
     );
     return true;
@@ -129,5 +133,45 @@ export const deleteAccount = async (userId, confirmPassword) => {
     if (!error.isAuthError || !error.status) {
       toast.error(error.message || 'Erreur lors de la suppression de compte.');
     }
+  }
+};
+
+/* ------------------------------------------------------------- */
+/*                         BAN/UNBAN                      */
+/* ------------------------------------------------------------- */
+/**
+ * Ban a user (admin only)
+ * @param {number} userId - User ID to ban
+ * @param {string} reason - Reason for ban
+ * @param {string} until - Ban end date (ISO string)
+ * @returns {Promise<object>} Banned user info
+ */
+export const banUser = async (userId, reason, until) => {
+  try {
+    const data = await fetchWithAuth(`${API_URL}/users/${userId}/ban`, {
+      method: 'PATCH',
+      body: JSON.stringify({ reason, until }),
+    });
+    toast.success('Utilisateur banni');
+    return data;
+  } catch (error) {
+    toast.error(error || 'Erreur lors du bannissement');
+  }
+};
+
+/**
+ * Unban a user (admin only)
+ * @param {number} userId - User ID to unban
+ * @returns {Promise<object>} Unbanned user info
+ */
+export const unbanUser = async (userId) => {
+  try {
+    const data = await fetchWithAuth(`${API_URL}/users/${userId}/unban`, {
+      method: 'PATCH',
+    });
+    toast.success('Utilisateur rétabli');
+    return data;
+  } catch (error) {
+    toast.error(error || 'Erreur lors du rétablissement');
   }
 };

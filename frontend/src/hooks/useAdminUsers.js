@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { fetchAllUsers, updateUserRole } from '../services/api';
+import { useCallback, useEffect, useState } from 'react';
+import { fetchAllUsers } from '../services/api';
 import { toast } from 'react-toastify';
 import { roleTranslate } from '@/utils/translation';
 
@@ -11,22 +11,22 @@ const useAdminUsers = () => {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  useEffect(() => {
-    const loadUsers = async () => {
-      setLoading(true);
-      try {
-        const data = await fetchAllUsers();
-        console.log(data);
 
-        setUsers(data.users);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadUsers();
+  const loadUsers = useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await fetchAllUsers();
+      setUsers(data.users);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    loadUsers();
+  }, [loadUsers]);
 
   /**
    * Update user role in local state
@@ -43,11 +43,35 @@ const useAdminUsers = () => {
       setError(err.message);
     }
   };
+  /**
+   * Update user ban status in local state (optimistic update)
+   * @param {number} userId - User ID
+   * @param {boolean} isBanned - New ban status
+   * @param {object} banInfo - { banUntil, banReason } or null
+   */
+  const updateBanStatus = (userId, isBanned, banInfo = null) => {
+    setUsers((prev) =>
+      prev.map((u) =>
+        u.id === userId
+          ? {
+              ...u,
+              isBanned,
+              bannedAt: isBanned ? new Date().toISOString() : null,
+              banUntil: banInfo?.banUntil || null,
+              banReason: banInfo?.banReason || null,
+            }
+          : u
+      )
+    );
+  };
+
   return {
     users,
     loading,
     error,
     updateRole,
+    updateBanStatus,
+    refetch: loadUsers,
   };
 };
 

@@ -132,7 +132,7 @@
 
 .danger:disabled {
   background-color: transparent;
-  border-color: var(--color-neutral-300);
-  color: var(--color-neutral-600);
+  border-color: var(--color-neutral-200);
+  color: var(--color-neutral-300);
   pointer-events: none;
 }

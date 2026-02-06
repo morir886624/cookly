@@ -22,8 +22,10 @@ export const USER_ACTIONS_BY_ROLE = {
   admin: ['Suspendre'],
 };
 
+export const BANNED_USER_ACTIONS = ['Rétablir'];
+
 export const ADMINISTRATION_ACTIONS = {
   recipePending: ['Voir la recette', 'Valider', 'Refuser'],
   recipeHidden: ['Voir la recette', 'Rétablir', 'Supprimer'],
   review: ['Voir le contexte', 'Rétablir', 'Supprimer'],
-}
+};

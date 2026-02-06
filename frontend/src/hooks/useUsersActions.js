@@ -1,18 +1,40 @@
-import { updateUserRole } from '../services/api';
+import { useState } from 'react';
+import { banUser, unbanUser, updateUserRole } from '../services/api';
 
 /**
- * Hook for handling user management actions
- * @param {string} context - Context (e.g., 'users')
- * @param {Function} onRoleUpdate - Callback(userId, newRole) after API success
- * @returns {object} { handleUsersActions }
- */
-const useUsersActions = (context, onRoleUpdate) => {
+   * Hook for handling user management actions
+   * @param {string} context - Context (e.g., 'users')
+   * @param {Function} onRoleUpdate - Callback(userId, newRole) after API success
+   * @returns {object} { handleUsersActions, banModal, openBanModal, closeBanModal,
+  handleBanSubmit }
+   */
+const useUsersActions = (context, onRoleUpdate, onBanUpdate) => {
+  // Modal state (in UserManagement.jsx)
+  const [banModal, setBanModal] = useState({ type: null, user: null });
+
+  const openBanModal = (type, user) => {
+    setBanModal({ type, user });
+  };
+
+  const closeBanModal = () => {
+    setBanModal({ type: null, user: null });
+  };
+
+  const handleBanSubmit = async (userId, reason, until) => {
+    await banUser(userId, reason, until);
+    if (onBanUpdate) {
+      onBanUpdate(userId, true, { banUntil: until, banReason: reason });
+    }
+    closeBanModal();
+  };
+
   /**
    * Handle user action and call API
    * @param {string} actionLabel - Action name from UI
    * @param {number} userId - User ID to act on
+   * @param {object} user - Full user object (for modal)
    */
-  const handleUsersActions = (actionLabel, userId) => {
+  const handleUsersActions = (actionLabel, userId, user) => {
     if (context === 'users') {
       switch (actionLabel) {
         case 'Promouvoir admin':
@@ -29,12 +51,16 @@ const useUsersActions = (context, onRoleUpdate) => {
           if (onRoleUpdate) onRoleUpdate(userId, 'user');
           break;
         case 'Suspendre':
-          console.log('Suspendre' + userId);
-
+          openBanModal('suspend', user);
           break;
         case 'Bannir définitivement':
-          console.log('Bannir' + userId);
-
+          openBanModal('ban', user);
+          break;
+        case 'Rétablir':
+          unbanUser(userId);
+          if (onBanUpdate) {
+            onBanUpdate(userId, false);
+          }
           break;
         default:
           console.warn(`Action ${actionLabel} not implemented`);
@@ -44,6 +70,9 @@ const useUsersActions = (context, onRoleUpdate) => {
   };
   return {
     handleUsersActions,
+    banModal,
+    closeBanModal,
+    handleBanSubmit,
   };
 };
 

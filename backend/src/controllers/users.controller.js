@@ -1,4 +1,10 @@
-import { findAllUsers, updateUserRole, deleteAccountService } from '../services/users.service.js';
+import {
+  findAllUsers,
+  updateUserRole,
+  deleteAccountService,
+  banUserService,
+  unbanUserService,
+} from '../services/users.service.js';
 import { ForbiddenError, ValidationError } from '../utils/errors.js';
 
 import { fetchUserFavorites, addFavorites, removeFavorites } from '../services/users.service.js';
@@ -107,6 +113,46 @@ const deleteAccount = async (req, res) => {
   res.sendStatus(204);
 };
 
+/* ---------------------- BAN/UNBAN ---------------------- */
+
+/**
+ * PATCH /api/users/:id/ban
+ * Ban a user (admin only)
+ * Request body: { reason: string, until: string (ISO date) }
+ */
+const banUserHandler = async (req, res) => {
+  const userId = parseInt(req.params.id);
+  if (isNaN(userId)) {
+    throw new ValidationError('ID utilisateur invalide');
+  }
+
+  const { reason, until } = req.body;
+  const result = await banUserService(userId, reason, until);
+
+  return res.status(200).json({
+    message: 'Utilisateur banni',
+    user: result,
+  });
+};
+
+/**
+ * PATCH /api/users/:id/unban
+ * Remove ban from a user (admin only - enforced by middleware)
+ */
+const unbanUserHandler = async (req, res) => {
+  const userId = parseInt(req.params.id);
+  if (isNaN(userId)) {
+    throw new ValidationError('ID utilisateur invalide');
+  }
+
+  const result = await unbanUserService(userId);
+
+  return res.status(200).json({
+    message: 'Utilisateur rétabli',
+    user: result,
+  });
+};
+
 export {
   getAllUsers,
   updateUserRoleHandler,
@@ -114,4 +160,6 @@ export {
   addFavorite,
   removeFavorite,
   deleteAccount,
+  unbanUserHandler,
+  banUserHandler,
 };
