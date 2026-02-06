@@ -68,7 +68,7 @@ const fetchWithAuth = async (url, options = {}, requiresAuth = true, tokenOverri
       error.isAuthError = false;
       throw error;
     }
-
+    if (response.status === 204) return null;
     // Parse and return successful message
     return await response.json();
   } catch (error) {

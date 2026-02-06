@@ -16,6 +16,8 @@ const findPublishedRecipes = async () => {
         select: {
           user_id: true,
           pseudonyme: true,
+          anonymized: true,
+          marked_for_deletion_at: true,
         },
       },
     },
@@ -40,6 +42,8 @@ const findRecipesByStatus = async (statuses) => {
         select: {
           user_id: true,
           pseudonyme: true,
+          anonymized: true,
+          marked_for_deletion_at: true,
         },
       },
     },
@@ -71,6 +75,8 @@ const findRecipeById = async (recipeId) => {
         select: {
           user_id: true,
           pseudonyme: true,
+          anonymized: true,
+          marked_for_deletion_at: true,
         },
       },
     },
@@ -84,23 +90,23 @@ const findRecipeById = async (recipeId) => {
  */
 const updateStatus = async (recipeId, statusLabel) => {
   const status = await prisma.status.findFirst({
-    where : {
-      label: statusLabel
-    }
+    where: {
+      label: statusLabel,
+    },
   });
   if (!status) {
     throw {
       code: 'STATUS_NOT_FOUND',
       message: `Statut "${statusLabel}" introuvable`,
-      status: 400
-    }
+      status: 400,
+    };
   }
   return prisma.recipes.update({
-    where : { recipe_id: recipeId},
-    data: { status_id: status.status_id},
-    include: {status: true}
-  })
-}
+    where: { recipe_id: recipeId },
+    data: { status_id: status.status_id },
+    include: { status: true },
+  });
+};
 
 /**
    * Find all reviews for a recipe
@@ -116,7 +122,8 @@ const findReviewsByRecipeId = async (recipeId) => {
         select: {
           user_id: true,
           pseudonyme: true,
-          name: true,
+          anonymized: true,
+          marked_for_deletion_at: true,
         },
       },
     },
@@ -162,7 +169,7 @@ const createRecipeReport = async (recipeId, userId, reason, details, authorId) =
 export {
   findPublishedRecipes,
   findRecipeById,
-  findRecipesByStatus, 
+  findRecipesByStatus,
   findReviewsByRecipeId,
   createRecipeReport,
   updateStatus,

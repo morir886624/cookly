@@ -1,12 +1,7 @@
-import { findAllUsers, updateUserRole } from '../services/users.service.js';
-import { ValidationError } from '../utils/errors.js';
+import { findAllUsers, updateUserRole, deleteAccountService } from '../services/users.service.js';
+import { ForbiddenError, ValidationError } from '../utils/errors.js';
 
-import {
-  fetchUserFavorites, 
-  addFavorites, 
-  removeFavorites
- } from "../services/users.service.js";
-
+import { fetchUserFavorites, addFavorites, removeFavorites } from '../services/users.service.js';
 
 /**
  * GET /api/admin/users
@@ -45,8 +40,6 @@ const updateUserRoleHandler = async (req, res) => {
   });
 };
 
-
-
 /**
  * GET /users/:id/favorites
  */
@@ -55,7 +48,7 @@ const getFavorites = async (req, res) => {
 
   // Vérification des paramètres
   if (!id || isNaN(id)) {
-    throw new ValidationError("ID utilisateur invalide");
+    throw new ValidationError('ID utilisateur invalide');
   }
 
   // Appel du service
@@ -68,12 +61,12 @@ const getFavorites = async (req, res) => {
 /**
  * POST /users/:id/favorites
  */
- const addFavorite = async (req, res) => {
+const addFavorite = async (req, res) => {
   const { id } = req.params;
   const { recipeId } = req.body;
 
   if (!recipeId || isNaN(recipeId)) {
-    throw new ValidationError("recipeId requis et doit être un nombre");
+    throw new ValidationError('recipeId requis et doit être un nombre');
   }
 
   // Appel du service
@@ -87,11 +80,11 @@ const getFavorites = async (req, res) => {
  * DELETE /users/:id/favorites/:recipeId
  * Supprime une recette des favoris de l'utilisateur
  */
- const removeFavorite = async (req, res) => {
+const removeFavorite = async (req, res) => {
   const { id, recipeId } = req.params;
 
   if (!recipeId || isNaN(recipeId)) {
-    throw new ValidationError("recipeId requis et doit être un nombre");
+    throw new ValidationError('recipeId requis et doit être un nombre');
   }
 
   // Appel du service
@@ -101,9 +94,24 @@ const getFavorites = async (req, res) => {
   res.sendStatus(204);
 };
 
-export { 
-  getAllUsers, 
+/* ---------------------- ACCOUNT DELETION ---------------------- */
+
+const deleteAccount = async (req, res) => {
+  const userId = parseInt(req.params.id);
+
+  if (req.user.user_id !== userId && req.user.role !== 'admin')
+    throw new ForbiddenError('Vous ne pouvez supprimer que votre propre compte');
+  const { confirmPassword } = req.body;
+  await deleteAccountService(userId, confirmPassword);
+
+  res.sendStatus(204);
+};
+
+export {
+  getAllUsers,
   updateUserRoleHandler,
-  getFavorites, 
-  addFavorite, 
-  removeFavorite };
+  getFavorites,
+  addFavorite,
+  removeFavorite,
+  deleteAccount,
+};

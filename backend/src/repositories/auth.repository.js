@@ -5,7 +5,7 @@ const findByEmail = async (email) =>
     include: { roles: true },
   });
 
-const findById = async (userId) =>
+const findByIdWithPassword = async (userId) =>
   prisma.users.findUnique({
     where: { user_id: userId },
     include: { roles: true },
@@ -26,7 +26,7 @@ const updateEmailVerificationToken = async (userId, token, expiresAt) =>
     },
     include: { roles: true },
   });
-prisma.us;
+
 const verifyEmailByToken = async (userId) =>
   prisma.users.update({
     where: { user_id: userId },
@@ -38,4 +38,10 @@ const verifyEmailByToken = async (userId) =>
     include: { roles: true },
   });
 
-export { findByEmail, findById, createUser, updateEmailVerificationToken, verifyEmailByToken };
+export {
+  findByEmail,
+  findByIdWithPassword,
+  createUser,
+  updateEmailVerificationToken,
+  verifyEmailByToken,
+};
