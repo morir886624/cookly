@@ -1,5 +1,7 @@
 import { prisma } from '../config/database.js';
 
+/* ---------------------- BASE ---------------------- */
+
 /**
  * Fetch all users with role info, omit sensitive data
  */
@@ -56,11 +58,11 @@ const findUserFavorites = async (userId) => {
   const favorites = await prisma.user_favorites.findMany({
     where: { user_id: Number(userId) },
     include: {
-      recipes: true, 
+      recipes: true,
     },
   });
 
-  return favorites.map(f => f.recipes); 
+  return favorites.map((f) => f.recipes);
 };
 
 /**
@@ -91,17 +93,29 @@ const removeFavoriteFromUser = async (userId, recipeId) => {
     });
   } catch (err) {
     // If the record doesn't exist, just ignore
-    if (err.code === 'P2025') return null; 
+    if (err.code === 'P2025') return null;
     throw err;
   }
 };
 
+/* ---------------------- ACCOUNT DELETION ---------------------- */
 
-export { 
-  fetchAll, 
-  updateRole, 
-  findById, 
-  findUserFavorites, 
-  addFavoriteToUser, 
-  removeFavoriteFromUser 
+const markedForDeletion = async (userId) =>
+  prisma.users.update({
+    where: { user_id: userId },
+    data: {
+      marked_for_deletion_at: new Date(),
+      anonymized: true,
+      updated_at: new Date(),
+    },
+  });
+
+export {
+  fetchAll,
+  updateRole,
+  findById,
+  findUserFavorites,
+  addFavoriteToUser,
+  removeFavoriteFromUser,
+  markedForDeletion,
 };

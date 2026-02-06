@@ -60,7 +60,7 @@ const RecipeDetails = () => {
   const tags = useRecipeStore((s) => s.tags);
 
   // ---------------------- Auth Store ----------------------
-  const { user } = useLoginStore();
+  const user = useLoginStore((s) => s.user);
   const userId = user?.userId;
 
   // ---------------------- Favorite Store ----------------------
@@ -104,6 +104,8 @@ const RecipeDetails = () => {
             ? tags.filter((t) => recipe.tagIds.includes(t.id))
             : [];
         setRecipe(recipe);
+        console.log(recipe);
+
         setRecipeTags(recipeTags);
       } catch (error) {
         setError(error.message);

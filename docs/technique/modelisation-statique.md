@@ -12,7 +12,7 @@ footer: Modélisation statique - Projet CDA - Page ${pageNo} / ${totalPages}
 ---
 
 **Date de création :** 11/01/2026 - V. KOCHER
-**Date de modification :** 11/01/2026 - V. KOCHER
+**Date de modification :** 05/02/2026 - T. KARCHER
 **Matière :** Documentation
 
 ---
@@ -45,7 +45,7 @@ Ce document regroupe les documents concernant la modélisation statique. C'est �
 | status_id | SERIAL      | PRIMARY KEY | Identifiant unique |
 | label     | VARCHAR(50) | NOT NULL    | Libellé du statut  |
 
-**Valeurs :** draft, pending_validation, published, masked
+**Valeurs :** draft, pending, published, hidden
 
 #### 2.1.3 Categories
 
@@ -72,7 +72,9 @@ Ce document regroupe les documents concernant la modélisation statique. C'est �
 | role_id  | SERIAL      | PRIMARY KEY | Identifiant unique |
 | label    | VARCHAR(50) | NOT NULL    | Libellé du rôle    |
 
-**Valeurs :** visitor, user, moderator, admin
+**Valeurs en BDD :** user, moderator, admin
+
+**Note :** Le rôle "visitor" n'est pas stocké en base (utilisateur non authentifié). C'est un niveau de permission appliqué côté application pour les utilisateurs non connectés.
 
 <div style="page-break-after:always"></div>
 
@@ -80,18 +82,34 @@ Ce document regroupe les documents concernant la modélisation statique. C'est �
 
 #### 2.2.1 Users
 
-| Attribut      | Type         | Contraintes               | Description           |
-| ------------- | ------------ | ------------------------- | --------------------- |
-| user_id       | SERIAL       | PRIMARY KEY               | Identifiant unique    |
-| name          | VARCHAR(50)  | NOT NULL                  | Nom                   |
-| surname       | VARCHAR(50)  | NOT NULL                  | Prénom                |
-| pseudonyme    | VARCHAR(50)  | NOT NULL, UNIQUE          | Pseudonyme            |
-| email         | VARCHAR(50)  | NOT NULL, UNIQUE          | Email                 |
-| password_hash | VARCHAR(255) | NOT NULL                  | Hash du mot de passe  |
-| is_active     | BOOLEAN      | DEFAULT TRUE              | Compte actif          |
-| created_at    | TIMESTAMP    | DEFAULT CURRENT_TIMESTAMP | Date de création      |
-| updated_at    | TIMESTAMP    | DEFAULT CURRENT_TIMESTAMP | Date de modification  |
-| role_id       | INTEGER      | NOT NULL, FK → Roles      | Rôle de l'utilisateur |
+| Attribut                | Type         | Contraintes               | Description                                          |
+| ----------------------- | ------------ | ------------------------- | ---------------------------------------------------- |
+| user_id                 | SERIAL       | PRIMARY KEY               | Identifiant unique                                   |
+| name                    | VARCHAR(50)  | NOT NULL                  | Nom                                                  |
+| surname                 | VARCHAR(50)  | NOT NULL                  | Prénom                                               |
+| pseudonyme              | VARCHAR(50)  | NOT NULL, UNIQUE          | Pseudonyme                                           |
+| email                   | VARCHAR(50)  | NOT NULL, UNIQUE          | Email                                                |
+| password_hash           | VARCHAR(255) | NOT NULL                  | Hash du mot de passe                                 |
+| is_active               | BOOLEAN      | DEFAULT TRUE              | Compte actif (suspension/déactivation utilisateur)  |
+| created_at              | TIMESTAMP    | DEFAULT CURRENT_TIMESTAMP | Date de création                                     |
+| updated_at              | TIMESTAMP    | DEFAULT CURRENT_TIMESTAMP | Date de modification                                 |
+| banned_at               | TIMESTAMP    | NULL                      | Date du bannissement (admin uniquement)              |
+| ban_until               | TIMESTAMP    | NULL                      | Date d'expiration du ban (NULL = permanent)          |
+| ban_reason              | TEXT         | NULL                      | Motif du bannissement                                |
+| marked_for_deletion_at  | TIMESTAMP    | NULL                      | Date de marque pour suppression (RGPD, 30 jours)    |
+| anonymized              | BOOLEAN      | DEFAULT FALSE             | Données anonymisées (pseudonyme → "Utilisateur supprimé") |
+| email_verified          | BOOLEAN      | DEFAULT FALSE             | Email vérifié via lien de confirmation               |
+| email_verify_token      | VARCHAR(255) | NULL                      | Token temporaire pour vérification d'email           |
+| email_verify_expires    | TIMESTAMP    | NULL                      | Expiration du token de vérification                  |
+| role_id                 | INTEGER      | NOT NULL, FK → Roles      | Rôle de l'utilisateur                                |
+
+**Notes :**
+- `is_active` : Utilisé pour la déactivation volontaire par l'utilisateur (pause de compte). Les admins n'utilisent pas ce champ, ils utilisent les champs de ban.
+- `banned_at` : Date du bannissement par un admin. Combinée avec `ban_until` pour déterminer si l'utilisateur est actuellement banni.
+- `ban_until` : NULL = bannissement permanent, une date = bannissement temporaire (débannissement automatique possible après expiration).
+- `ban_reason` : Stocké pour audit et notification à l'utilisateur.
+- `marked_for_deletion_at` : Initialisée lors d'une demande de suppression de compte (RGPD). La suppression définitive intervient 30 jours après cette date.
+- `anonymized` : Flag indiquant que les données personnelles ont été anonymisées. Les recettes et avis restent visibles avec la mention "Utilisateur supprimé".
 
 #### 2.2.2 User_preferences
 
@@ -201,21 +219,23 @@ Ce document regroupe les documents concernant la modélisation statique. C'est �
 
 #### 2.5.2 Recipe_reports
 
-| Attribut   | Type      | Contraintes               | Description           |
-| ---------- | --------- | ------------------------- | --------------------- |
-| recipe_id  | INTEGER   | PRIMARY KEY, FK → Recipes | Recette signalée      |
-| user_id    | INTEGER   | PRIMARY KEY, FK → Users   | Auteur du signalement |
-| reason     | TEXT      | NOT NULL                  | Motif du signalement  |
-| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date du signalement   |
+| Attribut   | Type      | Contraintes               | Description                    |
+| ---------- | --------- | ------------------------- | ------------------------------ |
+| recipe_id  | INTEGER   | PRIMARY KEY, FK → Recipes | Recette signalée               |
+| user_id    | INTEGER   | PRIMARY KEY, FK → Users   | Auteur du signalement          |
+| reason     | TEXT      | NOT NULL                  | Motif du signalement           |
+| details    | TEXT      |                           | Détails supplémentaires (optionnel) |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date du signalement            |
 
 #### 2.5.3 Review_reports
 
-| Attribut   | Type      | Contraintes               | Description           |
-| ---------- | --------- | ------------------------- | --------------------- |
-| reviews_id | INTEGER   | PRIMARY KEY, FK → Reviews | Commentaire signalé   |
-| user_id    | INTEGER   | PRIMARY KEY, FK → Users   | Auteur du signalement |
-| reason     | TEXT      | NOT NULL                  | Motif du signalement  |
-| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date du signalement   |
+| Attribut   | Type      | Contraintes               | Description                    |
+| ---------- | --------- | ------------------------- | ------------------------------ |
+| reviews_id | INTEGER   | PRIMARY KEY, FK → Reviews | Commentaire signalé            |
+| user_id    | INTEGER   | PRIMARY KEY, FK → Users   | Auteur du signalement          |
+| reason     | TEXT      | NOT NULL                  | Motif du signalement           |
+| details    | TEXT      |                           | Détails supplémentaires (optionnel) |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date du signalement            |
 
 <div style="page-break-after:always"></div>
 

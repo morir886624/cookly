@@ -33,6 +33,9 @@ import useReviewStore from '@/stores/reviewStore';
  * @returns {JSX.Element} Review submission modal
  */
 const FormReview = forwardRef(function FormReview({ recipeId, onClose }, ref) {
+  // FIXME: Optimistic review display shows generic review card,
+  // it should generate authorId as connected user to enable ownership check
+
   const validationSchema = { comment: [maxLength(1000, 'Maximum 1000 caractères')] };
   const token = useLoginStore((s) => s.token);
   const { addReview } = useReviewStore();
@@ -67,14 +70,14 @@ const FormReview = forwardRef(function FormReview({ recipeId, onClose }, ref) {
 
   // eslint-disable-next-line jsdoc/require-jsdoc
   const handleBackdropClick = (e) => {
-    if (e.target === ref?.current) {
+    if (e.target === ref?.current && e.button === 0) {
       handleClose();
     }
   };
 
   return (
     <div className={styles.formReview}>
-      <dialog ref={ref} onClick={handleBackdropClick}>
+      <dialog ref={ref} onMouseDown={handleBackdropClick}>
         <div className={styles.reviewTitle}>
           <h3>Donnez votre avis</h3>
         </div>

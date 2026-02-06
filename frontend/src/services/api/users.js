@@ -112,3 +112,22 @@ export const uploadUserAvatar = async (userId, file) => {
 
   return data;
 };
+
+// eslint-disable-next-line jsdoc/require-jsdoc
+export const deleteAccount = async (userId, confirmPassword) => {
+  try {
+    await fetchWithAuth(`${API_URL}/users/${userId}`, {
+      method: 'DELETE',
+      body: JSON.stringify({ confirmPassword }),
+    });
+    toast.success(
+      'Compte marqué pour suppression. Vous pouvez annuler cette action en vous reconnectant et en acédant à la page "Profil" dans les 30 prochains jours',
+      { autoClose: false }
+    );
+    return true;
+  } catch (error) {
+    if (!error.isAuthError || !error.status) {
+      toast.error(error.message || 'Erreur lors de la suppression de compte.');
+    }
+  }
+};

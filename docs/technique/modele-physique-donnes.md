@@ -47,6 +47,11 @@ CREATE TABLE Users(
    is_active BOOLEAN DEFAULT TRUE,
    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+   banned_at TIMESTAMP,
+   ban_until TIMESTAMP,
+   ban_reason TEXT,
+   marked_for_deletion_at TIMESTAMP,
+   anonymized BOOLEAN DEFAULT FALSE,
    role_id INTEGER NOT NULL,
    PRIMARY KEY(user_id),
    UNIQUE(pseudonyme),
@@ -89,11 +94,11 @@ CREATE TABLE Recipes(
    is_official BOOLEAN DEFAULT FALSE,
    is_sponsored BOOLEAN DEFAULT FALSE,
    parent_recipe_id INTEGER,
-   author_id INTEGER NOT NULL,
+   user_id INTEGER NOT NULL, -- Utilisateur auteur de la recette (FK → Users)
    status_id INTEGER NOT NULL,
    PRIMARY KEY(recipe_id),
    FOREIGN KEY(parent_recipe_id) REFERENCES Recipes(recipe_id),
-   FOREIGN KEY(author_id) REFERENCES Users(user_id),
+   FOREIGN KEY(user_id) REFERENCES Users(user_id),
    FOREIGN KEY(status_id) REFERENCES Status(status_id)
 );
 

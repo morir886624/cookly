@@ -112,3 +112,27 @@
   color: var(--color-neutral-600);
   pointer-events: none;
 }
+
+.danger {
+  background-color: transparent;
+  border-color: var(--color-error-500);
+  color: var(--color-error-500);
+}
+
+.danger:hover {
+  background-color: var(--color-error-500);
+  color: var(--color-neutral-050);
+}
+
+.danger:active {
+  background-color: var(--color-primary-200);
+  border-color: var(--color-error-500);
+  color: var(--color-error-500);
+}
+
+.danger:disabled {
+  background-color: transparent;
+  border-color: var(--color-neutral-300);
+  color: var(--color-neutral-600);
+  pointer-events: none;
+}

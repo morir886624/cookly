@@ -1,6 +1,6 @@
 import {
   findByEmail,
-  findById,
+  findByIdWithPassword,
   createUser,
   updateEmailVerificationToken,
   verifyEmailByToken,
@@ -36,6 +36,22 @@ const loginService = async (email, password) => {
     throw new UnauthorizedError('Email ou mot de passe incorrect');
   }
 
+  if (user.anonymized) {
+    // Check if 30 days have passed since deletion request
+    if (user.marked_for_deletion_at) {
+      const deletionDate = new Date(user.marked_for_deletion_at);
+      const thirtyDaysLater = new Date(deletionDate.getTime() + 30 * 24 * 60 * 60 * 1000);
+
+      if (new Date() > thirtyDaysLater) {
+        throw new UnauthorizedError('Ce compte a été définitivement supprimé.');
+      }
+    }
+
+    throw new UnauthorizedError(
+      'Ce compte a été supprimé. Veuillez contacter le support pour tenter de le rétablir.'
+    );
+  }
+
   if (!user.email_verified) {
     throw new UnauthorizedError('Veuillez vérifier votre email avant de vous connecter');
   }
@@ -50,7 +66,7 @@ const loginService = async (email, password) => {
 };
 
 const fetchMe = async (userId) => {
-  const user = await findById(userId);
+  const user = await findByIdWithPassword(userId);
   if (!user) {
     throw new UnauthorizedError('Utilisateur introuvable');
   }
@@ -60,6 +76,8 @@ const fetchMe = async (userId) => {
     email: user.email,
     pseudonyme: user.pseudonyme,
     role: user.roles.label,
+    anonymized: user.anonymized,
+    markedForDeletionAt: user.marked_for_deletion_at,
   };
 };
 
@@ -79,7 +97,7 @@ const registerService = async (email, password) => {
   }
 
   const exists = await findByEmail(trimmedEmail);
-  if (exists) throw new ConflictError('Email déjà utilisé');
+  if (exists) throw new ConflictError('Ce compte existe déjà');
 
   const hashedPassword = await bcrypt.hash(password, 10);
   // Generate random pseudo from first part of email
@@ -117,7 +135,7 @@ const registerService = async (email, password) => {
 const refreshTokenService = async (refreshToken) => {
   try {
     const decoded = verifyToken(refreshToken);
-    const user = await findById(decoded.userId);
+    const user = await findByIdWithPassword(decoded.userId);
     if (!user) {
       throw new UnauthorizedError('Utilisateur introuvable');
     }
@@ -143,7 +161,7 @@ const refreshTokenService = async (refreshToken) => {
  */
 const verifyEmailService = async (verificationToken) => {
   const decoded = verifyEmailToken(verificationToken);
-  const user = await findById(decoded.userId);
+  const user = await findByIdWithPassword(decoded.userId);
 
   if (!user) {
     throw new UnauthorizedError('Utilisateur introuvable');

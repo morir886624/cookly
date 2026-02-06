@@ -69,14 +69,14 @@ const FormSignaler = forwardRef(function FormSignaler({ type, targetId, authorId
 
   // eslint-disable-next-line jsdoc/require-jsdoc
   const handleBackdropClick = (e) => {
-    if (e.target === ref?.current) {
+    if (e.target === ref?.current && e.button === 0) {
       handleClose();
     }
   };
 
   return (
     <div className={styles.formSignaler}>
-      <dialog ref={ref} onClick={handleBackdropClick}>
+      <dialog ref={ref} onMouseDown={handleBackdropClick}>
         <div className={styles.reportFormContainer}>
           <div>
             <h3>Signaler {type === 'recipe' ? 'cette recette' : 'ce commentaire'}</h3>

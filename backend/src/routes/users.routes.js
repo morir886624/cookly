@@ -4,6 +4,7 @@ import {
   addFavorite,
   removeFavorite,
   updateUserRoleHandler,
+  deleteAccount,
 } from '../controllers/users.controller.js';
 import { authenticate } from '../middleware/authenticate.js';
 
@@ -20,5 +21,6 @@ router.get('/:id/favorites', authenticate, asyncHandler(getFavorites));
 router.post('/:id/favorites', authenticate, asyncHandler(addFavorite));
 router.delete('/:id/favorites/:recipeId', authenticate, asyncHandler(removeFavorite));
 router.patch('/:id/role', authenticate, asyncHandler(updateUserRoleHandler));
+router.delete('/:id', authenticate, asyncHandler(deleteAccount));
 
 export default router;

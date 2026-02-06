@@ -8,6 +8,7 @@ import {
 } from '../repositories/recipes.repository.js';
 import { findUserReviewForRecipe, createReview } from '../repositories/reviews.repository.js';
 import { ConflictError, NotFoundError, ValidationError } from '../utils/errors.js';
+import { getAuthorName } from '../utils/userDisplay.js';
 
 /**
  * Fetch all recipes and transform to API format
@@ -42,7 +43,7 @@ const fetchPublishedRecipes = async () => {
       tagIds: recipe.recipe_tags.map((rt) => rt.tag_id),
       author: {
         id: recipe.users.user_id,
-        pseudonyme: recipe.users.pseudonyme,
+        pseudonyme: getAuthorName(recipe.users),
       },
       createdAt: recipe.created_at,
       // TODO: isFavorite: false, // Will be true/false based on logged-in user + user_favorites join}
@@ -76,7 +77,7 @@ const fetchRecipesByStatus = async (statuses) => {
       tagIds: recipe.recipe_tags.map((rt) => rt.tag_id),
       author: {
         id: recipe.users.user_id,
-        pseudonyme: recipe.users.pseudonyme,
+        pseudonyme: getAuthorName(recipe.users),
       },
       createdAt: recipe.created_at,
     };
@@ -107,7 +108,7 @@ const fetchRecipeById = async (recipeId) => {
     tagIds: recipe.recipe_tags.map((rt) => rt.tag_id),
     author: {
       id: recipe.users.user_id,
-      pseudonyme: recipe.users.pseudonyme,
+      pseudonyme: getAuthorName(recipe.users),
     },
     createdAt: recipe.created_at,
     steps: recipe.steps,
@@ -149,7 +150,7 @@ const updateRecipeStatus = async (recipeId, newStatusLabel) => {
     tagIds: currentRecipe.recipe_tags.map((rt) => rt.tag_id),
     author: {
       id: currentRecipe.users.user_id,
-      pseudonyme: currentRecipe.users.pseudonyme,
+      pseudonyme: getAuthorName(currentRecipe.users),
     },
     createdAt: currentRecipe.created_at,
     steps: currentRecipe.steps,
@@ -178,8 +179,7 @@ const fetchReviewsByRecipeId = async (recipeId) => {
     comment: review.comment_text,
     author: {
       authorId: review.users.user_id,
-      pseudonyme: review.users.pseudonyme,
-      name: review.users.name,
+      pseudonyme: getAuthorName(review.users),
     },
     createdAt: review.created_at,
     updatedAt: review.updated_at,
@@ -242,7 +242,7 @@ const submitReview = async (recipeId, userId, qualityRating, perceivedDifficulty
     createdAt: review.created_at,
     author: {
       id: review.users.user_id,
-      pseudonyme: review.users.pseudonyme,
+      pseudonyme: getAuthorName(review.users),
     },
     message: 'Avis créé avec succès',
   };

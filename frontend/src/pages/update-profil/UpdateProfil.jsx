@@ -7,19 +7,27 @@ import { useRef, useState } from 'react';
 import useFormControl from '@/hooks/useFormControl';
 import { maxLength, passwordStrength, required, emailCheck } from '@/utils/validators';
 import { toast } from 'react-toastify';
-import { updateUserPassword, updateUserProfile, uploadUserAvatar } from '@/services/api';
+import {
+  deleteAccount,
+  updateUserPassword,
+  updateUserProfile,
+  uploadUserAvatar,
+} from '@/services/api';
 import ConfirmModal from '@/components/molecules/confirm-modal/ConfirmModal';
 
 const UpdateProfil = () => {
   const navigate = useNavigate();
   const user = useLoginStore((s) => s.user);
+  const logoutUser = useLoginStore((s) => s.logoutUser);
   const fileInputRef = useRef(null);
   const [selectedFile, setSelectedFile] = useState(null);
+  // Define confirm delete modal ref
+  const deleteAccountModalRef = useRef(null);
 
   // Destructure user
-  const { userId, pseudonyme, email, avatar } = user;
+  const { userId, pseudonyme, email, avatar } = user || {};
 
-  // Set up custom useFormControl
+  // Validation schema for main form
   const validationSchema = {
     pseudonyme: [required('Pseudonyme requis'), maxLength(100, '100 caractères maximum')],
     email: [required('Email requis'), emailCheck()],
@@ -27,6 +35,7 @@ const UpdateProfil = () => {
     // newPassword: [passwordStrength()],
   };
 
+  // Set up custom useFormControl for main form
   const {
     values,
     dirtyFields,
@@ -47,6 +56,33 @@ const UpdateProfil = () => {
     },
     validationSchema
   );
+
+  // Validation schema for deleteAccountModal
+  const deleteAccountValidationSchema = {
+    confirmDeleteAccountPassword: [required('Mot de passe requis')],
+  };
+
+  // Set up custom useFormControl for deleteAccountModal
+  const {
+    // Renaming fields to avoid confusion with the
+    values: deleteAccountValues,
+    errors: deleteAccountErrors,
+    touched: deleteAccountTouched,
+    handleChange: deleteAccountHandleChange,
+    handleBlur: deleteAccountHandleBlur,
+  } = useFormControl({ confirmDeleteAccountPassword: '' }, deleteAccountValidationSchema);
+
+  const isDeleteAccountFormValid = deleteAccountErrors.confirmDeleteAccountPassword;
+
+  const handleDeleteAccoutConfirm = async () => {
+    // Call delete API with password
+    const succes = await deleteAccount(userId, deleteAccountValues.confirmDeleteAccountPassword);
+    console.log(succes);
+    if (succes) {
+      logoutUser();
+      navigate('/');
+    }
+  };
 
   // Check which section has changes
   // eslint-disable-next-line jsdoc/require-jsdoc
@@ -227,12 +263,47 @@ const UpdateProfil = () => {
           </Button>
         </div>
       </form>
+
       <div className={styles.dangerZone}>
         <h2>Zone dangeureuse</h2>
-        <Button variant="logout">Supprimer le profil</Button>
+        <Button
+          onClick={() => {
+            reset();
+            deleteAccountModalRef?.current.showModal();
+          }}
+          variant="logout"
+        >
+          Supprimer le profil
+        </Button>
       </div>
-      {/* TODO: Intégrer la modale de confirmation */}
-      {/* <ConfirmModal /> */}
+
+      {/* Account delete confirmation modale */}
+      <ConfirmModal
+        ref={deleteAccountModalRef}
+        title="Supprimer votre compte ?"
+        message="Votre aurez 30 jours pour annuler cette décision si vous le souhaiter."
+        onConfirm={handleDeleteAccoutConfirm}
+        onCancel={() => {}}
+        confirmText="Supprimer"
+        cancelText="Annuler"
+        variant="danger"
+        disabledButton={isDeleteAccountFormValid}
+      >
+        <FormGroup
+          id="confirmDeleteAccountPassword"
+          label="Confirmez avec votre mot de passe"
+          type="password"
+          value={deleteAccountValues.confirmDeleteAccountPassword}
+          onChange={deleteAccountHandleChange}
+          onBlur={deleteAccountHandleBlur}
+          error={
+            deleteAccountTouched.confirmDeleteAccountPassword
+              ? deleteAccountErrors.confirmDeleteAccountPassword
+              : undefined
+          }
+          required
+        />
+      </ConfirmModal>
     </div>
   );
 };

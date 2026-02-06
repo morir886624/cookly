@@ -6,9 +6,16 @@ import {
   findUserFavorites,
   addFavoriteToUser,
   removeFavoriteFromUser,
+  markedForDeletion,
 } from '../repositories/users.repository.js';
-import { ValidationError, NotFoundError, ForbiddenError } from '../utils/errors.js';
-
+import { findByIdWithPassword } from '../repositories/auth.repository.js';
+import {
+  ValidationError,
+  NotFoundError,
+  ForbiddenError,
+  UnauthorizedError,
+} from '../utils/errors.js';
+import bcrypt from 'bcrypt';
 /* ---------------------- USERS ---------------------- */
 
 const findAllUsers = async () => {
@@ -98,4 +105,28 @@ const removeFavorites = async (userId, recipeId) => {
   await removeFavoriteFromUser(userId, recipeId);
 };
 
-export { findAllUsers, updateUserRole, fetchUserFavorites, addFavorites, removeFavorites };
+/* ---------------------- ACCOUNT DELETION ---------------------- */
+
+const deleteAccountService = async (userId, confirmPassword) => {
+  if (!confirmPassword) throw new ValidationError('Mot de passe requis');
+
+  const user = await findByIdWithPassword(userId);
+  if (!user) throw new NotFoundError('Utilisateur introuvable');
+
+  if (user.roles.label === 'admin')
+    throw new ValidationError('Vous êtes admin, impossible de supprimer le compte');
+
+  const isValid = await bcrypt.compare(confirmPassword, user.password_hash);
+  if (!isValid) throw new UnauthorizedError('Mot de passe incorrect');
+
+  await markedForDeletion(userId);
+};
+
+export {
+  findAllUsers,
+  updateUserRole,
+  fetchUserFavorites,
+  addFavorites,
+  removeFavorites,
+  deleteAccountService,
+};
