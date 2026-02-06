@@ -30,6 +30,13 @@
   rotate: 90deg;
 }
 
+.banBadge {
+  color: var(--color-error-500);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  margin-top: var(--spacing-1);
+}
+
 .userCard details {
   display: flex;
   flex-direction: column;

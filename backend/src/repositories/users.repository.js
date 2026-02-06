@@ -110,6 +110,46 @@ const markedForDeletion = async (userId) =>
     },
   });
 
+/* -------------------- BAN/UNBAN ---------------------- */
+
+/**
+ * Ban a user by setting ban fields
+ * @param {number} userId - User ID to ban
+ * @param {string} reason - Reason for the ban
+ * @param {Date} until - Ban expiration date
+ * @returns {Promise<object>} Updated user object
+ */
+const banUser = async (userId, reason, until) =>
+  prisma.users.update({
+    where: { user_id: userId },
+    data: {
+      banned_at: new Date(),
+      ban_reason: reason,
+      ban_until: until,
+      updated_at: new Date(),
+    },
+    include: { roles: true },
+    omit: { password_hash: true },
+  });
+
+/**
+ * Remove ban from a user by clearing ban fields
+ * @param {number} userId - User ID to unban
+ * @returns {Promise<object>} Updated user object
+ */
+const unbanUser = async (userId) =>
+  prisma.users.update({
+    where: { user_id: userId },
+    data: {
+      banned_at: null,
+      ban_reason: null,
+      ban_until: null,
+      updated_at: new Date(),
+    },
+    include: { roles: true },
+    omit: { password_hash: true },
+  });
+
 export {
   fetchAll,
   updateRole,
@@ -118,4 +158,6 @@ export {
   addFavoriteToUser,
   removeFavoriteFromUser,
   markedForDeletion,
+  banUser,
+  unbanUser,
 };

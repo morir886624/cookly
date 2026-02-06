@@ -1,5 +1,5 @@
 import { verifyToken } from '../utils/jwt';
-import { UnauthorizedError } from '../utils/errors';
+import { ForbiddenError, UnauthorizedError } from '../utils/errors';
 import { prisma } from '../config/database';
 
 const authenticate = async (req, res, next) => {
@@ -26,6 +26,12 @@ const authenticate = async (req, res, next) => {
       throw new UnauthorizedError('Utilisateur introuvable');
     }
 
+    if (user.ban_until && new Date(user.ban_until) > new Date()) {
+      throw new ForbiddenError(
+        "Votre compte est banni jusqu'au " + new Date(user.ban_until).toLocaleDateString('fr-FR')
+      );
+    }
+
     req.user = {
       user_id: decoded.userId,
       role: user.roles.label,
@@ -42,4 +48,15 @@ const authenticate = async (req, res, next) => {
     }
   }
 };
-export { authenticate };
+/**
+ * Middleware to require admin role
+ * Must be used AFTER authenticate middleware
+ */
+const requireAdmin = (req, res, next) => {
+  if (req.user?.role !== 'admin') {
+    throw new ForbiddenError('Accès réservé aux administrateurs');
+  }
+  next();
+};
+
+export { authenticate, requireAdmin };

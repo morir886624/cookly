@@ -9,6 +9,8 @@ import {
   TriangleAlert,
   MoveUp,
   MoveDown,
+  UserCheck,
+  Undo2,
 } from 'lucide-react';
 
 /**
@@ -30,4 +32,5 @@ export const ACTION_ICONS = {
   'Rétrograder membre': { icon: MoveDown, color: 'var(--color-error-500', size: 24 },
   Suspendre: { icon: TriangleAlert, color: 'var(--color-warning-500', size: 24 },
   'Bannir définitivement': { icon: Ban, color: 'var(--color-error-500', size: 24 },
+  Rétablir: { icon: Undo2 },
 };

@@ -7,6 +7,8 @@ import {
   addFavoriteToUser,
   removeFavoriteFromUser,
   markedForDeletion,
+  banUser,
+  unbanUser,
 } from '../repositories/users.repository.js';
 import { findByIdWithPassword } from '../repositories/auth.repository.js';
 import {
@@ -20,14 +22,30 @@ import bcrypt from 'bcrypt';
 
 const findAllUsers = async () => {
   const users = await fetchAll();
-  return users.map(({ user_id, is_active, created_at, updated_at, roles, ...rest }) => ({
-    id: user_id,
-    role: roles.label,
-    isActive: is_active,
-    createdAt: created_at,
-    updatedAt: updated_at,
-    ...rest,
-  }));
+  return users.map(
+    ({
+      user_id,
+      is_active,
+      created_at,
+      updated_at,
+      roles,
+      banned_at,
+      ban_until,
+      ban_reason,
+      ...rest
+    }) => ({
+      id: user_id,
+      role: roles.label,
+      isActive: is_active,
+      createdAt: created_at,
+      updatedAt: updated_at,
+      bannedAt: banned_at,
+      banUntil: ban_until,
+      banReason: ban_reason,
+      isBanned: ban_until ? new Date(ban_until) > new Date() : false,
+      ...rest,
+    })
+  );
 };
 
 const updateUserRole = async (userId, newRoleLabel) => {
@@ -122,6 +140,67 @@ const deleteAccountService = async (userId, confirmPassword) => {
   await markedForDeletion(userId);
 };
 
+/**
+ * Ban a user (admin only action)
+ * @param {number} userId - User ID to ban
+ * @param {string} reason - Reason for ban (required)
+ * @param {Date|string} until - Ban expiration date (required)
+ * @returns {Promise<object>} Banned user info
+ */
+const banUserService = async (userId, reason, until) => {
+  if (!reason || typeof reason !== 'string') {
+    throw new ValidationError('Le motif du bannissement est requis');
+  }
+  if (!until) {
+    throw new ValidationError('La date de fin de bannissement est requise');
+  }
+
+  const user = await findById(userId);
+  if (!user) {
+    throw new NotFoundError('Utilisateur introuvable');
+  }
+
+  if (user.roles.label === 'admin') {
+    throw new ForbiddenError('Impossible de bannir un administrateur');
+  }
+  const banUtil = new Date(until);
+  if (isNaN(banUtil.getTime())) {
+    throw new ValidationError('Date de fin invalide');
+  }
+
+  const bannedUser = await banUser(userId, reason, banUtil);
+  return {
+    id: bannedUser.user_id,
+    pseudonyme: bannedUser.pseudonyme,
+    email: bannedUser.email,
+    bannedAt: bannedUser.banned_at,
+    banUntil: bannedUser.ban_until,
+    banReason: bannedUser.ban_reason,
+  };
+};
+
+/**
+ * Remove ban from a user (admin only action)
+ * @param {number} userId - User ID to unban
+ * @returns {Promise<object>} Unbanned user info
+ */
+const unbanUserService = async (userId) => {
+  // Check user exists
+  const user = await findById(userId);
+  if (!user) {
+    throw new NotFoundError(`Utilisateur ${userId} introuvable`);
+  }
+
+  // Perform the unban
+  const unbannedUser = await unbanUser(userId);
+
+  return {
+    id: unbannedUser.user_id,
+    pseudonyme: unbannedUser.pseudonyme,
+    email: unbannedUser.email,
+  };
+};
+
 export {
   findAllUsers,
   updateUserRole,
@@ -129,4 +208,6 @@ export {
   addFavorites,
   removeFavorites,
   deleteAccountService,
+  banUserService,
+  unbanUserService,
 };

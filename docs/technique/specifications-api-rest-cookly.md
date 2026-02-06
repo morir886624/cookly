@@ -411,7 +411,7 @@ GET /reports?reporter=12          # Mes signalements (moderator)
 | GET   | /admin/users     | -                                 | `{ users: array, total: number }` | 200, 401, 403           | Liste de tous les utilisateurs. Filtrable par rôle via query params (?role=moderator). **Admin uniquement.** |
 | PATCH | /users/:id/role  | `{ role: string }`                | `{ message: string }`             | 200, 400, 401, 403, 404 | Modification du rôle d'un utilisateur (promotion/rétrogradation moderator). **Admin uniquement.**            |
 | PATCH | /users/:id/ban   | `{ reason: string, until: date }` | `{ message: string }`             | 200, 400, 401, 403, 404 | Bannissement temporaire d'un utilisateur avec motif et date de fin. **Admin uniquement.**                    |
-| PATCH | /users/:id/unban | -                                 | `{ message: string }`             | 200, 401, 403, 404      | Débannissement d'un utilisateur. **Admin uniquement.**                                                       |
+| PATCH | /users/:id/unban | -                                 | `{ message: string }`             | 200, 401, 403, 404      | Rétablissement d'un utilisateur. **Admin uniquement.**                                                       |
 
 #### 4.7.2 Gestion des recettes
 
@@ -453,7 +453,7 @@ GET /reports?reporter=12          # Mes signalements (moderator)
 - Le bannissement est toujours temporaire avec une date de fin obligatoire
 - Un utilisateur banni ne peut plus se connecter jusqu'à la date de fin
 - Ses contenus restent visibles avec mention "Utilisateur banni"
-- Le débannissement peut se faire avant la date de fin prévue
+- Le rétablissement peut se faire avant la date de fin prévue
 
 **Validation des recettes :**
 
