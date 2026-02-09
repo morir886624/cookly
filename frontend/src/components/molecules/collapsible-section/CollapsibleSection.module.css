@@ -6,20 +6,12 @@
   padding: var(--spacing-4);
 }
 
-.list {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--spacing-4);
-}
 
 
-.collapsibleSection details::marker {
+.collapsibleSection::marker {
   visibility: hidden;
 }
 
-.collapsibleSection details {
-  padding: var(--spacing-3);
-}
 
 .collapsibleSection summary {
   display: flex;
@@ -37,10 +29,19 @@
   transform: rotate(90deg);
 }
 
-.collapsibleSection details[open] summary svg {
+.collapsibleSection[open] summary svg {
   transform: rotate(180deg);
 }
 
+.filters {
+  margin-bottom: var(--spacing-4);
+}
+
+.list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-4);
+}
 
 @media screen and (min-width: 768px) {
   .list {

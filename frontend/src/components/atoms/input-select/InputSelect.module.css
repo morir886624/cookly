@@ -7,6 +7,7 @@
 
 .customSelectContainer {
   position: relative;
+  width: fit-content;
 }
 
 .formSelect {
@@ -17,7 +18,7 @@
 
   height: 43px;
   padding: var(--spacing-2) var(--spacing-3);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   font-size: var(--font-size-base);
   cursor: pointer;
   letter-spacing: 0;
@@ -46,7 +47,7 @@
 
 .selectArrow {
   position: absolute;
-  right: 5%;
+  right: var(--spacing-3);
   top: 50%;
   transform: translateY(-50%);
   pointer-events: none;
@@ -74,7 +75,7 @@
   width: clamp(200px, 70vw, 400px);
   background-color: var(--color-white);
   border: 1px solid var(--color-neutral-300);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   overflow-y: auto;
   z-index: 1000;
   opacity: 0;

@@ -14,6 +14,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { Prisma } from '../../generated/prisma/client';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -26,7 +27,18 @@ if (!fs.existsSync(logsDir)) {
 
 const errorLogFile = path.join(logsDir, 'errors.log');
 
-const errorHandler = (err, req, res, next) => {
+const errorHandler = (err, req, res, _next) => {
+  // Handle Prisma unique constraint violations
+  if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+    const field = err.meta?.target?.[0] || 'valeur';
+    return res.status(409).json({
+      error: {
+        code: 'CONFLICT',
+        message: `Cette ${field} existe déjà`,
+      },
+    });
+  }
+
   // Extract error properties
   const statusCode = err.statusCode || 500;
   const errorCode = err.errorCode || 'INTERNAL_ERROR';

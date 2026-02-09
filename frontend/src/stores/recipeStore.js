@@ -56,7 +56,7 @@ export const useRecipeStore = create(
 
       /**
        *
-       * @param {String} status - pending, hidden
+       * @param {string} status - pending, hidden
        */
       fetchRecipesByStatus: async (status) => {
         set({ loading: true, error: null });
@@ -74,13 +74,8 @@ export const useRecipeStore = create(
 
       fetchTags: async () => {
         try {
-          const data = await fetchTags();
-          const tags = Array.isArray(data) ? data : (data.tags ?? []);
-          const normalizedTags = tags.map((tag) => ({
-            ...tag,
-            id: Number(tag.id),
-          }));
-          set({ tags: normalizedTags });
+          const tags = await fetchTags();
+          set({ tags });
         } catch (err) {
           set({ error: err.message || 'Impossible de charger les tags' });
         }
@@ -122,7 +117,6 @@ export const useRecipeStore = create(
       clearPortions: () => {
         set({ recipePortions: {} });
       },
-      
     })),
     {
       name: 'recipe-store',

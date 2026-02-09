@@ -1,6 +1,6 @@
-import styles from "./InputSelect.module.css";
-import { Triangle } from "lucide-react";
-import { useState, useRef, useEffect } from "react";
+import styles from './InputSelect.module.css';
+import { Triangle } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
 
 /**
  * InputSelect Component
@@ -34,10 +34,10 @@ function InputSelect({
   value,
   onChange,
   options,
-  placeholder = "Choisir depuis le menu",
-  size = "medium",
+  placeholder = 'Choisir depuis le menu',
+  size = 'medium',
   disabled = false,
-  className
+  className,
 }) {
   /** Controls the dropdown open state */
   const [isOpen, setIsOpen] = useState(false);
@@ -55,8 +55,8 @@ function InputSelect({
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   /**
@@ -65,18 +65,19 @@ function InputSelect({
    * @param {string} option - Selected option
    */
   const handleSelect = (option) => {
-    onChange(option);
+    onChange(option === value ? '' : option);
     setIsOpen(false);
   };
 
   return (
     <div
       ref={dropdownRef}
-      className={`${styles.customSelectContainer} ${styles[size]} ${className || ""}`}
+      className={`${styles.customSelectContainer} ${styles[size]} ${className || ''}`}
     >
       <div
-        className={`${styles.formSelect} ${isOpen ? styles.active : ""} ${value ? styles.hasValue : ""
-          }`}
+        className={`${styles.formSelect} ${isOpen ? styles.active : ''} ${
+          value ? styles.hasValue : ''
+        }`}
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
         role="listbox"
         aria-expanded={isOpen}
@@ -84,20 +85,19 @@ function InputSelect({
         {value || placeholder}
       </div>
 
-      <div className={`${styles.selectArrow} ${isOpen ? styles.open : ""}`}>
+      <div className={`${styles.selectArrow} ${isOpen ? styles.open : ''}`}>
         <Triangle className={styles.arrowIcon} />
       </div>
 
-      <div className={`${styles.dropdownMenu} ${isOpen ? styles.open : ""}`}>
+      <div className={`${styles.dropdownMenu} ${isOpen ? styles.open : ''}`}>
         {options.map((option, index) => (
           <div
             key={index}
             role="option"
             tabIndex={0}
-            className={`${styles.dropdownOption} ${value === option ? styles.selected : ""
-              }`}
+            className={`${styles.dropdownOption} ${value === option ? styles.selected : ''}`}
             onClick={() => handleSelect(option)}
-            onKeyDown={(e) => e.key === "Enter" && handleSelect(option)}
+            onKeyDown={(e) => e.key === 'Enter' && handleSelect(option)}
           >
             {option}
           </div>

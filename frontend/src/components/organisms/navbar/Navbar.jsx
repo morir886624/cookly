@@ -142,7 +142,7 @@ const Navbar = () => {
                   </li>
                   <li>
                     <NavLink
-                      to="/ingredients-management"
+                      to="/ingredients-tags-management"
                       onClick={closeAdminPopover}
                       className={({ isActive }) =>
                         isActive

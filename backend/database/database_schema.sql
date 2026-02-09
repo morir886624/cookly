@@ -14,7 +14,7 @@
 
 CREATE TABLE Tags(
    tag_id SERIAL,
-   label VARCHAR(50) NOT NULL,
+   label VARCHAR(50) NOT NULL UNIQUE,
    PRIMARY KEY(tag_id)
 );
 
@@ -26,7 +26,7 @@ CREATE TABLE Status(
 
 CREATE TABLE Categories(
    category_id SERIAL,
-   label VARCHAR(50) NOT NULL,
+   label VARCHAR(50) NOT NULL UNIQUE,
    PRIMARY KEY(category_id)
 );
 
@@ -47,7 +47,7 @@ CREATE TABLE Roles(
 
 CREATE TABLE Ingredients(
    ingredient_id SERIAL,
-   name VARCHAR(50) NOT NULL,
+   name VARCHAR(50) NOT NULL UNIQUE,
    category_id INTEGER NOT NULL,
    PRIMARY KEY(ingredient_id),
    FOREIGN KEY(category_id) REFERENCES Categories(category_id)

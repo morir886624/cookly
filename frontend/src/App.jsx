@@ -17,6 +17,7 @@ import ProtectedRoute from './routes/ProtectedRoute';
 import UserManagement from './pages/user-management/UserManagement';
 import AdministrationPage from './pages/administration-page/AdministrationPage';
 import UpdateProfil from './pages/update-profil/UpdateProfil';
+import IngredientsTagsManagement from './pages/ingredients-tags-management/IngredientsTagsManagement';
 
 /**
  *Application starting point
@@ -28,15 +29,15 @@ function App() {
     <>
       <Routes>
         <Route element={<MainLayout />}>
-          {/* Flow principal */}
+          {/* Public routes */}
           <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/shopping-list" element={<ShoppingList />} />
           <Route path="/recipes/:id" element={<RecipeDetails />} />
           <Route path="/session" element={<Session />} />
-          {/* Authentification */}
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/verify-email" element={<VerifyEmail />} />
+          {/* Protected routes */}
           <Route
             path="/reset-password"
             element={
@@ -45,12 +46,19 @@ function App() {
               </ProtectedRoute>
             }
           />
-          {/* Profile */}
           <Route
             path="/profile"
             element={
               <ProtectedRoute>
                 <Profile />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profil-update"
+            element={
+              <ProtectedRoute>
+                <UpdateProfil />
               </ProtectedRoute>
             }
           />
@@ -70,6 +78,15 @@ function App() {
               </ProtectedRoute>
             }
           />
+          {/* Admin routes */}
+          <Route
+            path="/administration"
+            element={
+              <ProtectedRoute requiredRole="admin">
+                <AdministrationPage />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/user-management"
             element={
@@ -79,17 +96,13 @@ function App() {
             }
           />
           <Route
-            path="/administration"
+            path="/ingredients-tags-management"
             element={
-              <ProtectedRoute requiredRole="admin">
-                <AdministrationPage />
+              <ProtectedRoute requiredRole={'admin'}>
+                <IngredientsTagsManagement />
               </ProtectedRoute>
             }
           />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/my-recipes" element={<MyRecipes />} />
-          <Route path="/favorites" element={<MyFavorites />} />
-          <Route path="/profil-update" element={<UpdateProfil />} />
         </Route>
       </Routes>
       <ToastContainer

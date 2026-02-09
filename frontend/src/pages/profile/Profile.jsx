@@ -35,19 +35,19 @@ const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
   const navigate = useNavigate();
   const { logoutUser } = useLoginStore();
   const count = 2;
+  const isModerator = user?.role === 'moderator';
+  const isAdmin = user?.role === 'admin';
   useEffect(() => {
-    const isModerator = user?.role === 'moderator' || user?.role === 'admin';
     if (isModerator) {
       // TODO: Build fetchPendingReports() in recipeStore
       // const count = await useRecipeStore.fetchPendingReports()
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setPendingReportsCount(count);
-      // eslint-disable-next-line no-undef
       // fetchPendingReports();
     }
-  }, [user]);
+  });
 
-  const isModerator = user?.role === 'moderator' || user?.role === 'admin';
-  const showModeratorBanner = isModerator && pendingReportsCount > 0;
+  const showBanner = (isModerator || isAdmin) && pendingReportsCount > 0;
 
   const handleLogout = () => {
     logoutUser();
@@ -56,18 +56,37 @@ const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
   };
   return (
     <div className={styles.profile}>
-      {showModeratorBanner && (
+      {showBanner && (
         <section className={styles.moderationAlert}>
-          <div className={styles.heading}>
-            <ShieldHalf />
-            <span>Modération</span>
-          </div>
-          <p>{pendingReportsCount} signalements en attente</p>
-          <div className={styles.buttonWrapper}>
-            <Button variant="secondary" onClick={() => navigate('/moderation')}>
-              Voir
-            </Button>
-          </div>
+          {isModerator ? (
+            <>
+              <div className={styles.heading}>
+                <ShieldHalf />
+                <span>Modération</span>
+              </div>
+              <p>{pendingReportsCount} signalements en attente</p>
+              <div className={styles.buttonWrapper}>
+                <Button variant="secondary" onClick={() => navigate('/moderation')}>
+                  Voir
+                </Button>
+              </div>
+            </>
+          ) : isAdmin ? (
+            <>
+              <div className={styles.heading}>
+                <Settings />
+                <span>Administration</span>
+              </div>
+              <p>{pendingReportsCount} actions en attente</p>
+              <div className={styles.buttonWrapper}>
+                <Button variant="secondary" onClick={() => navigate('/administration')}>
+                  Voir
+                </Button>
+              </div>
+            </>
+          ) : (
+            ''
+          )}
         </section>
       )}
       <header className={styles.container}>

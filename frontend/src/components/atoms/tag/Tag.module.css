@@ -3,6 +3,7 @@
   border: 2px solid var(--color-primary-500);
   box-shadow: var(--shadow-card);
   width: fit-content;
+  white-space: nowrap;
   border-radius: var(--radius-md);
 }
 
