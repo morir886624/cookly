@@ -48,7 +48,7 @@
 .messageWrapper {
   display: flex;
   flex-direction: column;
-  min-height: 34px;
+  min-height: var(--spacing-5);
   width: 100%;
   gap: var(--spacing-2);
 }

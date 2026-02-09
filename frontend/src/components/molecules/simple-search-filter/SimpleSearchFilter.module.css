@@ -1,0 +1,6 @@
+.simpleSearchFilter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-3);
+  align-items: center;
+}

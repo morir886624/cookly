@@ -11,25 +11,6 @@
   width: 100%;
 }
 
-.adminPage summary {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  cursor: pointer;
-}
-
-.adminPage summary svg {
-  width: 1.5rem;
-  height: 1.5rem;
-  color: var(--color-neutral-700);
-  fill: var(--color-neutral-700);
-  transition: transform var(--transition-base);
-  transform: rotate(90deg);
-}
-
-.adminPage details[open] summary svg {
-  transform: rotate(180deg);
-}
 
 .heading {
   display: flex;

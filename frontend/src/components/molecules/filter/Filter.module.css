@@ -15,22 +15,22 @@
   display: flex;
   width: 100%;
   gap: var(--spacing-3);
-  overflow: hidden;
-  overflow: scroll;
-  white-space: nowrap;
+  overflow-x: scroll;
+  overflow-y: hidden;
   padding: 0 var(--spacing-4);
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
 }
 
 .tagWrapper:-webkit-scrollbar {
   display: none;
 }
 
-.tagWrapper {
-  scrollbar-width: none;
-}
-
 @media screen and (min-width: 768px) {
+  .tagWrapper {
+    scrollbar-width: auto;
+  }
+
   .filter {
     position: relative;
     top: 0;

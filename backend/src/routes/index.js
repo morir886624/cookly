@@ -4,6 +4,8 @@ import adminRouter from './admin.routes.js';
 import recipesRouter from './recipes.routes.js';
 import authRouter from './auth.routes.js';
 import reviewsRouter from './reviews.routes.js';
+import tagsRouter from './tags.routes.js';
+import ingredientsRouter from './ingredients.routes.js';
 
 const router = Router();
 
@@ -12,6 +14,8 @@ router.use('/users', usersRouter);
 router.use('/recipes', recipesRouter);
 router.use('/auth', authRouter);
 router.use('/reviews', reviewsRouter);
+router.use('/tags', tagsRouter);
+router.use('/ingredients', ingredientsRouter);
 
 import { sendResetPasswordEmail } from '../services/mail.service.js';
 

@@ -1,5 +1,5 @@
 import { prisma } from '../config/database';
-import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../utils/errors';
+import { ConflictError, ForbiddenError, NotFoundError } from '../utils/errors';
 
 const findPublishedRecipes = async () => {
   return prisma.recipes.findMany({

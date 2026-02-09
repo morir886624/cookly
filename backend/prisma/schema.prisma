@@ -10,7 +10,7 @@ datasource db {
 
 model categories {
   category_id Int           @id @default(autoincrement())
-  label       String        @db.VarChar(50)
+  label       String        @unique @db.VarChar(50)
   ingredients ingredients[]
 }
 
@@ -38,7 +38,7 @@ model ingredient_units {
 
 model ingredients {
   ingredient_id      Int                  @id @default(autoincrement())
-  name               String               @db.VarChar(50)
+  name               String               @unique @db.VarChar(50)
   category_id        Int
   ingredient_units   ingredient_units[]
   categories         categories           @relation(fields: [category_id], references: [category_id], onDelete: NoAction, onUpdate: NoAction)
@@ -178,7 +178,7 @@ model steps {
 
 model tags {
   tag_id      Int           @id @default(autoincrement())
-  label       String        @db.VarChar(50)
+  label       String        @unique @db.VarChar(50)
   recipe_tags recipe_tags[]
 }
 
