@@ -1,20 +1,18 @@
 import { useNavigate } from 'react-router-dom';
 
-/**
- * Custom hook for handling recipe actions per context
- *
- * Routes action handlers based on context (myRecipes, moderation, admin)
- * Handles navigation, deletion, hiding, and other recipe operations
- *
- * @param {string} context - Context where actions are triggered: 'myRecipes' | 'moderation' | 'admin'
- * @returns {object} Object with handleRecipeAction function
-
- *
- * @example
- * const { handleRecipeAction } = useRecipeActions('myRecipes');
- * <RecipeCard onAction={handleRecipeAction} ... />
- */
-const useRecipeActions = (context) => {
+/**                                                                                               
+   * Custom hook for handling recipe actions per context
+   *
+   * Routes action handlers based on context (myRecipes, moderation, adminHome)
+   * Handles navigation, deletion, hiding, and other recipe operations
+   *
+   * @param {string} context - Context where actions are triggered: 'myRecipes' | 'moderation' |
+  'admin'
+   * @param {object} [callbacks] - Optional callbacks for specific actions
+   * @param {function} [callbacks.onBadgeAction] - Called with recipeId when badge action is triggered
+   * @returns {object} Object with handleRecipeAction function
+   */
+const useRecipeActions = (context, { onBadgeAction } = {}) => {
   const navigate = useNavigate();
   // TODO: implement when store is ready
   // const deleteRecipe = useRecipeStore((state) => state.deleteRecipe);
@@ -56,17 +54,11 @@ const useRecipeActions = (context) => {
         default:
           break;
       }
-    } else if (context === 'admin') {
-      // TODO: Implement admin actions
-      console.warn('Actions à ajouter');
-      return;
-      // eslint-disable-next-line no-unreachable
-      switch (actionLabel) {
-        case 'Masquer':
-          break;
-
-        default:
-          break;
+    } else if (context === 'adminHome') {
+      if (actionLabel === 'Voir la recette') {
+        navigate(`/recipes/${recipeId}`);
+      } else if (onBadgeAction) {
+        onBadgeAction(recipeId);
       }
     }
   };

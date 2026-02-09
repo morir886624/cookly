@@ -117,6 +117,11 @@ export const useRecipeStore = create(
       clearPortions: () => {
         set({ recipePortions: {} });
       },
+
+      toggleRecipeBadge: (recipeId, field) =>
+        set((state) => ({
+          recipes: state.recipes.map((r) => (r.id === recipeId ? { ...r, [field]: !r[field] } : r)),
+        })),
     })),
     {
       name: 'recipe-store',

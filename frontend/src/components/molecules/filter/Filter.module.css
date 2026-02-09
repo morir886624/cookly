@@ -9,6 +9,7 @@
   background-color: var(--color-neutral-200);
   padding: var(--spacing-5) 0;
   gap: var(--spacing-4);
+  z-index: 1;
 }
 
 .tagWrapper {

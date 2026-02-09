@@ -75,3 +75,11 @@ export const updateRecipeStatus = async (recipeId, status) => {
   });
   return data;
 };
+
+export const updateRecipdeBadge = async (recipeId, badge) => {
+  const data = await fetchWithAuth(`${API_URL}/recipes/${recipeId}/badge`, {
+    method: 'PATCH',
+    body: JSON.stringify({ badge }),
+  });
+  return data;
+};

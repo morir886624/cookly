@@ -5,9 +5,10 @@ import {
   createRecipeReport,
   findReviewsByRecipeId,
   updateStatus,
+  updateBadge,
 } from '../repositories/recipes.repository.js';
 import { findUserReviewForRecipe, createReview } from '../repositories/reviews.repository.js';
-import { ConflictError, NotFoundError, ValidationError } from '../utils/errors.js';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../utils/errors.js';
 import { getAuthorName } from '../utils/userDisplay.js';
 
 /**
@@ -248,6 +249,30 @@ const submitReview = async (recipeId, userId, qualityRating, perceivedDifficulty
   };
 };
 
+const VALID_BADGES = ['sponsored', 'official'];
+const updateRecipeBadge = async (recipeId, badge) => {
+  if (!VALID_BADGES.includes(badge)) {
+    throw new ValidationError('Le badge doit être "sponsored" ou  "official"');
+  }
+  if (badge === 'official') {
+    throw new ForbiddenError(
+      "Le badge officiel est attribué automatiquement aux recettes d'administrateur"
+    );
+  }
+  const recipe = await findRecipeById(recipeId);
+  if (!recipe) {
+    throw new NotFoundError('Recette introuvable');
+  }
+
+  const updated = await updateBadge(recipeId, { is_sponsored: !recipe.is_sponsored });
+  return {
+    id: recipe.recipe_id,
+    title: recipe.title,
+    isSponsored: updated.is_sponsored,
+    isOfficial: updated.is_official,
+  };
+};
+
 export {
   fetchPublishedRecipes,
   fetchRecipesByStatus,
@@ -256,4 +281,5 @@ export {
   submitRecipeReport,
   updateRecipeStatus,
   submitReview,
+  updateRecipeBadge,
 };

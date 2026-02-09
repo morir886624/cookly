@@ -166,6 +166,13 @@ const createRecipeReport = async (recipeId, userId, reason, details, authorId) =
   return report;
 };
 
+const updateBadge = async (recipeId, data) => {
+  return prisma.recipes.update({
+    where: { recipe_id: recipeId },
+    data,
+  });
+};
+
 export {
   findPublishedRecipes,
   findRecipeById,
@@ -173,4 +180,5 @@ export {
   findReviewsByRecipeId,
   createRecipeReport,
   updateStatus,
+  updateBadge,
 };
