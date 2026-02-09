@@ -6,6 +6,7 @@ import {
   submitRecipeReport,
   updateRecipeStatus,
   submitReview,
+  updateRecipeBadge,
 } from '../services/recipes.service.js';
 import { ForbiddenError, ValidationError } from '../utils/errors.js';
 
@@ -172,6 +173,24 @@ const postReview = async (req, res) => {
   res.status(200).json(result);
 };
 
+const updateRecipeBadgeHandler = async (req, res) => {
+  const recipeId = parseInt(req.params.id);
+  if (isNaN(recipeId)) {
+    throw new ValidationError('ID recette invalide');
+  }
+
+  const { badge } = req.body;
+  if (!badge) {
+    throw new ValidationError('Le champ "badge" est obligatoire');
+  }
+
+  const result = await updateRecipeBadge(recipeId, badge);
+  return res.status(200).json({
+    message: result.isSponsored ? 'Badge sponsorisé attribué' : 'Badge sponsorisé retiré',
+    recipe: result,
+  });
+};
+
 export {
   getPublishedRecipes,
   getAllRecipes,
@@ -180,4 +199,5 @@ export {
   getReviewsByRecipeId,
   postRecipeReport,
   postReview,
+  updateRecipeBadgeHandler,
 };

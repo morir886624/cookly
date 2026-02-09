@@ -6,13 +6,20 @@ import styles from './RecipeList.module.css';
  *
  * @param {object} props
  * @param {Array} props.recipes
+ * @param {function} [props.getActions] - Optional function returning action labels per recipe
+ * @param {function} [props.onAction] - Optional callback: onAction(actionLabel, recipeId)
  * @returns {JSX.element}
  */
-const RecipeList = ({ recipes }) => {
+const RecipeList = ({ recipes, getActions, onAction }) => {
   return (
     <div className={styles.recipeList}>
       {recipes.map((recipe) => (
-        <RecipeCard key={recipe?.id} recipe={recipe} />
+        <RecipeCard
+          key={recipe?.id}
+          recipe={recipe}
+          actions={getActions?.(recipe)}
+          onAction={onAction}
+        />
       ))}
     </div>
   );

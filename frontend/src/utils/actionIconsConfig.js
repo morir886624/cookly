@@ -11,6 +11,8 @@ import {
   MoveDown,
   UserCheck,
   Undo2,
+  Check,
+  X,
 } from 'lucide-react';
 
 /**
@@ -33,4 +35,6 @@ export const ACTION_ICONS = {
   Suspendre: { icon: TriangleAlert, color: 'var(--color-warning-500', size: 24 },
   'Bannir définitivement': { icon: Ban, color: 'var(--color-error-500', size: 24 },
   Rétablir: { icon: Undo2 },
+  'Attribuer "Approuvée"': { icon: Check, color: 'var(--color-success-500)', size: 24 },
+  'Retirer "Approuvée"': { icon: X, color: 'var(--color-error-500)', size: 24 },
 };
