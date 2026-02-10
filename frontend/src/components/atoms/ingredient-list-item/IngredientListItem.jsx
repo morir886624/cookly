@@ -1,3 +1,4 @@
+import { formatQuantity } from '@/utils/formatting';
 import styles from './IngredientListItem.module.css';
 
 /**
@@ -46,7 +47,7 @@ const IngredientListItem = ({
           <p className={styles.name}>{name}</p>
         </div>
         <div className={styles.rightSection}>
-          <p>{quantity}</p>
+          <p>{formatQuantity(quantity)}</p>
           <p>{unit}</p>
         </div>
       </li>
@@ -70,7 +71,7 @@ const IngredientListItem = ({
           <p className={styles.name}>{name}</p>
         </div>
         <div className={styles.rightSection}>
-          <p>{quantity}</p>
+          <p>{formatQuantity(quantity)}</p>
           <p>{unit}</p>
         </div>
       </label>

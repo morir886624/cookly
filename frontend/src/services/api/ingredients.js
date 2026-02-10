@@ -17,9 +17,13 @@ export const fetchIngredients = async () => {
 
 export const fetchCategories = async () => {
   try {
-    const data = await fetchWithAuth(`${url}/categories`, {
+    const response = await fetch(`${url}/categories`, {
       method: 'GET',
     });
+    if (!response.ok) {
+      throw new Error('Erreur lors de la récupération des catégories');
+    }
+    const data = await response.json();
     return data.categories;
   } catch (err) {
     console.error('fecthCategories error : ', err);

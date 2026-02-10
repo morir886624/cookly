@@ -61,7 +61,19 @@ const Session = () => {
     try {
       const categories = await fetchCategories();
       const { generateListFromSessionRecipes } = useShoppingListStore.getState();
+
+      if (!categories || categories.length === 0) {
+        toast.error('Impossible de charger les catégories');
+        return;
+      }
       generateListFromSessionRecipes(sessionRecipes, categories);
+
+      const { items } = useShoppingListStore.getState();
+      if (!items || items.length === 0) {
+        toast.error('Aucun ingrédient trouvé dans les recettes sélectionnées');
+        return;
+      }
+
       finalizeSession();
       clearSession();
       navigate('/shopping-list');

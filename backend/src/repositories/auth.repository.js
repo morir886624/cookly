@@ -8,7 +8,7 @@ const findByEmail = async (email) =>
 const findByIdWithPassword = async (userId) =>
   prisma.users.findUnique({
     where: { user_id: userId },
-    include: { roles: true },
+    include: { roles: true, user_preferences: true },
   });
 
 const createUser = async (data) =>

@@ -57,9 +57,11 @@ const useShoppingListStore = create(
           const allIngredients = [];
           sessionRecipes.forEach((item) => {
             if (item.recipe && item.recipe.ingredients && Array.isArray(item.recipe.ingredients)) {
+              const portionRatio = item.portions / item.recipe.defaultServings;
               item.recipe.ingredients.forEach((ingredient) => {
                 allIngredients.push({
                   ...ingredient,
+                  quantity: ingredient.quantity * portionRatio,
                   recipeId: item.recipe.id,
                   recipeName: item.recipe.title,
                 });

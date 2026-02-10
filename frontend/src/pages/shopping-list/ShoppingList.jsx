@@ -5,6 +5,9 @@ import { useNavigate } from 'react-router-dom';
 import useShoppingListStore from '@/stores/shoppingListStore';
 import IngredientListItem from '@/components/atoms/ingredient-list-item/IngredientListItem';
 import { Triangle } from 'lucide-react';
+import CollapsibleSection from '@/components/molecules/collapsible-section/CollapsibleSection';
+import RecipeCard from '@/components/molecules/recipe-card/RecipeCard';
+import { useRecipeStore } from '@/stores/recipeStore';
 
 /**
  * ShoppingList Page - Display consolidated shopping list
@@ -24,6 +27,22 @@ const ShoppingList = () => {
   const reinitializeList = useShoppingListStore((s) => s.reinitializeList);
   const summaryText = useShoppingListStore((s) => s.getSummaryText());
   const clearList = useShoppingListStore((s) => s.clearList);
+
+  const recipes = useRecipeStore((s) => s.recipes);
+
+  const recipeIds = [];
+  categories.forEach((cat) => {
+    cat.items.forEach((item) => {
+      item.sources.forEach((source) => {
+        if (!recipeIds.includes(source.recipeId)) {
+          recipeIds.push(source.recipeId);
+        }
+      });
+    });
+  });
+
+  const sessionRecipeCards = recipes.filter((r) => recipeIds.includes(r.id));
+
   if (!categories || categories.length === 0) {
     return (
       <div className={styles.shoppingList}>
@@ -74,6 +93,15 @@ const ShoppingList = () => {
           );
         })}
       </div>
+
+      <CollapsibleSection
+        title={`Recettes utiliées pour le liste`}
+        count={sessionRecipeCards.length}
+      >
+        {sessionRecipeCards.map((recipe) => (
+          <RecipeCard key={recipe.id} recipe={recipe} />
+        ))}
+      </CollapsibleSection>
 
       <div className={styles.actions}>
         <Button>Enregistrer la liste</Button>
