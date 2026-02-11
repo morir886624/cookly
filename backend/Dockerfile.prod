@@ -4,6 +4,7 @@ COPY package.json ./
 RUN npm install
 COPY . .
 RUN npx prisma generate
+RUN npm install -g tsx
 RUN npm prune --omit=dev
 EXPOSE 5000
-CMD ["node", "src/app.js"]
+CMD ["tsx", "src/app.js"]
