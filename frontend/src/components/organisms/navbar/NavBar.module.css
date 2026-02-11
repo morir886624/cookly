@@ -1,0 +1,238 @@
+.logo {
+  width: 100%;
+  background-color: var(--color-neutral-100);
+  padding: var(--spacing-2) var(--spacing-4);
+}
+
+.logo img {
+  margin: auto;
+}
+
+.navbar header {
+  position: fixed;
+  top: 0;
+  z-index: var(--z-tooltip);
+}
+
+.navbar {
+  display: flex;
+}
+
+.nav-links {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: var(--spacing-5);
+  justify-content: space-evenly;
+}
+
+.nav-link {
+  display: flex;
+  width: var(--touch-target);
+  min-height: var(--touch-target);
+  flex-direction: column;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  align-items: center;
+  gap: var(--spacing-2);
+  transition: all var(--transition-base);
+  color: var(--color-neutral-700);
+}
+
+#adminActions li:hover {
+  cursor: pointer;
+  background-color: var(--color-neutral-200);
+}
+
+.nav-link.active {
+  color: var(--color-primary-500);
+}
+
+.nav-link.active .nav-icon {
+  color: var(--color-primary-500);
+}
+
+.nav-link {
+  display: flex;
+  width: var(--touch-target);
+  min-height: var(--touch-target);
+  flex-direction: column;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  align-items: center;
+  gap: var(--spacing-2);
+  transition: all var(--transition-base);
+  color: var(--color-neutral-700);
+}
+
+.nav-link p {
+  pointer-events: none;
+}
+
+.nav-link:hover {
+  color: var(--color-primary-500);
+  cursor: pointer;
+}
+
+.nav-link:hover .nav-icon,
+.nav-link:hover svg {
+  color: var(--color-primary-500);
+}
+
+.navbar li:hover {
+  cursor: pointer;
+}
+
+.nav-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: block;
+  transition: all var(--transition-base);
+  pointer-events: none;
+}
+
+.navbar nav {
+  position: fixed;
+  display: flex;
+  align-items: center;
+  flex-grow: 2;
+  width: 100%;
+  bottom: 0;
+  padding: var(--spacing-3) var(--spacing-4);
+  background-color: var(--color-neutral-100);
+  height: 94px;
+  z-index: var(--z-modal);
+}
+
+.adminButton {
+  position: relative;
+  anchor-name: --adminButton;
+}
+
+.adminActions {
+  position-area: top left;
+  /* opacity: 0; */
+  position-anchor: --adminButton;
+  bottom: calc(anchor(top) + var(--spacing-3));
+  right: anchor(right);
+  padding: var(--spacing-2);
+  grid-template-rows: repeat(4, 1fr);
+  align-items: start;
+  width: max-content;
+  background-color: var(--color-neutral-100);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--color-neutral-300);
+  border-top-left-radius: var(--radius-md);
+  border-top-right-radius: var(--radius-md);
+  transition: var(--transition-base);
+}
+
+.adminActions:popover-open {
+  display: grid;
+  animation: open 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.adminActions a {
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  flex-direction: row;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.adminActions a p {
+  pointer-events: none;
+}
+
+.adminActions a p {
+  pointer-events: none;
+}
+
+.adminActions li {
+  padding: var(--spacing-1) var(--spacing-2);
+}
+
+.adminActions li:hover {
+  background-color: var(--color-neutral-200);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+@media screen and (min-width: 768px) {
+  .navbar nav {
+    padding-right: var(--spacing-8);
+  }
+
+  .navbar header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-left: var(--spacing-8);
+  }
+
+  .logo {
+    width: auto;
+  }
+
+  .navbar header {
+    position: relative;
+  }
+
+  .nav-links {
+    width: auto;
+  }
+
+  .navbar nav {
+    position: relative;
+
+    justify-content: flex-end;
+  }
+
+  .hidden {
+    display: block;
+  }
+}
+
+@keyframes open {
+  from {
+    /* opacity: 0; */
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+
+  to {
+    /* opacity: 1; */
+    transform: scaleY(1);
+    transform-origin: bottom;
+  }
+}
+
+@keyframes open-reverse {
+  from {
+    /* opacity: 0; */
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+
+  to {
+    /* opacity: 1; */
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+}
+
+@media screen and (min-width: 768px) {
+  .adminActions {
+    position-area: bottom left;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    border-bottom-left-radius: var(--radius-md);
+    border-bottom-right-radius: var(--radius-md);
+  }
+
+  .adminActions:popover-open {
+    animation: open-reverse 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+}

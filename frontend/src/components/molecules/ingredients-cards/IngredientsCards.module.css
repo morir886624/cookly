@@ -1,0 +1,8 @@
+.ingredientsCards {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--spacing-3);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-neutral-050);
+  box-shadow: var(--shadow-card);
+}

@@ -1,0 +1,73 @@
+.formAdminIngTag dialog {
+  border: none;
+  padding: 0;
+  margin: auto;
+  background: var(--color-neutral-100);
+  inset: 0;
+  border-radius: var(--radius-sm);
+  padding: var(--spacing-4);
+  cursor: auto;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  margin-bottom: var(--spacing-5);
+}
+
+.unitsGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+
+.unitCheckbox {
+  display: flex;
+  min-height: var(--touch-target);
+  align-items: center;
+  gap: var(--spacing-2);
+  cursor: pointer;
+  padding: var(--spacing-2) var(--spacing-3);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-neutral-050);
+  box-shadow: var(--shadow-card);
+  transition: background-color 0.15s ease;
+}
+
+.unitCheckbox input[type='checkbox'] {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--color-neutral-400);
+  background-color: var(--color-neutral-600);
+  cursor: pointer;
+  position: relative;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+
+
+.unitCheckbox input[type='checkbox']:checked::after {
+  content: '✕';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--color-neutral-050);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.buttonWrapper {
+  display: flex;
+  justify-content: flex-start;
+  gap: var(--spacing-3);
+  margin-top: var(--spacing-4);
+}
+
+.buttonWrapper button {
+  margin: 0;
+}

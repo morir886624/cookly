@@ -1,0 +1,237 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../generated/prisma"
+  outputFormat = "library"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model categories {
+  category_id Int           @id @default(autoincrement())
+  label       String        @unique @db.VarChar(50)
+  ingredients ingredients[]
+}
+
+model comment_reports {
+  reviews_id Int
+  user_id    Int
+  reason     String
+  details    String?
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+  reviews    reviews   @relation(fields: [reviews_id], references: [reviews_id], onDelete: NoAction, onUpdate: NoAction)
+  users      users     @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([reviews_id, user_id])
+}
+
+model ingredient_units {
+  ingredient_id      Int
+  unit_id            Int
+  ingredients        ingredients          @relation(fields: [ingredient_id], references: [ingredient_id], onDelete: NoAction, onUpdate: NoAction)
+  units              units                @relation(fields: [unit_id], references: [unit_id], onDelete: NoAction, onUpdate: NoAction)
+  recipe_ingredients recipe_ingredients[]
+
+  @@id([ingredient_id, unit_id])
+}
+
+model ingredients {
+  ingredient_id      Int                  @id @default(autoincrement())
+  name               String               @unique @db.VarChar(50)
+  category_id        Int
+  ingredient_units   ingredient_units[]
+  categories         categories           @relation(fields: [category_id], references: [category_id], onDelete: NoAction, onUpdate: NoAction)
+  recipe_ingredients recipe_ingredients[]
+}
+
+model recipe_ingredients {
+  recipe_id        Int
+  ingredient_id    Int
+  quantity         Decimal          @db.Decimal(10, 2)
+  unit_id          Int
+  ingredients      ingredients      @relation(fields: [ingredient_id], references: [ingredient_id], onDelete: NoAction, onUpdate: NoAction)
+  ingredient_units ingredient_units @relation(fields: [ingredient_id, unit_id], references: [ingredient_id, unit_id], onDelete: NoAction, onUpdate: NoAction)
+  recipes          recipes          @relation(fields: [recipe_id], references: [recipe_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([recipe_id, ingredient_id])
+}
+
+model recipe_reports {
+  recipe_id  Int
+  user_id    Int
+  reason     String
+  details    String?
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+  recipes    recipes   @relation(fields: [recipe_id], references: [recipe_id], onDelete: NoAction, onUpdate: NoAction)
+  users      users     @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([recipe_id, user_id])
+}
+
+model recipe_tags {
+  recipe_id Int
+  tag_id    Int
+  recipes   recipes @relation(fields: [recipe_id], references: [recipe_id], onDelete: NoAction, onUpdate: NoAction)
+  tags      tags    @relation(fields: [tag_id], references: [tag_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([recipe_id, tag_id])
+  @@index([tag_id], map: "idx_recipe_tags_tag")
+}
+
+model recipes {
+  recipe_id              Int                      @id @default(autoincrement())
+  title                  String                   @db.VarChar(50)
+  preparation_time       Int
+  cooking_time           Int
+  default_servings       Int                      @default(4)
+  declared_difficulty    Int                      @db.SmallInt
+  description            String?
+  created_at             DateTime?                @default(now()) @db.Timestamp(6)
+  updated_at             DateTime?                @default(now()) @db.Timestamp(6)
+  photo_url              String?
+  is_official            Boolean?                 @default(false)
+  is_sponsored           Boolean?                 @default(false)
+  average_quality        Decimal?                 @db.Decimal(3, 2)
+  average_difficulty     Decimal?                 @db.Decimal(3, 2)
+  review_count           Int?                     @default(0)
+  parent_recipe_id       Int?
+  user_id                Int
+  status_id              Int
+  recipe_ingredients     recipe_ingredients[]
+  recipe_reports         recipe_reports[]
+  recipe_tags            recipe_tags[]
+  recipes                recipes?                 @relation("recipesTorecipes", fields: [parent_recipe_id], references: [recipe_id], onDelete: NoAction, onUpdate: NoAction)
+  other_recipes          recipes[]                @relation("recipesTorecipes")
+  status                 status                   @relation(fields: [status_id], references: [status_id], onDelete: NoAction, onUpdate: NoAction)
+  users                  users                    @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+  reviews                reviews[]
+  shopping_lists_recipes shopping_lists_recipes[]
+  steps                  steps[]
+  user_favorites         user_favorites[]
+
+  @@index([status_id], map: "idx_recipes_status")
+  @@index([user_id], map: "idx_recipes_user")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model reviews {
+  reviews_id           Int               @id @default(autoincrement())
+  quality_rating       Int?
+  perceived_difficulty Int?
+  comment_text         String?
+  created_at           DateTime?         @default(now()) @db.Timestamp(6)
+  updated_at           DateTime?         @default(now()) @db.Timestamp(6)
+  is_edited            Boolean?          @default(false)
+  recipe_id            Int
+  user_id              Int
+  comment_reports      comment_reports[]
+  recipes              recipes           @relation(fields: [recipe_id], references: [recipe_id], onDelete: NoAction, onUpdate: NoAction)
+  users                users             @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([recipe_id, user_id])
+  @@index([recipe_id], map: "idx_reviews_recipe")
+}
+
+model roles {
+  role_id Int     @id @default(autoincrement())
+  label   String  @db.VarChar(50)
+  users   users[]
+}
+
+model shopping_lists {
+  list_id                Int                      @id @default(autoincrement())
+  name                   String                   @db.VarChar(100)
+  created_at             DateTime?                @default(now()) @db.Timestamp(6)
+  updated_at             DateTime?                @default(now()) @db.Timestamp(6)
+  user_id                Int
+  users                  users                    @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+  shopping_lists_recipes shopping_lists_recipes[]
+}
+
+model shopping_lists_recipes {
+  recipe_id      Int
+  list_id        Int
+  servings       Int            @default(4)
+  shopping_lists shopping_lists @relation(fields: [list_id], references: [list_id], onDelete: NoAction, onUpdate: NoAction)
+  recipes        recipes        @relation(fields: [recipe_id], references: [recipe_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([recipe_id, list_id])
+}
+
+model status {
+  status_id Int       @id @default(autoincrement())
+  label     String    @db.VarChar(50)
+  recipes   recipes[]
+}
+
+model steps {
+  step_id     Int     @id @default(autoincrement())
+  step_order  Int
+  description String
+  photo_url   String? @db.VarChar(255)
+  recipe_id   Int
+  recipes     recipes @relation(fields: [recipe_id], references: [recipe_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([recipe_id, step_order])
+}
+
+model tags {
+  tag_id      Int           @id @default(autoincrement())
+  label       String        @unique @db.VarChar(50)
+  recipe_tags recipe_tags[]
+}
+
+model units {
+  unit_id          Int                @id @default(autoincrement())
+  label            String             @db.VarChar(50)
+  ingredient_units ingredient_units[]
+}
+
+model user_favorites {
+  recipe_id  Int
+  user_id    Int
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+  recipes    recipes   @relation(fields: [recipe_id], references: [recipe_id], onDelete: NoAction, onUpdate: NoAction)
+  users      users     @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([recipe_id, user_id])
+}
+
+model user_preferences {
+  user_preferences_id Int       @id @default(autoincrement())
+  default_servings    Int       @default(4)
+  created_at          DateTime? @default(now()) @db.Timestamp(6)
+  updated_at          DateTime? @default(now()) @db.Timestamp(6)
+  user_id             Int       @unique
+  users               users     @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model users {
+  user_id                Int               @id @default(autoincrement())
+  name                   String            @db.VarChar(50)
+  surname                String            @db.VarChar(50)
+  pseudonyme             String            @unique @db.VarChar(50)
+  email                  String            @unique @db.VarChar(50)
+  password_hash          String            @db.VarChar(255)
+  is_active              Boolean?          @default(true)
+  created_at             DateTime?         @default(now()) @db.Timestamp(6)
+  updated_at             DateTime?         @default(now()) @db.Timestamp(6)
+  banned_at              DateTime?         @db.Timestamp(6)
+  ban_until              DateTime?         @db.Timestamp(6)
+  ban_reason             String?
+  marked_for_deletion_at DateTime?         @db.Timestamp(6)
+  anonymized             Boolean?          @default(false)
+  role_id                Int
+  email_verified         Boolean?          @default(false)
+  email_verify_token     String?           @db.VarChar(255)
+  email_verify_expires   DateTime?         @db.Timestamp(6)
+  comment_reports        comment_reports[]
+  recipe_reports         recipe_reports[]
+  recipes                recipes[]
+  reviews                reviews[]
+  shopping_lists         shopping_lists[]
+  user_favorites         user_favorites[]
+  user_preferences       user_preferences?
+  roles                  roles             @relation(fields: [role_id], references: [role_id], onDelete: NoAction, onUpdate: NoAction)
+}

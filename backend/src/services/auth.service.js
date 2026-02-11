@@ -1,0 +1,191 @@
+import {
+  findByEmail,
+  findByIdWithPassword,
+  createUser,
+  updateEmailVerificationToken,
+  verifyEmailByToken,
+} from '../repositories/auth.repository.js';
+import { ConflictError, UnauthorizedError, ValidationError } from '../utils/errors.js';
+import bcrypt from 'bcrypt';
+import {
+  generateAccessToken,
+  generateRefreshToken,
+  verifyToken,
+  generateEmailVerificationToken,
+  verifyEmailToken,
+} from '../utils/jwt.js';
+import { sendValidationCreateUserEmail } from './mail.service.js';
+import { log } from 'node:console';
+
+/**
+ * Login user with email and password
+ * 1. Find user in database
+ * 2. Verify password with bcrypt
+ * 3. Generate JWT token
+ * 4. Return user data and token
+ */
+const loginService = async (email, password) => {
+  const user = await findByEmail(email);
+
+  if (!user) {
+    throw new UnauthorizedError('Email ou mot de passe incorrect');
+  }
+
+  const isValid = await bcrypt.compare(password, user.password_hash);
+
+  if (!isValid) {
+    throw new UnauthorizedError('Email ou mot de passe incorrect');
+  }
+
+  if (user.anonymized) {
+    // Check if 30 days have passed since deletion request
+    if (user.marked_for_deletion_at) {
+      const deletionDate = new Date(user.marked_for_deletion_at);
+      const thirtyDaysLater = new Date(deletionDate.getTime() + 30 * 24 * 60 * 60 * 1000);
+
+      if (new Date() > thirtyDaysLater) {
+        throw new UnauthorizedError('Ce compte a été définitivement supprimé.');
+      }
+    }
+
+    throw new UnauthorizedError(
+      'Ce compte a été supprimé. Veuillez contacter le support pour tenter de le rétablir.'
+    );
+  }
+
+  if (!user.email_verified) {
+    throw new UnauthorizedError('Veuillez vérifier votre email avant de vous connecter');
+  }
+
+  const token = generateAccessToken(user.user_id);
+  const refreshToken = generateRefreshToken(user.user_id);
+
+  return {
+    token,
+    refreshToken,
+  };
+};
+
+const fetchMe = async (userId) => {
+  const user = await findByIdWithPassword(userId);
+  if (!user) {
+    throw new UnauthorizedError('Utilisateur introuvable');
+  }
+  return {
+    userId: user.user_id,
+    email: user.email,
+    pseudonyme: user.pseudonyme,
+    role: user.roles.label,
+    defaultServings: user.user_preferences?.default_servings,
+    anonymized: user.anonymized,
+    markedForDeletionAt: user.marked_for_deletion_at,
+  };
+};
+
+const registerService = async (email, password) => {
+  if (!email || !password) {
+    throw new ValidationError('Email ou mot de passe requis');
+  }
+
+  const trimmedEmail = email.trim().toLowerCase();
+
+  if (!trimmedEmail.includes('@')) {
+    throw new ValidationError('Email invalide');
+  }
+  //TODO: set to 12 for prod, this is using 1234 as password
+  if (password.length < 4) {
+    throw new ValidationError('Minimum 4 caractères');
+  }
+
+  const exists = await findByEmail(trimmedEmail);
+  if (exists) throw new ConflictError('Ce compte existe déjà');
+
+  const hashedPassword = await bcrypt.hash(password, 10);
+  // Generate random pseudo from first part of email
+  // TODO: maybe find better, more unique algo
+  const emailPrefix = trimmedEmail.split('@')[0];
+  const pseudonyme = `${emailPrefix}${Date.now().toString().slice(-4)}`;
+  console.log(emailPrefix);
+
+  const newUser = await createUser({
+    email: trimmedEmail,
+    password_hash: hashedPassword,
+    pseudonyme: pseudonyme,
+    name: '',
+    surname: '',
+    is_active: true,
+    role_id: 1,
+    email_verified: false,
+  });
+
+  // Generate email verification token
+  const emailVerificationToken = generateEmailVerificationToken(newUser.user_id, newUser.email);
+  const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes from now
+
+  // Save token to database
+  await updateEmailVerificationToken(newUser.user_id, emailVerificationToken, expiresAt);
+
+  // Send verification email
+  await sendValidationCreateUserEmail(newUser.email, emailVerificationToken);
+
+  return {
+    success: true,
+  };
+};
+
+const refreshTokenService = async (refreshToken) => {
+  try {
+    const decoded = verifyToken(refreshToken);
+    const user = await findByIdWithPassword(decoded.userId);
+    if (!user) {
+      throw new UnauthorizedError('Utilisateur introuvable');
+    }
+
+    const newToken = generateAccessToken(user.user_id, user.roles.label, user.email);
+    const newRefreshToken = generateRefreshToken(user.user_id);
+
+    return {
+      token: newToken,
+      refreshToken: newRefreshToken,
+    };
+  } catch {
+    throw new UnauthorizedError('Refresh toke invalide ou expiré');
+  }
+};
+
+/**
+ * Verify email with token and mark email as verified
+ * Backend handles ALL verification logic - no automatic login
+ * 1. Verify email verification token
+ * 2. Update user email_verified to true
+ * 3. Return success message
+ */
+const verifyEmailService = async (verificationToken) => {
+  const decoded = verifyEmailToken(verificationToken);
+  const user = await findByIdWithPassword(decoded.userId);
+
+  if (!user) {
+    throw new UnauthorizedError('Utilisateur introuvable');
+  }
+
+  // Check if token is still valid (not expired in database)
+  if (!user.email_verify_token || user.email_verify_token !== verificationToken) {
+    throw new UnauthorizedError('Token de vérification invalide');
+  }
+
+  if (user.email_verify_expires && new Date() > user.email_verify_expires) {
+    throw new UnauthorizedError('Token de vérification expiré');
+  }
+
+  // Verify email in database - mark email as verified
+  const verifiedUser = await verifyEmailByToken(user.user_id, user.email);
+
+  const accessToken = generateAccessToken(verifiedUser.user_id);
+  const refreshToken = generateRefreshToken(verifiedUser.user_id);
+  return {
+    accessToken,
+    refreshToken,
+  };
+};
+
+export { loginService, fetchMe, registerService, refreshTokenService, verifyEmailService };

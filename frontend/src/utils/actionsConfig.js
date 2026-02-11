@@ -1,0 +1,31 @@
+export const RECIPE_ACTIONS = {
+  draft: ['Continuer', 'Supprimer'],
+  published: ['Modifier', 'Supprimer', 'Voir la recette'],
+  pending: ['Voir la recette'],
+  hidden: ['Corriger', 'Supprimer', 'Voir la recette'],
+};
+
+export const MODERATOR_ACTIONS = {
+  review: ['Masquer', 'Signaler'],
+  recipe: ['Masquer', 'Corriger', 'Signaler'],
+};
+
+export const ADMIN_ACTIONS = {
+  // user: ['Promouvoir', 'Bannir', 'Voir profil'],
+  ingredient: ['Modifier', 'Supprimer'],
+  recipe: ['Valider', 'Supprimer', 'Badge'],
+};
+
+export const USER_ACTIONS_BY_ROLE = {
+  user: ['Promouvoir modérateur', 'Suspendre', 'Bannir définitivement'],
+  moderator: ['Rétrograder membre', 'Suspendre', 'Bannir définitivement'],
+  admin: ['Suspendre'],
+};
+
+export const BANNED_USER_ACTIONS = ['Rétablir'];
+
+export const ADMINISTRATION_ACTIONS = {
+  recipePending: ['Voir la recette', 'Valider', 'Refuser'],
+  recipeHidden: ['Voir la recette', 'Rétablir', 'Supprimer'],
+  review: ['Voir le contexte', 'Rétablir', 'Supprimer'],
+};

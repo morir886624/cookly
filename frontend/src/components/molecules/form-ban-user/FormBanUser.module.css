@@ -1,0 +1,70 @@
+.formBanUser dialog {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-weight: normal;
+  font-size: 16px;
+  border: none;
+  padding: 0;
+  margin: auto;
+  background: var(--color-neutral-100);
+  inset: 0;
+  border-radius: var(--radius-sm);
+  padding: var(--spacing-4);
+  cursor: auto;
+}
+
+.formBanUser dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+/* .formContainer h3 {
+  margin-bottom: var(--spacing-3);
+}
+  */
+.formContainer textarea {
+  field-sizing: content;
+  resize: none;
+}
+
+.selectWrapper {
+  display: grid;
+  width: clamp(200px, 70vw, 400px);
+  gap: var(--spacing-2);
+  padding-bottom: var(--spacing-3);
+}
+
+.formLabel {
+  display: block;
+  margin-bottom: var(--spacing-2);
+}
+
+.formLabel span {
+  color: var(--color-error-500);
+  margin-left: var(--spacing-1);
+}
+
+.warningMessage {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  margin-bottom: var(--spacing-2);
+  font-size: var(--font-size-md);
+  width: clamp(200px, 70vw, 400px);
+}
+
+.warningMessage.danger {
+  color: var(--color-error-500);
+}
+
+.warningMessage.info {
+  color: var(--color-info-500);
+}
+
+.buttonGroup {
+  display: flex;
+  gap: var(--spacing-3);
+  padding-top: var(--spacing-3);
+}
+
+.buttonGroup button {
+  flex: 1;
+}

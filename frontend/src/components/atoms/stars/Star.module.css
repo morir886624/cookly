@@ -1,0 +1,21 @@
+.starContainer {
+  display: grid;
+  gap: var(--spacing-2);
+}
+
+.stars {
+  display: flex;
+  gap: var(--spacing-1);
+  align-items: center;
+}
+
+.empty {
+  fill: var(--color-primary-100);
+  color: var(--color-primary-500);
+}
+
+
+.filled {
+  fill: var(--color-primary-500);
+  stroke: var(--color-primary-500);
+}

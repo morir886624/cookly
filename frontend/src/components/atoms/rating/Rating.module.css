@@ -1,0 +1,17 @@
+.rating {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  width: fit-content;
+}
+
+.reviews {
+  display: flex;
+  gap: var(--spacing-2);
+  align-items: center;
+  justify-content: center;
+}
+
+.reviews p {
+  margin-bottom: 0;
+}

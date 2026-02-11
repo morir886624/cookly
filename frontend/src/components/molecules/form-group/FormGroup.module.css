@@ -1,0 +1,85 @@
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  padding-bottom: var(--spacing-3);
+  align-items: flex-start;
+  max-width: 600px;
+}
+
+.small {
+  width: clamp(150px, 50vw, 250px);
+}
+
+.medium {
+  width: clamp(200px, 70vw, 400px);
+}
+
+.large {
+  width: clamp(300px, 100%, 600px);
+}
+
+.required {
+  margin-left: var(--spacing-2);
+  color: var(--color-error-500);
+  font-size: var(--font-size-lg);
+}
+
+.passwordResetLink {
+  color: var(--color-primary-500);
+  margin-left: auto;
+  transition: var(--transition-fast);
+  cursor: pointer;
+}
+
+.passwordResetLink:hover {
+  text-decoration: underline;
+}
+
+.message {
+  display: flex;
+  align-items: flex-start;
+  max-width: 100%;
+  gap: var(--spacing-3);
+  color: var(--color-neutral-700);
+  text-align: left;
+}
+
+.messageWrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--spacing-5);
+  width: 100%;
+  gap: var(--spacing-2);
+}
+
+.message p {
+  width: 100%;
+  overflow-wrap: break-word;
+}
+
+.messageError {
+  color: var(--color-error-500);
+}
+
+.errorIcon {
+  color: var(--color-error-500);
+  flex-shrink: 0;
+  min-width: var(--spacing-4);
+}
+
+.messageSuccess {
+  color: var(--color-success-500);
+}
+
+.successIcon {
+  color: var(--color-success-500);
+  flex-shrink: 0;
+  min-width: var(--spacing-4);
+}
+
+.helperIcon {
+  color: var(--color-neutral-600);
+  flex-shrink: 0;
+  min-width: var(--spacing-4);
+}

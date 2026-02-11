@@ -1,0 +1,39 @@
+.filter {
+  position: sticky;
+  top: var(--header-height-mobile);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  background-color: var(--color-neutral-200);
+  padding: var(--spacing-5) 0;
+  gap: var(--spacing-4);
+  z-index: 1;
+}
+
+.tagWrapper {
+  display: flex;
+  width: 100%;
+  gap: var(--spacing-3);
+  overflow-x: scroll;
+  overflow-y: hidden;
+  padding: 0 var(--spacing-4);
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.tagWrapper:-webkit-scrollbar {
+  display: none;
+}
+
+@media screen and (min-width: 768px) {
+  .tagWrapper {
+    scrollbar-width: auto;
+  }
+
+  .filter {
+    position: relative;
+    top: 0;
+  }
+}

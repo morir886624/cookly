@@ -1,0 +1,19 @@
+.recipeList {
+  padding: 0 var(--spacing-4);
+  display: grid;
+  grid-template-columns: 1fr;
+  /* Mobile: 1 column */
+  gap: var(--spacing-4);
+}
+
+@media screen and (min-width: 768px) {
+  .recipeList {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media screen and (min-width: 1024px) {
+  .recipeList {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
