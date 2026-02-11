@@ -10,6 +10,9 @@ import {
 } from '../services/recipes.service.js';
 import { ForbiddenError, ValidationError } from '../utils/errors.js';
 
+// Constantes pour la validation
+const VALID_STATUSES = ['pending', 'published', 'hidden', 'draft'];
+
 /**
  * GET /api/recipes
  * List published recipes
@@ -37,10 +40,20 @@ const getPublishedRecipes = async (req, res) => {
  */
 const getAllRecipes = async (req, res) => {
   const { status } = req.query;
+
   if (!status) {
     throw new ValidationError('Paramètre status requis');
   }
+
   const statuses = status.split(',').map((s) => s.trim());
+
+  const invalidStatuses = statuses.filter((s) => !VALID_STATUSES.includes(s));
+  if (invalidStatuses.length > 0) {
+    throw new ValidationError(
+      `Statuts invalides: ${invalidStatuses.join(', ')}. ` +
+        `Valeurs autorisées: ${VALID_STATUSES.join(', ')}`
+    );
+  }
 
   const recipes = await fetchRecipesByStatus(statuses);
   res.status(200).json({ recipes, total: recipes.length });
@@ -57,8 +70,13 @@ const getAllRecipes = async (req, res) => {
  * 500: Server error
  */
 const getRecipeById = async (req, res) => {
-  const { id } = req.params;
-  const recipe = await fetchRecipeById(id);
+  const recipeId = Number(req.params.id); 
+
+  if (!Number.isFinite(recipeId) || recipeId <= 0) {
+    throw new ValidationError('ID de recette invalide');
+  }
+
+  const recipe = await fetchRecipeById(recipeId);
 
   // TODO: check auth to allow owner/admin/modo to see different states
   if (recipe.status && recipe.status !== 'published') {
@@ -69,15 +87,19 @@ const getRecipeById = async (req, res) => {
 };
 
 /**
-   * GET /api/recipes/:id/reviews
-   * Get all reviews for a recipe with aggregates
-   *
-   * Response:
-   * 200: { reviews: [...], total: number, averageQuality: number,
-  averageDifficulty: number }
-   * 404: Recipe not found
-   * 500: Server error
-   */
+ * GET /api/recipes/:id/reviews
+ * Get all reviews for a recipe with aggregates
+ *
+ * Response:
+ * 200: {
+ *   reviews: [...],
+ *   total: number,
+ *   averageQuality: number,
+ *   averageDifficulty: number
+ * }
+ * 404: Recipe not found
+ * 500: Server error
+ */
 const getReviewsByRecipeId = async (req, res) => {
   const recipeId = Number(req.params.id);
 
@@ -90,13 +112,32 @@ const getReviewsByRecipeId = async (req, res) => {
   res.status(200).json(result);
 };
 
+/**
+ * POST /api/recipes/:id/report
+ * Report a recipe
+ *
+ * Request:
+ * - params: id (recipe ID)
+ * - body: { reason, details, authorId }
+ * - auth: Bearer token (extracts userId)
+ *
+ * Response:
+ * 201: { reportId, message }
+ * 400: Validation error
+ * 401: Unauthorized
+ * 404: Recipe not found
+ */
 const postRecipeReport = async (req, res) => {
   const recipeId = Number(req.params.id);
   const userId = req.user.user_id;
   const { reason, details, authorId } = req.body;
 
+  if (!Number.isFinite(recipeId) || recipeId <= 0) {
+    throw new ValidationError('ID de recette invalide');
+  }
+
   if (!reason) {
-    throw new ValidationError('Le motif du signalemnt est requis');
+    throw new ValidationError('Le motif du signalement est requis'); 
   }
 
   if (!authorId || typeof authorId !== 'number') {
@@ -107,23 +148,44 @@ const postRecipeReport = async (req, res) => {
 
   res.status(201).json(result);
 };
+
+/**
+ * PATCH /api/recipes/:id/status
+ * Update recipe status (admin/moderator only)
+ *
+ * Request:
+ * - params: id (recipe ID)
+ * - body: { status }
+ *
+ * Response:
+ * 200: { message, recipe }
+ * 400: Validation error
+ * 403: Forbidden
+ * 404: Recipe not found
+ */
 const updateRecipeStatusHandler = async (req, res) => {
-  // Validate recipeId
-  const recipeId = parseInt(req.params.id);
-  if (isNaN(recipeId)) {
-    throw new ValidationError('ID recette invalide');
+  const recipeId = Number(req.params.id); // 
+
+  if (!Number.isFinite(recipeId) || recipeId <= 0) {
+    throw new ValidationError('ID de recette invalide');
   }
 
   const { status } = req.body;
+
   if (!status) {
     throw new ValidationError('Le champ "status" est obligatoire');
   }
 
-  const updateRecipe = await updateRecipeStatus(recipeId, status);
+  // ✅ AJOUTÉ - Validation du statut
+  if (!VALID_STATUSES.includes(status)) {
+    throw new ValidationError(`Statut invalide. Valeurs autorisées: ${VALID_STATUSES.join(', ')}`);
+  }
+
+  const updatedRecipe = await updateRecipeStatus(recipeId, status);
 
   return res.status(200).json({
-    message: 'Recette modifié',
-    recipe: updateRecipe,
+    message: 'Recette modifiée', 
+    recipe: updatedRecipe,
   });
 };
 
@@ -147,7 +209,7 @@ const postReview = async (req, res) => {
   const recipeId = Number(req.params.id);
   const userId = req.user.user_id;
   const { qualityRating, perceivedDifficulty, comment } = req.body;
-  console.log(comment);
+
   // Validate recipe ID
   if (!Number.isFinite(recipeId) || recipeId <= 0) {
     throw new ValidationError('ID de recette invalide');
@@ -169,8 +231,14 @@ const postReview = async (req, res) => {
       throw new ValidationError('La note de difficulté doit être entre 1 et 3');
     }
   }
+
+  if (!qualityRating && !perceivedDifficulty && !comment) {
+    throw new ValidationError('Au moins une note ou un commentaire est requis');
+  }
+
   const result = await submitReview(recipeId, userId, qualityRating, perceivedDifficulty, comment);
-  res.status(200).json(result);
+
+  res.status(201).json(result); 
 };
 
 const updateRecipeBadgeHandler = async (req, res) => {
