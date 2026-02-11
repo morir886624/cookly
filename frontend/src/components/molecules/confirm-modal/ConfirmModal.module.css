@@ -1,0 +1,24 @@
+.confirmModal dialog {
+  border: none;
+  padding: 0;
+  margin: auto;
+  background: var(--color-neutral-100);
+  inset: 0;
+  border-radius: var(--radius-sm);
+  padding: var(--spacing-4);
+  cursor: auto;
+}
+
+.confirmModal p {
+  width: clamp(200px, 70vw, 400px);
+
+}
+
+.confirmModal dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.buttonWrapper {
+  display: flex;
+  gap: var(--spacing-3);
+}

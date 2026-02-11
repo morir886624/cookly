@@ -1,0 +1,20 @@
+.tag {
+  padding: var(--spacing-2) var(--spacing-3);
+  border: 2px solid var(--color-primary-500);
+  box-shadow: var(--shadow-card);
+  width: fit-content;
+  white-space: nowrap;
+  border-radius: var(--radius-md);
+}
+
+.inactive {
+  background-color: transparent;
+}
+
+.active {
+  background-color: var(--color-primary-500);
+}
+
+.active p {
+  color: var(--color-neutral-050);
+}

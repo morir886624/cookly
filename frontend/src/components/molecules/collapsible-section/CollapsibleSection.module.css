@@ -1,0 +1,56 @@
+.collapsibleSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-5);
+  background-color: var(--color-neutral-100);
+  padding: var(--spacing-4);
+}
+
+
+
+.collapsibleSection::marker {
+  visibility: hidden;
+}
+
+
+.collapsibleSection summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.collapsibleSection summary svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--color-neutral-700);
+  fill: var(--color-neutral-700);
+  transition: transform var(--transition-base);
+  transform: rotate(90deg);
+}
+
+.collapsibleSection[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.filters {
+  margin-bottom: var(--spacing-4);
+}
+
+.list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-4);
+}
+
+@media screen and (min-width: 768px) {
+  .list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media screen and (min-width: 1024px) {
+  .list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

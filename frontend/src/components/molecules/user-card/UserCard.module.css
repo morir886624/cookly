@@ -1,0 +1,77 @@
+.userCard {
+  width: 100%;
+  height: fit-content;
+  padding: var(--spacing-3);
+  background-color: var(--color-neutral-100);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--color-neutral-300);
+}
+
+.userCard summary {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  transition: all var(--transition-base);
+}
+
+.user {
+  /* display: flex; */
+  flex-direction: column;
+  justify-content: space-around;
+}
+
+.user h3 {
+  margin-bottom: var(--spacing-2);
+}
+
+.userCard .triangle svg {
+  fill: var(--color-neutral-700);
+  rotate: 90deg;
+}
+
+.banBadge {
+  color: var(--color-error-500);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  margin-top: var(--spacing-1);
+}
+
+.userCard details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.userCard details[open] .triangle svg {
+  rotate: 180deg;
+}
+
+.actions {
+  margin-left: auto;
+}
+
+.triangle {
+  width: var(--touch-target);
+  height: var(--touch-target);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.photo {
+  width: var(--avatar-mobile);
+  height: var(--avatar-mobile);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.details {
+  text-transform: capitalize;
+}

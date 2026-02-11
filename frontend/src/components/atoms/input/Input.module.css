@@ -1,0 +1,172 @@
+.inputWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+}
+
+/* ============================                                                                                                       
+      SIZE VARIANTS                                                                                                                     
+  ============================ */
+.small {
+  width: clamp(150px, 50vw, 250px);
+}
+.small input,
+.small textarea {
+  padding: var(--spacing-1) var(--spacing-2);
+}
+
+.medium {
+  width: clamp(200px, 70vw, 400px);
+}
+.medium input,
+.medium textarea {
+  padding: var(--spacing-2) var(--spacing-3);
+}
+
+.large {
+  width: clamp(300px, 100%, 600px);
+}
+
+.large input,
+.large textarea {
+  padding: var(--spacing-3) var(--spacing-4);
+}
+
+/* ============================
+    INPUT BASE
+============================ */
+
+.inputWrapper input,
+.inputWrapper textarea {
+  width: 100%;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-neutral-300);
+  background-color: var(--color-white);
+  transition:
+    border-color var(--transition-base),
+    box-shadow var(--transition-base);
+  box-shadow: var(--shadow-input-default);
+  outline: none;
+}
+
+/* ============================                                                                                                       
+      FOCUSED STATE                                                                                                                    
+  ============================ */
+
+.inputWrapper input:focus,
+.inputWrapper textarea:focus {
+  border-color: var(--color-primary-500);
+  border-width: 2px;
+  box-shadow: var(--shadow-input-focus);
+}
+/* ============================
+  STATUS  VARIANTS
+============================ */
+.error input,
+.error textarea {
+  border-color: var(--color-error-500);
+  border-width: 2px;
+  background-color: var(--color-error-100);
+  box-shadow: var(--shadow-input-error);
+}
+
+.error input:focus,
+.error textarea:focus {
+  border-color: var(--color-error-500);
+  border-width: 2px;
+
+  box-shadow: var(--shadow-input-error);
+}
+
+.success input,
+.succes textarea {
+  border-color: var(--color-success-500);
+  border-width: 2px;
+  box-shadow: var(--shadow-input-success);
+}
+
+.success input:focus,
+.success textarea:focus {
+  border-color: var(--color-success-500);
+  border-width: 2px;
+  box-shadow: var(--shadow-input-success);
+}
+
+/* ============================                                                                                                       
+      DISABLED STATE                                                                                                                    
+  ============================ */
+
+.inputWrapper input:disabled,
+.inputWrapper textarea:disabled {
+  background-color: var(--color-neutral-100);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* ============================                                                                                                       
+      PASSWORD TOGGLE BUTTON                                                                                                            
+  ============================ */
+
+.passwordToggle {
+  position: absolute;
+  right: var(--spacing-1);
+  top: var(--spacing-1);
+  bottom: var(--spacing-1);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  aspect-ratio: 1;
+  transition: opacity var(--transition-fast);
+}
+
+.passwordToggle:hover:not(:disabled) {
+  background-color: var(--color-neutral-100);
+}
+
+.passwordToggle:hover:not(:disabled) .eyeIcon {
+  opacity: 1;
+}
+
+.passwordToggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.eyeIcon {
+  width: 20px;
+  height: 20px;
+  color: var(--color-neutral-600);
+  opacity: 0.7;
+  transition:
+    color var(--transition-fast),
+    opacity var(--transition-fast);
+}
+
+.passwordToggle[aria-pressed='true'] .eyeIcon {
+  color: var(--color-primary-500);
+  opacity: 1;
+}
+
+/* ============================
+      SEARCH ICON (FILTER VARIANT)
+  ============================ */
+
+.searchIcon {
+  position: absolute;
+  right: var(--spacing-2);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  color: var(--color-neutral-600);
+  opacity: 0.7;
+  pointer-events: none;
+  flex-shrink: 0;
+}

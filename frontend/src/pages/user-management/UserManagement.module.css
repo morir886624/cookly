@@ -1,0 +1,22 @@
+.userManagement {
+  margin-top: var(--spacing-5);
+}
+
+.userList {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-3);
+  padding: 0 var(--spacing-4);
+}
+
+@media screen and (min-width: 768px) {
+  .userList {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media screen and (min-width: 1024px) {
+  .userList {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

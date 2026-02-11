@@ -1,0 +1,174 @@
+.recipeDetails {
+  max-width: 768px;
+  margin: auto;
+}
+
+.imageHero {
+  max-height: 40dvh;
+  position: sticky;
+
+  top: var(--header-height-mobile);
+  z-index: 0;
+  overflow: hidden;
+}
+
+.sectionHero {
+  max-width: 768px;
+  position: relative;
+  margin-top: var(--spacing-negative-4);
+  background-color: var(--color-neutral-050);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  gap: var(--spacing-5);
+  display: grid;
+}
+
+.heroRecette {
+  display: grid;
+  row-gap: var(--spacing-5);
+}
+
+.titles {
+  text-align: center;
+}
+
+.tags button {
+  cursor: auto;
+}
+
+.icons,
+.tags {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-1);
+}
+
+.tags {
+  flex-wrap: wrap;
+}
+
+.difficultyWrapper {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.ratingWrapper {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.tags {
+  justify-content: center;
+  gap: var(--spacing-3);
+}
+
+.diffRating {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  column-gap: var(--spacing-3);
+  row-gap: var(--spacing-3);
+  place-items: center;
+}
+
+.icons {
+  padding: var(--spacing-4);
+}
+
+.detailsSlider {
+  display: flex;
+  flex-direction: column;
+  padding: var(--spacing-5) var(--spacing-4) var(--spacing-4);
+  gap: var(--spacing-3);
+  background-color: var(--color-neutral-100);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.detailsSliderElements {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--spacing-4);
+  max-width: fit-content;
+  margin: 0 auto;
+}
+
+.detailsSliderElements section {
+  width: 100%;
+}
+
+.ingredients,
+.steps {
+  width: 100%;
+  padding: var(--spacing-3) 0;
+}
+
+.buttonClose,
+.favorite {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background-color: var(--color-neutral-200);
+  color: var(--color-secondary-500);
+
+  width: var(--spacing-7);
+  height: var(--spacing-7);
+  padding: 0;
+  font-size: var(--font-size-2xl);
+  text-align: center;
+}
+
+.steps {
+  list-style: numbers;
+}
+
+.steps li {
+  margin: var(--spacing-2) var(--spacing-3);
+}
+
+.signaler {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  font-family: 'Lora', serif;
+  text-decoration: underline;
+  color: var(--color-neutral-700);
+  font-weight: 600;
+  font-size: var(--font-size-lg);
+  cursor: pointer;
+}
+
+.triangle {
+  transform: rotate(90deg);
+  stroke: none;
+  fill: var(--color-primary-500);
+}
+
+.reviewsList {
+  display: grid;
+  gap: var(--spacing-4);
+  padding-bottom: var(--spacing-3);
+}
+
+@media screen and (min-width: 768px) {
+  .sectionHero {
+    margin-top: 0;
+    background-color: var(--color-neutral-100);
+  }
+
+  .imageHero {
+    position: relative;
+
+    overflow: hidden;
+  }
+
+  .imageHero img {
+    border-top-left-radius: var(--radius-lg);
+    border-top-right-radius: var(--radius-lg);
+    margin: auto;
+    max-width: 680px;
+    box-shadow: var(--shadow-card);
+    object-position: center;
+    object-fit: cover;
+  }
+}

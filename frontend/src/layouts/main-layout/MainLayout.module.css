@@ -1,0 +1,18 @@
+.app-container {
+  padding-bottom: 94px;
+}
+
+.main {
+  padding-bottom: var(--spacing-5);
+  padding-top: var(--header-height-mobile);
+  min-height: 100dvh;
+}
+
+@media screen and (min-width: 768px) {
+  .main {
+    padding-top: 0;
+  }
+  .app-container {
+    padding-bottom: 0;
+  }
+}

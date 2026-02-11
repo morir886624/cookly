@@ -542,7 +542,7 @@ monProjet/
 │
 ├── docs/                       # Documentation complète
 │   ├── projet/                 # Gestion de projet
-│   │   ├── planification.md
+│   │   └── planification.md
 │   ├── technique/              # Guide développeur
 │   │   ├── architecture.md     # Diagramme d'architecture globale
 │   │   ├── conventions.md

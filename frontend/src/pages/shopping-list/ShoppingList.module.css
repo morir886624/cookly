@@ -1,0 +1,83 @@
+.shoppingList {
+  display: flex;
+  flex-direction: column;
+}
+
+.shoppingList> :first-child {
+  margin: var(--spacing-5) var(--spacing-4);
+}
+
+.pageHeader {
+  margin-left: 12px;
+}
+
+.listContainer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  margin-bottom: var(--spacing-5);
+}
+
+.ingredientsList {
+  padding: var(--spacing-3) var(--spacing-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.emptyState {
+  display: flex;
+  text-align: center;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  background-color: var(--color-neutral-100);
+  padding: var(--spacing-4) clamp(var(--spacing-3), 6vw, var(--spacing-6));
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+  margin: 0 var(--spacing-4);
+}
+
+.shoppingList details {
+  padding: var(--spacing-2) var(--spacing-3);
+  background-color: var(--color-neutral-100);
+}
+
+.shoppingList details::marker {
+  visibility: hidden;
+}
+
+.shoppingList details {
+  padding: var(--spacing-3);
+}
+
+.shoppingList summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.shoppingList summary svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--color-neutral-700);
+  fill: var(--color-neutral-700);
+  transition: transform var(--transition-base);
+  transform: rotate(90deg);
+}
+
+.shoppingList details[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.actions {
+  margin-top: var(--spacing-5);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  row-gap: var(--spacing-5);
+}
+
+.actions :last-child {
+  grid-column: 1 / -1;
+  justify-self: center;
+}

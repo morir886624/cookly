@@ -1,0 +1,22 @@
+.adminPage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-5);
+  padding: var(--spa);
+  margin-top: var(--spacing-5);
+}
+
+.adminPage>* {
+  width: 100%;
+}
+
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-weight: 600;
+  text-align: center;
+}

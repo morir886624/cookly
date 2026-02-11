@@ -1,0 +1,38 @@
+.footer {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-3);
+  justify-items: center;
+  padding: var(--spacing-4);
+  background-color: var(--color-neutral-200);
+  z-index: var(--z-tooltip);
+}
+
+.footer p {
+  text-align: center;
+  color: var(--color-neutral-700);
+}
+
+.legals {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr auto;
+  gap: var(--spacing-2);
+  justify-items: center;
+  align-items: center;
+}
+
+.separator {
+  width: 2px;
+  height: 20px;
+  background-color: var(--color-neutral-300);
+}
+
+.footer a {
+  text-align: center;
+  color: var(--link);
+  text-decoration: underline;
+}
+
+.footer a:visited {
+  color: var(--link--visited);
+}

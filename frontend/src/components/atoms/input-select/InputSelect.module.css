@@ -1,0 +1,153 @@
+.selectWrapper {
+  position: relative;
+  display: grid;
+  gap: var(--spacing-2);
+  padding-bottom: var(--spacing-3);
+}
+
+.customSelectContainer {
+  position: relative;
+  width: fit-content;
+}
+
+.formSelect {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  width: clamp(200px, 70vw, 400px);
+
+  height: 43px;
+  padding: var(--spacing-2) var(--spacing-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-base);
+  cursor: pointer;
+  letter-spacing: 0;
+  line-height: 100%;
+  font-weight: 400;
+  color: rgba(92, 84, 73, 0.7);
+  border: 1px solid var(--color-neutral-300);
+  background-color: var(--color-white);
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.formSelect:hover {
+  border-color: var(--color-primary-500);
+}
+
+.formSelect.active {
+  border-color: var(--color-primary-500);
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+}
+
+.formSelect.hasValue {
+  color: var(--color-neutral-700);
+  font-weight: 500;
+}
+
+.selectArrow {
+  position: absolute;
+  right: var(--spacing-3);
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition: transform 0.2s ease;
+}
+
+.arrowIcon {
+  transform: rotate(180deg);
+  fill: var(--color-neutral-700);
+  stroke: none;
+  width: 19px;
+  height: 15px;
+  transition: transform 0.2s ease;
+}
+
+.selectArrow.open .arrowIcon {
+  transform: rotate(0deg);
+}
+
+.dropdownMenu {
+  position: absolute;
+  top: calc(100% + var(--spacing-1));
+  max-height: 200px;
+  left: 0;
+  width: clamp(200px, 70vw, 400px);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-sm);
+  overflow-y: auto;
+  z-index: 1000;
+  opacity: 0;
+  height: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+  transition: all 0.2s ease;
+}
+
+.dropdownMenu.open {
+  opacity: 1;
+  height: auto;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.dropdownOption {
+  padding: var(--spacing-2) var(--spacing-3);
+  background-color: var(--color-white);
+  color: var(--color-neutral-700);
+  font-size: var(--font-size-base);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border-bottom: 1px solid var(--color-neutral-200);
+}
+
+.dropdownOption:last-child {
+  border-bottom: none;
+}
+
+.dropdownOption:hover {
+  background-color: var(--color-primary-100);
+}
+
+.dropdownOption.selected {
+  background-color: var(--color-primary-500);
+  color: var(--color-white);
+  font-weight: 600;
+}
+
+.dropdownOption.selected:hover {
+  background-color: var(--color-primary-600);
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

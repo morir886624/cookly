@@ -1,0 +1,29 @@
+.detailsSlider {
+  display: flex;
+  gap: 0;
+  background-color: var(--color-neutral-200);
+  border-radius: var(--radius-lg);
+  min-height: var(--touch-target);
+  width: fit-content;
+}
+
+.tab {
+  border-radius: 8px;
+  border: none;
+  padding: var(--spacing-2) var(--spacing-3);
+  transition: all var(--transition-slow);
+}
+
+.tab.active {
+  background-color: var(--color-secondary-500); /* white */
+  color: var(--color-neutral-050); /* light */
+}
+
+.tab:not(.active) {
+  background-color: transparent;
+  color: var(--color-neutral-700); /* dark */
+}
+
+.tab:hover:not(.active) {
+  background-color: var(--color-secondary-200);
+}
