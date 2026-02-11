@@ -99,6 +99,19 @@ CREATE TABLE User_preferences(
    FOREIGN KEY(user_id) REFERENCES Users(user_id)
 );
 
+  CREATE OR REPLACE FUNCTION create_default_preferences()                                             
+  RETURNS TRIGGER AS $$                                                                             
+  BEGIN                                                                                               
+    INSERT INTO User_preferences (user_id) VALUES (NEW.user_id);                                    
+    RETURN NEW;                                                                                     
+  END;                                                                                              
+  $$ LANGUAGE plpgsql;
+
+  CREATE TRIGGER trg_create_user_preferences
+  AFTER INSERT ON Users
+  FOR EACH ROW
+  EXECUTE FUNCTION create_default_preferences();
+
 CREATE TABLE Recipes(
    recipe_id SERIAL,
    title VARCHAR(50) NOT NULL,

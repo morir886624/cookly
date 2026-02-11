@@ -58,6 +58,9 @@ const RecipeDetails = () => {
 
   // ---------------------- Recipe Store ----------------------
   const tags = useRecipeStore((s) => s.tags);
+  // Added by thomas 10/02 for potions management
+  const setRecipePortions = useRecipeStore((s) => s.setRecipePortions);
+  const getRecipePortions = useRecipeStore((s) => s.getRecipePortions);
 
   // ---------------------- Auth Store ----------------------
   const user = useLoginStore((s) => s.user);
@@ -74,7 +77,8 @@ const RecipeDetails = () => {
   const clearError = useReviewStore((s) => s.clearError);
 
   // ---------------------- Session Store ----------------------
-  const { addRecipeToSession } = useSessionStore();
+  // Modified by thomas 10/02 for potions management
+  const { addRecipeToSession, sessionRecipes } = useSessionStore();
 
   // ---------------------- FormSignaler states ----------------------
   const recipeSignalerRef = useRef(null);
@@ -121,16 +125,9 @@ const RecipeDetails = () => {
     }
   }, [numericId, tags, userId, fetchFavorites]);
 
-  // ---------------------- Local state ----------------------
-  /**
-   * Current portions selected by user
-   * Initialized with recipe's default servings or 1 if not available
-   * @type {[number, Function]}
-   */
-  const [portions, setPortions] = useState(() =>
-    Number.isFinite(recipe?.defaultServings) ? recipe.defaultServings : 1
-  );
-
+  // ---------------------- Local portions state ----------------------
+  // Removed by thomas 10/02 for recipe management
+  const [portions, setPortions] = useState(4);
   // ---------------------- Tabs management ----------------------
   const [activeTab, setActiveTab] = useState('ingredients');
 
@@ -146,18 +143,34 @@ const RecipeDetails = () => {
   }, [activeTab, numericId, fetchReviews]);
 
   // ---------------------- Global portions management ----------------------
+  // Modified by thomas 10/02 for potions management
   /**
    * Synchronize portions counter when navigating between different recipes
    * Resets to recipe's default servings on recipe change
    */
   useEffect(() => {
-    const next = Number.isFinite(recipe?.defaultServings) ? recipe.defaultServings : 1;
-    setPortions(next);
-  }, [recipe?.defaultServings]);
+    if (recipe?.defaultServings) {
+      setPortions(getRecipePortions(numericId, recipe));
+    }
+  }, [recipe?.defaultServings, numericId, recipe, getRecipePortions]);
 
+  // eslint-disable-next-line jsdoc/require-jsdoc
   const handleGoback = () => navigate(-1);
-  const handleInc = () => setPortions((p) => p + 1);
-  const handleDec = () => setPortions((p) => (p > 1 ? p - 1 : 1));
+  // Modified by thomas 10/02 for potions management
+  // eslint-disable-next-line jsdoc/require-jsdoc
+  const handleInc = () =>
+    setPortions((p) => {
+      const next = p + 1;
+      setRecipePortions(numericId, next);
+      return next;
+    });
+  // eslint-disable-next-line jsdoc/require-jsdoc
+  const handleDec = () =>
+    setPortions((p) => {
+      const next = p > 1 ? p - 1 : 1;
+      setRecipePortions(numericId, next);
+      return next;
+    });
 
   // eslint-disable-next-line jsdoc/require-jsdoc
   const formatMinutes = (m) => `${Number(m ?? 0)} min`;
@@ -167,12 +180,27 @@ const RecipeDetails = () => {
   // eslint-disable-next-line jsdoc/require-jsdoc
   const handleTabChange = (tab) => setActiveTab(tab);
 
+  // Added by thomas 10/02
+  const portionRatio = portions / recipe.defaultServings;
+  const scaledIngredients = recipe.ingredients?.map((i) => ({
+    ...i,
+    quantity: Math.round(i.quantity * portionRatio * 100) / 100,
+  }));
+
   /**
    * Add recipe to shopping session with current portions
    */
   const handleAddRecipetoSession = () => {
-    addRecipeToSession(recipe, portions);
-    toast.info('Recette ajoutée a la session');
+    const exists = sessionRecipes.find((i) => i.recipeId === recipe.id);
+    if (exists) {
+      toast.info(
+        'Vous avez déjà ajouté cette recette. Vous pouvez modifier les quantitées depuis la page Session',
+        { autoClose: 5000 }
+      );
+    } else {
+      addRecipeToSession(recipe, portions);
+      toast.info('Recette ajoutée a la session');
+    }
   };
 
   /**
@@ -252,7 +280,8 @@ const RecipeDetails = () => {
             {activeTab === 'ingredients' && Array.isArray(recipe.ingredients) && (
               <section>
                 <ul className={styles.ingredients}>
-                  {recipe.ingredients.map((ing, idx) => (
+                  {/* Modified by thomas 10/02 */}
+                  {scaledIngredients.map((ing, idx) => (
                     <IngredientListItem
                       key={`${ing.name}-${idx}`}
                       name={ing.name}

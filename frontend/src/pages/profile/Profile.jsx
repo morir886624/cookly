@@ -126,7 +126,7 @@ const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
         </header>
         <ul>
           <li>{recipes || '3'} recettes créées</li>
-          <li>{favorites || '12'} favors</li>
+          <li>{favorites || '12'} favoris</li>
           <li>Membre depuis {createdAt || "aujourd'hui"}</li>
         </ul>
       </section>
@@ -144,7 +144,7 @@ const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
           </summary>
           <div className={styles.counter}>
             <PortionsCounter
-              portions={usersDefaultServings}
+              portions={user.defaultServings}
               onIncrement={() => setUsersDefaultServings((prev) => prev + 1)}
               onDecrement={() => setUsersDefaultServings((prev) => prev - 1)}
             />

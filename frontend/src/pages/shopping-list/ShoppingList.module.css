@@ -71,6 +71,7 @@
 }
 
 .actions {
+  margin-top: var(--spacing-5);
   display: grid;
   grid-template-columns: 1fr 1fr;
   row-gap: var(--spacing-5);

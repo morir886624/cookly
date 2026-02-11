@@ -15,6 +15,7 @@ import {
   verifyEmailToken,
 } from '../utils/jwt.js';
 import { sendValidationCreateUserEmail } from './mail.service.js';
+import { log } from 'node:console';
 
 /**
  * Login user with email and password
@@ -70,12 +71,12 @@ const fetchMe = async (userId) => {
   if (!user) {
     throw new UnauthorizedError('Utilisateur introuvable');
   }
-
   return {
     userId: user.user_id,
     email: user.email,
     pseudonyme: user.pseudonyme,
     role: user.roles.label,
+    defaultServings: user.user_preferences?.default_servings,
     anonymized: user.anonymized,
     markedForDeletionAt: user.marked_for_deletion_at,
   };
