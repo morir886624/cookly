@@ -11,16 +11,11 @@ import styles from './LoadingCard.module.css';
  *
  * @returns {JSX.Element} LoadingCard card container
  */
-const LoadingCard = ({ height = 180, count = 3 }) => {
+const LoadingCard = ({ count = 3 }) => {
   return (
-    <div className={styles.loadingCard}>
+    <div className={styles.loadingCardsGrid}>
       {Array.from({ length: count }).map((_, i) => (
-        <div
-          key={i}
-          style={{
-            height: `${height}px`,
-          }}
-        >
+        <div className={styles.loadingCard} key={i}>
           <h3>Chargement...</h3>
         </div>
       ))}

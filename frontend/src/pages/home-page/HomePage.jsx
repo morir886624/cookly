@@ -100,7 +100,7 @@ const HomePage = () => {
         <p>Batch cooking simplifié : recettes + liste de courses automatique</p>
       </div>
       {loading ? (
-        <LoadingCard height={180} count={3} />
+        <LoadingCard count={8} />
       ) : (
         <div className={styles.homepage}>
           <RecipeList
