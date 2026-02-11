@@ -213,7 +213,6 @@ const submitRecipeReport = async (recipeId, userId, reason, details, authorId) =
  * @returns {Promise<object>} { reviewId, message }
  */
 const submitReview = async (recipeId, userId, qualityRating, perceivedDifficulty, commentText) => {
-  console.log(commentText);
   if (!qualityRating && !perceivedDifficulty && !commentText) {
     throw new ValidationError('Au moins un champ est requis');
   }

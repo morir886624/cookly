@@ -24,6 +24,7 @@ import ReviewCard from '@/components/molecules/review-card/ReviewCard';
 import { fetchRecipeById } from '@/services/api';
 import FormSignaler from '@/components/molecules/form-signaler/FormSignaler';
 import FormReview from '@/components/molecules/form-review/FormReview';
+import { ADMINISTRATION_ACTIONS } from '@/utils/actionsConfig';
 
 /**
  * RecipeDetails Page Component
@@ -217,6 +218,7 @@ const RecipeDetails = () => {
   if (error) return <p>Erreur: {error}</p>;
   if (!recipe) return <p>Recette non trouvée</p>;
 
+  const getReviewActions = () => ADMINISTRATION_ACTIONS.review;
   // ---------------------- Render ----------------------
   return (
     <div className={styles.recipeDetails}>
@@ -343,13 +345,15 @@ const RecipeDetails = () => {
                       {reviews.map((review) => {
                         return (
                           <ReviewCard
-                            key={review.id}
-                            reviewId={review.id}
+                            key={review.id || review.reviewId}
+                            reviewId={review.id || review.reviewId}
                             author={review.author}
                             createdAt={review.createdAt}
-                            rating={review.qualityRating || 0}
-                            difficulty={review.perceivedDifficulty || 0}
+                            rating={review.qualityRating}
+                            difficulty={review.perceivedDifficulty}
                             comment={review.comment || ''}
+                            getRecipeActions={getReviewActions}
+                            recipeId={numericId}
                           />
                         );
                       })}
