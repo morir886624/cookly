@@ -5,3 +5,10 @@ node_modules
 /src/generated/prisma
 
 /generated/prisma
+
+
+# Tests
+coverage
+
+*.log
+*.env.local

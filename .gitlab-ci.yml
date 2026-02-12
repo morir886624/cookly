@@ -3,8 +3,8 @@ stages:
   - deploy
 
 variables:
-  FRONTEND_IMAGE: $CI_REGISTRY_IMAGE/frontend:latest
-  BACKEND_IMAGE: $CI_REGISTRY_IMAGE/backend:latest
+  FRONTEND_IMAGE: $CI_REGISTRY_IMAGE/frontend
+  BACKEND_IMAGE: $CI_REGISTRY_IMAGE/backend
 
 # ──────────────────────────────────────────────
 # BUILD
@@ -17,8 +17,10 @@ build-frontend:
     - docker:24-dind
   script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-    - docker build -f frontend/Dockerfile.prod -t $FRONTEND_IMAGE .
-    - docker push $FRONTEND_IMAGE
+    - docker build -f frontend/Dockerfile.prod -t $FRONTEND_IMAGE:latest -t $FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA frontend/
+    - docker push $FRONTEND_IMAGE:latest
+    - docker push $FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA
+
   only:
     - main
 
@@ -29,8 +31,9 @@ build-backend:
     - docker:24-dind
   script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-    - docker build -f backend/Dockerfile.prod -t $BACKEND_IMAGE backend/
-    - docker push $BACKEND_IMAGE
+    - docker build -f backend/Dockerfile.prod -t $BACKEND_IMAGE:latest -t $BACKEND_IMAGE:$CI_COMMIT_SHORT_SHA backend/
+    - docker push $BACKEND_IMAGE:latest
+    - docker push $BACKEND_IMAGE:$CI_COMMIT_SHORT_SHA
   only:
     - main
 
@@ -52,23 +55,23 @@ deploy-production:
     - ssh-keyscan -p 47832 141.227.165.114 >> ~/.ssh/known_hosts
   script:
     # Create deployment directory on server
-    - ssh -p 47832 thomas@141.227.165.114 "mkdir -p ~/cookly/database"
+    - ssh -p 47832 thomas@141.227.165.114 "mkdir -p /opt/cookly/database"
 
     # Copy compose + database init files
-    - scp -P 47832 infra/docker-compose.prod.yml thomas@141.227.165.114:~/cookly/docker-compose.yml
-    - scp -P 47832 backend/database/database_schema.sql thomas@141.227.165.114:~/cookly/database/
-    - scp -P 47832 backend/database/database_seed.sql thomas@141.227.165.114:~/cookly/database/
+    - scp -P 47832 infra/docker-compose.prod.yml thomas@141.227.165.114:/opt/cookly/docker-compose.yml
+    - scp -P 47832 backend/database/database_schema.sql thomas@141.227.165.114:/opt/cookly/database/
+    - scp -P 47832 backend/database/database_seed.sql thomas@141.227.165.114:/opt/cookly/database/
 
     # Generate .env on server from CI/CD variables
-    - echo "POSTGRES_USER=cookly" > /tmp/cookly.env
+    - echo "POSTGRES_USER=${POSTGRES_USER}" > /tmp/cookly.env
     - echo "POSTGRES_PASSWORD=${POSTGRES_PASSWORD}" >> /tmp/cookly.env
-    - echo "POSTGRES_DB=cookly" >> /tmp/cookly.env
+    - echo "POSTGRES_DB=${POSTGRES_DB}" >> /tmp/cookly.env
     - echo "JWT_SECRET=${JWT_SECRET}" >> /tmp/cookly.env
-    - echo "JWT_EXPIRE=1h" >> /tmp/cookly.env
-    - echo "REFRESH_TOKEN_EXPIRE=7d" >> /tmp/cookly.env
-    - scp -P 47832 /tmp/cookly.env thomas@141.227.165.114:~/cookly/.env
+    - echo "JWT_EXPIRE=${JWT_EXPIRE}" >> /tmp/cookly.env
+    - echo "REFRESH_TOKEN_EXPIRE=${REFRESH_TOKEN_EXPIRE}" >> /tmp/cookly.env
+    - scp -P 47832 /tmp/cookly.env thomas@141.227.165.114:/opt/cookly/.env
 
     # Pull new images and restart
-    - ssh -p 47832 thomas@141.227.165.114 "cd ~/cookly && docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY && docker compose pull && docker compose up -d --force-recreate --remove-orphans"
+    - ssh -p 47832 thomas@141.227.165.114 "cd /opt/cookly && docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY && docker compose pull && docker compose up -d --force-recreate --remove-orphans"
   only:
     - main
