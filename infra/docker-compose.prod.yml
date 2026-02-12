@@ -1,0 +1,57 @@
+name: cookly-prod
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./database/database_schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ./database/database_seed.sql:/docker-entrypoint-initdb.d/02-seed.sql
+    networks:
+      - cookly-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    image: registry.gitlab.com/kitadeve/projet-cda/backend:latest
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRE: ${JWT_EXPIRE:-1h}
+      REFRESH_TOKEN_EXPIRE: ${REFRESH_TOKEN_EXPIRE:-7d}
+      ALLOWED_ORIGINS: https://cookly.karcherthomas.com
+      FRONTEND_URL: https://cookly.karcherthomas.com
+      LOG_LEVEL: info
+    networks:
+      - cookly-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    image: registry.gitlab.com/kitadeve/projet-cda/frontend:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8090:80"
+    networks:
+      - cookly-network
+    depends_on:
+      - backend
+
+volumes:
+  postgres-data:
+
+networks:
+  cookly-network:
+    driver: bridge

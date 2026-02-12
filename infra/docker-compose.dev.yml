@@ -1,50 +1,106 @@
+# Nom du projet Docker, facilite l'identification en dev
 name: cookly-local
+
+# Ensemble des services à mettre en place
 services:
-  #  PostgreSQL database
+  # --- INFRASTRUCTURE ---
+
+  # PostgreSQL database
   postgres:
+    # Image officielle, basée sur Alpine
     image: postgres:17-alpine
+    # Mapping du port postgres par défaut sur le même port en local
+    # Confort dev pour utiliser d'éventuels outils externes
     ports:
       - "5432:5432"
+    # Insertion de variables d'environnement non sécurisées pour dev
     environment:
       POSTGRES_USER: cookly
       POSTGRES_PASSWORD: password
       POSTGRES_DB: cookly
     volumes:
+      # Volume nommé pour persister les données entre les redémarrages
       - postgres-data:/var/lib/postgresql/data
+      # Mapping des fichiers sql dans le dossier d'initialisation de postgres
+      # Executés automatiquement au premier lancement (ordre alphabétique → préfixes 01, 02)
       - ../backend/database/database_schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
       - ../backend/database/database_seed.sql:/docker-entrypoint-initdb.d/02-seed.sql
     networks:
       - cookly-network
+    # Vérification de santé : le backend attend que postgres soit prêt avant de démarrer
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U cookly"]
       interval: 5s
       timeout: 5s
       retries: 5
 
-  # Services pour le backend express
+  # Piège SMTP pour le développement — intercepte tous les mails sans les envoyer
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: cookly-mailpit
+    ports:
+      # Port SMTP — le backend envoie ses mails ici
+      - "1025:1025"
+      # Interface web pour consulter les mails interceptés
+      - "8025:8025"
+    networks:
+      - cookly-network
+
+  # --- APPLICATION ---
+
+  # Service pour le backend Express
   backend:
     build:
+      # Définition du dossier d'origine du Dockerfile
       context: ../backend
       dockerfile: Dockerfile
+    # Mapping de port pour avoir accès à l'API localement
     ports:
       - "5000:5000"
     volumes:
+      # Montage du code source pour le hot reload en dev
       - ../backend:/app
+      # Volume nommé pour les node_modules — empêche le montage local
+      # d'écraser les dépendances installées dans le conteneur
       - backend-node_modules:/app/node_modules
+    # Injection des variables d'environnement depuis le .env du backend
+    env_file:
+      - ../backend/.env
+    networks:
+      - cookly-network
+    # Le backend a besoin de postgres ET mailpit pour fonctionner
+    depends_on:
+      postgres:
+        # Attend que le healthcheck postgres passe (base prête)
+        condition: service_healthy
+      mailpit:
+        # Attend juste que le conteneur soit lancé (pas de healthcheck)
+        condition: service_started
+
+  # Service pour le frontend React (Vite)
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    volumes:
+      # Montage du code source pour le hot reload en dev
+      - ../frontend:/app
+      # Même principe que le backend : isolation des node_modules
+      - react-node_modules:/app/node_modules
     environment:
-      - NODE_ENV=development
-      - DATABASE_URL=postgresql://cookly:password@postgres:5432/cookly
-      - SMTP_HOST=mailpit
-      - SMTP_PORT=1025
+      # URL de l'API injectée dans Vite au runtime
+      # Pointe vers le backend local (pas le mock-api)
+      - VITE_API_URL=http://localhost:5000/api
     networks:
       - cookly-network
     depends_on:
-      postgres:
-        condition: service_healthy
-      mailpit:
-        condition: service_started
+      - backend
 
-  # Service pour le mock-api
+  # --- DEPRECATED (archivé pour le projet d'étude) ---
+
+  # (Deprecated) Mock API — remplacé par le vrai backend Express
   mock-api:
     build:
       context: ../mock-api
@@ -57,39 +113,17 @@ services:
     networks:
       - cookly-network
 
-  # Service pour le mail dev
-  mailpit:
-    image: axllent/mailpit:latest
-    container_name: cookly-mailpit
-    ports:
-      - "1025:1025"
-      - "8025:8025"
-    networks:
-      - cookly-network
-
-  # Service pour le frontend
-  frontend:
-    build:
-      context: ../frontend
-      dockerfile: Dockerfile
-    ports:
-      - "5173:5173"
-    volumes:
-      - ../frontend:/app
-      - react-node_modules:/app/node_modules
-    environment:
-      - VITE_API_URL=http://mock-api:3000
-    networks:
-      - cookly-network
-    depends_on:
-      - mock-api
-
+# Volumes nommés — persistés sur le disque Docker entre les redémarrages
+# Les volumes node_modules isolent les dépendances installées dans chaque conteneur
 volumes:
   react-node_modules:
   mock-api-node_modules:
   backend-node_modules:
+  # Seul volume contenant des données persistantes (la base de données)
   postgres-data:
 
+# Réseau bridge dédié — permet aux services de communiquer entre eux par leur nom
+# (ex: le backend accède à postgres via "postgres:5432", pas via une IP)
 networks:
   cookly-network:
     driver: bridge
