@@ -254,26 +254,27 @@ const useShoppingListStore = create(
       },
 
       hydrateFromServer: async () => {
-        const { items } = get();
-        if (items.length > 0) return;
-
         const activeShoppingList = await fetchActiveShoppingList();
         if (!activeShoppingList) return;
 
-        const { data } = activeShoppingList;
-        if (data) {
-          set({
-            items: data.items || [],
-            categories: data.categories || [],
-            summary: data.summary || {
-              totalItems: 0,
-              checkedItems: 0,
-              recipesCount: 0,
-              lastUpdated: null,
-            },
-            recipeReferences: data.recipeReferences || [],
-          });
-        }
+        const { data, updatedAt } = activeShoppingList;
+        if (!data) return;
+
+        // Server wins if it's more recent than local
+        const localTimestamp = get().summary?.lastUpdated;
+        if (localTimestamp && new Date(localTimestamp) > new Date(updatedAt)) return;
+
+        set({
+          items: data.items || [],
+          categories: data.categories || [],
+          summary: data.summary || {
+            totalItems: 0,
+            checkedItems: 0,
+            recipesCount: 0,
+            lastUpdated: null,
+          },
+          recipeReferences: data.recipeReferences || [],
+        });
       },
 
       /**

@@ -68,7 +68,7 @@ VALUES
     'Martin',
     'SophieFood',
     'sophie@example.com',
-    '2b$10$KTYHtxzrXYhXvTqNF1dg8OWDjZ7hIoHkdzqw5N8vKBRm3sik3SYJ2',
+    '$2b$10$KTYHtxzrXYhXvTqNF1dg8OWDjZ7hIoHkdzqw5N8vKBRm3sik3SYJ2',
     1,
     TRUE,
     TRUE
@@ -78,7 +78,7 @@ VALUES
     'Petit',
     'LucasChef',
     'lucas@example.com',
-    '2b$10$KTYHtxzrXYhXvTqNF1dg8OWDjZ7hIoHkdzqw5N8vKBRm3sik3SYJ2',
+    '$2b$10$KTYHtxzrXYhXvTqNF1dg8OWDjZ7hIoHkdzqw5N8vKBRm3sik3SYJ2',
     1,
     TRUE,
     TRUE
