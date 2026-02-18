@@ -1,8 +1,11 @@
 import {
   createShoppingList,
+  deleteActiveShoppingList,
   deleteShoppingList,
+  findActiveShoppingList,
   findAllShoppingListsByUser,
   findShoppingListsById,
+  saveActiveShoppingList,
 } from '../repositories/shopping-lists.repository.js';
 import { ForbiddenError, NotFoundError, ValidationError } from '../utils/errors.js';
 
@@ -87,4 +90,44 @@ const removeShoppingList = async (shoppingListId, userId) => {
   await deleteShoppingList(shoppingListId);
 };
 
-export { fetchUserShoppingLists, fetchShoppingListsById, submitShoppingList, removeShoppingList };
+// Active lists
+
+const fetchActiveShoppingList = async (userId) => {
+  const activeShoppingList = await findActiveShoppingList(userId);
+  if (!activeShoppingList) {
+    throw new NotFoundError('Pas de liste active enregistrée');
+  }
+  return {
+    data: activeShoppingList.data,
+    updatedAt: activeShoppingList.updated_at,
+  };
+};
+
+const submitActiveShoppingList = async (userId, data) => {
+  if (!data) {
+    throw new ValidationError('Les données sont requises');
+  }
+  if (typeof data !== 'object') {
+    throw new ValidationError('Format de données invalide');
+  }
+  const upserted = await saveActiveShoppingList(userId, data);
+  return { updatedAt: upserted.updated_at };
+};
+
+const removeActiveShoppingList = async (userId) => {
+  const activeShoppingList = await findActiveShoppingList(userId);
+  if (!activeShoppingList) {
+    throw new NotFoundError("Cette liste n'existe pas");
+  }
+  await deleteActiveShoppingList(userId);
+};
+
+export {
+  fetchUserShoppingLists,
+  fetchShoppingListsById,
+  submitShoppingList,
+  removeShoppingList,
+  fetchActiveShoppingList,
+  submitActiveShoppingList,
+  removeActiveShoppingList,
+};

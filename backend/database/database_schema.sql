@@ -237,6 +237,14 @@ CREATE TABLE Shopping_lists_recipes(
    FOREIGN KEY(list_id) REFERENCES Shopping_lists(list_id)
 );
 
+CREATE TABLE Active_shopping_lists(
+   user_id INTEGER NOT NULL,
+   data JSONB NOT NULL,
+   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+   PRIMARY KEY(user_id),
+   FOREIGN KEY(user_id) REFERENCES Users(user_id)
+);
+
 -- ============================================================================
 -- 2. INDEX POUR OPTIMISATION DES REQUÊTES
 -- ============================================================================

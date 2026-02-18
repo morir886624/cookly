@@ -44,9 +44,34 @@ const deleteShoppingList = async (shoppingListId) => {
   ]);
 };
 
+// Active lists
+
+const findActiveShoppingList = async (userId) => {
+  return prisma.active_shopping_lists.findUnique({
+    where: { user_id: userId },
+  });
+};
+
+const saveActiveShoppingList = async (userId, data) => {
+  return prisma.active_shopping_lists.upsert({
+    where: { user_id: userId },
+    create: { user_id: userId, data },
+    update: { data, updated_at: new Date() },
+  });
+};
+
+const deleteActiveShoppingList = async (userId) => {
+  return prisma.active_shopping_lists.delete({
+    where: { user_id: userId },
+  });
+};
+
 export {
   findAllShoppingListsByUser,
   findShoppingListsById,
   createShoppingList,
   deleteShoppingList,
+  findActiveShoppingList,
+  saveActiveShoppingList,
+  deleteActiveShoppingList,
 };

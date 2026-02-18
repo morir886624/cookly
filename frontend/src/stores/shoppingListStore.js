@@ -1,5 +1,11 @@
+import {
+  deleteActiveShoppingList,
+  fetchActiveShoppingList,
+  saveActiveShoppingList,
+} from '@/services/api';
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
+import useLoginStore from './loginStore';
 
 /**
  * Zustand store for managing shopping list state.
@@ -247,6 +253,29 @@ const useShoppingListStore = create(
         });
       },
 
+      hydrateFromServer: async () => {
+        const { items } = get();
+        if (items.length > 0) return;
+
+        const activeShoppingList = await fetchActiveShoppingList();
+        if (!activeShoppingList) return;
+
+        const { data } = activeShoppingList;
+        if (data) {
+          set({
+            items: data.items || [],
+            categories: data.categories || [],
+            summary: data.summary || {
+              totalItems: 0,
+              checkedItems: 0,
+              recipesCount: 0,
+              lastUpdated: null,
+            },
+            recipeReferences: data.recipeReferences || [],
+          });
+        }
+      },
+
       /**
        *Clear entire list
        */
@@ -257,6 +286,7 @@ const useShoppingListStore = create(
           recipeReferences: [],
           summary: { totalItems: 0, checkedItems: 0, recipesCount: 0, lastUpdated: null },
         });
+        deleteActiveShoppingList();
       },
 
       /**
@@ -283,4 +313,24 @@ const useShoppingListStore = create(
     }
   )
 );
+
+// Debounced auto-sync with server
+let syncTimeout = null;
+
+useShoppingListStore.subscribe((state, prevState) => {
+  // Sync if data actually changed
+  if (state.items === prevState.items && state.categories === prevState.categories) return;
+
+  // ONly sync if logged in
+  const isAuthenticated = useLoginStore.getState().isAuthenticated;
+  if (!isAuthenticated) return;
+
+  // Reset and timeout st-up for debouncing
+  clearTimeout(syncTimeout);
+  syncTimeout = setTimeout(() => {
+    const { items, categories, summary, recipeReferences } = state;
+    saveActiveShoppingList({ items, categories, summary, recipeReferences });
+  }, 3000);
+});
+
 export default useShoppingListStore;

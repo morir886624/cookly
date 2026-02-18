@@ -12,7 +12,7 @@ footer: Scécifications API REST - Projet CDA - Page ${pageNo} / ${totalPages}
 ---
 
 **Date de création :** 04/01/2025 - T. KARCHER
-**Date de modification :** 13/02/2026 - T. KARCHER
+**Date de modification :** 18/02/2026 - T. KARCHER
 **Matière :** Documentation
 
 ---
@@ -348,6 +348,9 @@ Les admins peuvent supprimer des avis problématiques après signalement.
 | POST   | /shopping-lists        | `{ name: string, items: array }` | `{ shoppingListId: number, name: string, createdAt: date, itemsCount: number }` | 201, 400, 401      | Sauvegarde d'une liste de courses générée côté client.                 |
 | GET    | /shopping-lists/:id | -                              | `{ shoppingListId: number, name: string, createdAt: date, items: array }` | 200, 401, 404      | Récupération d'une liste de courses spécifique.                        |
 | DELETE | /shopping-lists/:id | -                              | -                                                                       | 204, 401, 404      | Suppression d'une liste de courses sauvegardée.                        |
+| GET    | /shopping-lists/active | -                      | `{ data: object, updatedAt: date }`                                     | 200, 401, 404  | Récupérer la liste active de l'utilisateur.                            |
+| PUT    | /shopping-lists/active | `{ data: object }`     | `{ updatedAt: date }`                                                   | 200, 401       | Sauvegarder/mettre à jour la liste active (upsert).                    |
+| DELETE | /shopping-lists/active | -                      | -                                                                       | 204, 401       | Supprimer la liste active.                                             |
 
 #### 4.6.1 Notes techniques
 
@@ -355,6 +358,7 @@ Les admins peuvent supprimer des avis problématiques après signalement.
 - **Ownership :** Un utilisateur ne peut accéder qu'à ses propres listes. La vérification se fait côté service en comparant le `user_id` de la liste avec celui du token.
 - **Génération côté client :** La consolidation des ingrédients (regroupement, calcul des quantités par portions) se fait entièrement côté frontend. L'API ne fait que persister les références de recettes et le nombre de portions.
 - **Format `items` :** `[{ recipeId: number, servings: number }]` — référence aux recettes avec le nombre de portions choisi. Le frontend re-dérive la liste d'ingrédients consolidée au chargement.
+- **Liste active (`/active`)** : Snapshot JSON complet de l'état du store frontend (catégories, items, états cochés, résumé, références de recettes). Une seule liste active par utilisateur (upsert via PUT). Le frontend synchronise automatiquement (debounced) vers le serveur lorsque l'utilisateur est authentifié. Le serveur fait autorité — au chargement, le frontend remplace son état local par celui du serveur.
 
 ### 4.7 Modération
 

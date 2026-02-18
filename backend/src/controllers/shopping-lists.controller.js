@@ -1,7 +1,10 @@
 import {
+  fetchActiveShoppingList,
   fetchShoppingListsById,
   fetchUserShoppingLists,
+  removeActiveShoppingList,
   removeShoppingList,
+  submitActiveShoppingList,
   submitShoppingList,
 } from '../services/shopping-lists.service.js';
 import { ValidationError } from '../utils/errors.js';
@@ -39,9 +42,31 @@ const deleteShoppingListHandler = async (req, res) => {
   res.sendStatus(204);
 };
 
+const getActiveShoppingList = async (req, res) => {
+  const userId = req.user.user_id;
+  const activeShoppingList = await fetchActiveShoppingList(userId);
+  res.status(200).json(activeShoppingList);
+};
+
+const saveActiveShoppingListHandler = async (req, res) => {
+  const userId = req.user.user_id;
+  const data = req.body.data;
+  const upserted = await submitActiveShoppingList(userId, data);
+  res.status(200).json(upserted);
+};
+
+const deleteActiveShoppingListHandler = async (req, res) => {
+  const userId = req.user.user_id;
+  await removeActiveShoppingList(userId);
+  res.sendStatus(204);
+};
+
 export {
   getUserShoppingLists,
   getShoppingListById,
   createShoppingListHandler,
   deleteShoppingListHandler,
+  getActiveShoppingList,
+  saveActiveShoppingListHandler,
+  deleteActiveShoppingListHandler,
 };

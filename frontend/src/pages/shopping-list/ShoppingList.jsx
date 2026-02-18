@@ -38,6 +38,7 @@ const ShoppingList = () => {
   const reinitializeList = useShoppingListStore((s) => s.reinitializeList);
   const summaryText = useShoppingListStore((s) => s.getSummaryText());
   const clearList = useShoppingListStore((s) => s.clearList);
+  const hydrateFromServer = useShoppingListStore((s) => s.hydrateFromServer);
 
   const { generateListFromSessionRecipes } = useShoppingListStore.getState();
 
@@ -167,6 +168,7 @@ const ShoppingList = () => {
       }
     };
     loadSavedLists();
+    hydrateFromServer();
   }, [isAuthenticated]);
 
   // if (!categories || categories.length === 0) {

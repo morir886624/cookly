@@ -66,6 +66,9 @@ services:
     # Injection des variables d'environnement depuis le .env du backend
     env_file:
       - ../backend/.env
+    environment:
+      - DATABASE_URL=postgresql://cookly:password@postgres:5432/cookly
+
     networks:
       - cookly-network
     # Le backend a besoin de postgres ET mailpit pour fonctionner
