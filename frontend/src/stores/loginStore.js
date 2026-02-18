@@ -25,8 +25,6 @@ const useLoginStore = create(
           const data = await loginUser({ email, password });
 
           const userData = await getMe(data.token);
-          console.log(userData);
-
           set({
             user: userData,
             token: data.token,

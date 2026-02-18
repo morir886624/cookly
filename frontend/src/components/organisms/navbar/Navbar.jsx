@@ -1,8 +1,7 @@
 import { NavLink } from 'react-router-dom';
-import { House, ScrollText, Settings, ShoppingCart, User, UsersRound } from 'lucide-react';
+import { House, ScrollText, Settings, ShoppingCart, User } from 'lucide-react';
 import styles from './NavBar.module.css';
 import useLoginStore from '../../../stores/loginStore';
-import { roleTranslate } from '@/utils/translation';
 
 const Navbar = () => {
   const { isAuthenticated, user } = useLoginStore();
@@ -52,10 +51,6 @@ const Navbar = () => {
             </NavLink>
           </li>
           <li>
-            {/* TODO:
-            TODO:
-            TODO:
-            FIX: find role name from backend */}
             {isAuthenticated && user?.role === 'admin' ? (
               <>
                 <button

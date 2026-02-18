@@ -12,3 +12,5 @@ coverage
 
 *.log
 *.env.local
+
+hash.js

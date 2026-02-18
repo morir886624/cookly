@@ -1,8 +1,7 @@
 .session {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-7);
-  padding: var(--spacing-3);
+  padding: var(--spacing-3) 0;
 }
 
 .summary {
@@ -19,12 +18,14 @@
   grid-template-columns: 1fr;
   gap: var(--spacing-3);
   margin-top: var(--spacing-3);
+  padding: 0 var(--spacing-4);
 }
 
 .emptyState {
   display: flex;
   text-align: center;
   flex-direction: column;
+  margin: 0 var(--spacing-4);
   gap: var(--spacing-2);
   background-color: var(--color-neutral-100);
   padding: var(--spacing-4) clamp(var(--spacing-3), 6vw, var(--spacing-6));

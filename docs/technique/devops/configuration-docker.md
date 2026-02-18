@@ -7,14 +7,13 @@ header:
 footer: Configuration Docker - Projet CDA - Page ${pageNo} / ${totalPages}
 ---
 
-
 # Configuration Docker
 
 ---
 
 **Date de création :** 12/12/2026 - T. KARCHER
 **Date de modification :** 12/02/2026 - T.KARCHER  
-**Matière :** Documentation  
+**Matière :** Documentation
 
 ---
 
@@ -23,7 +22,6 @@ footer: Configuration Docker - Projet CDA - Page ${pageNo} / ${totalPages}
 > [TOC]
 
 <div style="page-break-after:always"></div>
-
 
 **Vue d'ensemble**
 
@@ -66,11 +64,12 @@ project-cda/
 |   `-- package.json
 `-- README.md
 ```
+
 ## 1. Configuration environement de dévelopement
 
 ### 1.1 Frontend
 
-#### 1.1.1  Dockerfile
+#### 1.1.1 Dockerfile
 
 ```dockerfile
 # Basé sur alpine, image linux minimaliste de référence
@@ -95,7 +94,7 @@ EXPOSE 5173
 CMD ["npm", "run", "dev", "--", "--host"]
 ```
 
-#### 1.1.2  .dockerignore
+#### 1.1.2 .dockerignore
 
 ```bash
 node_modules
@@ -141,7 +140,7 @@ CMD ["npm", "run", "dev"]
 
 #### 1.2.2 .dockerignore
 
-```bash 
+```bash
 node_modules
 .git
 .gitignore
@@ -152,7 +151,7 @@ node_modules
 
 ### 1.3 (Deprecated) Mock API
 
-#### 1.3.1  Dockerfile
+#### 1.3.1 Dockerfile
 
 ```
 FROM node:20-alpine
@@ -171,11 +170,14 @@ CMD ["npx", "json-server", "db.json", "--host", "0.0.0.0"]
 ```
 
 #### 1.3.2 .dockerignore
+
 ```
 node_modules
 .git
 ```
+
 #### 1.3.3 Mock API - package.json
+
 ```
 {
   "dependencies": {
@@ -183,14 +185,15 @@ node_modules
   }
 }
 ```
+
 ### 1.4 Orchestration - docker-compose.dev.yml
-``` yaml
+
+```yaml
 # Nom du projet Docker, facilite l'identification en dev
 name: cookly-local
 
 # Ensemble des services à mettre en place
 services:
-
   # --- INFRASTRUCTURE ---
 
   # PostgreSQL database
@@ -315,19 +318,18 @@ volumes:
 networks:
   cookly-network:
     driver: bridge
-
 ```
 
 ## 2. Configuration de l'environnement de production
 
-###  2.1 Frontend
+### 2.1 Frontend
 
 #### 2.1.1 Dockerfile
 
 ```dockerfile
- # --- Stage 1 : Build de l'application React ---                                                                                                                                                             
+ # --- Stage 1 : Build de l'application React ---
   # "AS builder" permet de nommer ce stage pour y faire référence plus tard
-  FROM node:20-alpine AS builder                                                                                                                                                                           
+  FROM node:20-alpine AS builder
   WORKDIR /app
 
 # Installation des dépendances depuis le package-lock.json (stabilité de versions)
@@ -367,7 +369,7 @@ Inchangé
 
 ### 2.2 Backend
 
-#### 2.2.1 Dockerfile 
+#### 2.2.1 Dockerfile
 
 ```dockerfile
   # Image de base Alpine
@@ -395,8 +397,6 @@ Inchangé
   # Lancement du serveur avec tsx (nécessaire pour la compatibilité Prisma)
   CMD ["tsx", "src/app.js"]
 ```
-
-
 
 #### 2.2.1 .dockerignore
 
@@ -504,11 +504,15 @@ docker compose -f infra/docker-compose.dev.yml up
 # En arrière-plan
 docker compose -f infra/docker-compose.dev.yml up -d
 ```
+
 ### 3.2 Arrêt d'environnement
+
 ```
 docker compose -f infra/docker-compose.dev.yml down
 ```
+
 ### 3.3 Consultation des logs
+
 ```bash
 # Tous les services
 docker compose -f infra/docker-compose.dev.yml logs
@@ -518,7 +522,9 @@ docker compose -f infra/docker-compose.dev.yml logs frontend
 docker compose -f infra/docker-compose.dev.yml logs backend
 docker compose -f infra/docker-compose.dev.yml logs postgres
 ```
+
 ### 3.4 Vérification du statut
+
 ```bash
 docker compose ps
 ```
@@ -543,6 +549,7 @@ docker compose -f infra/docker-compose.dev.yml down -v && docker compose -f infr
 ```
 
 ## 4. Points d'accés
+
 - Frontend : http://localhost:5173
 - Backend : http://Localhost:5000
 - (depracted) Mock API : http://localhost:3000
@@ -551,12 +558,15 @@ docker compose -f infra/docker-compose.dev.yml down -v && docker compose -f infr
 ## 5. Fonctionnalités
 
 ### 5.1 Hot Reload
+
 Les modifications du code source sont automatiquement détectées et l'application se recharge sans nécessiter de rebuild du conteneur, grâce aux volumes montés.
 
 ### 5.2 Isolation
+
 Chaque développeur dispose exactement du même environnement, éliminant les problèmes de "ça marche sur ma machine".
 
 ### 5.3 Cohérence
+
 Les versions de Node.js et des dépendances sont identiques pour tous les membres de l'équipe.
 
 **Avantages pour le développement**
@@ -569,4 +579,4 @@ Les versions de Node.js et des dépendances sont identiques pour tous les membre
 
 ---
 
-*Document réalisé dans le cadre de la formation CDA - CCI Campus 2025*
+_Document réalisé dans le cadre de la formation CDA - CCI Campus 2025_

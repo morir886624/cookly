@@ -1,0 +1,90 @@
+import {
+  createShoppingList,
+  deleteShoppingList,
+  findAllShoppingListsByUser,
+  findShoppingListsById,
+} from '../repositories/shopping-lists.repository.js';
+import { ForbiddenError, NotFoundError, ValidationError } from '../utils/errors.js';
+
+// Transforms
+
+const transformShoppingListSummary = (dbList) => {
+  return {
+    shoppingListId: dbList.list_id,
+    name: dbList.name,
+    createdAt: dbList.created_at,
+    itemsCount: dbList.shopping_lists_recipes.length,
+  };
+};
+
+const transformShoppingListDetails = (dbList) => {
+  return {
+    shoppingListId: dbList.list_id,
+    name: dbList.name,
+    createdAt: dbList.created_at,
+    items: dbList.shopping_lists_recipes.map((sl) => {
+      return {
+        recipeId: sl.recipe_id,
+        servings: sl.servings,
+      };
+    }),
+  };
+};
+
+// Helpers
+
+const findListOrFail = async (shoppingListId) => {
+  const shoppingList = await findShoppingListsById(shoppingListId);
+  if (!shoppingList) throw new NotFoundError('Liste de courses introuvable');
+  return shoppingList;
+};
+
+const checkOwnership = (shoppingList, userId) => {
+  if (shoppingList.user_id !== userId) {
+    throw new ForbiddenError("Vous ne pouvez accéder qu'à vos propre listes");
+  }
+};
+
+// Service
+
+const fetchUserShoppingLists = async (userId) => {
+  const shoppingLists = await findAllShoppingListsByUser(userId);
+  // Here .map passes each element as the first argument.
+  // Is equivalent to shoppingLists.map((shoppingList) =>transformShoppingListSummary(shoppingList))
+  return shoppingLists.map(transformShoppingListSummary);
+};
+
+const fetchShoppingListsById = async (shoppingListId, userId) => {
+  const shoppingList = await findListOrFail(shoppingListId);
+  checkOwnership(shoppingList, userId);
+  return transformShoppingListDetails(shoppingList);
+};
+
+const submitShoppingList = async (userId, name, items) => {
+  if (!name || typeof name !== 'string' || name.trim().length === 0) {
+    throw new ValidationError('Le nom de la liste est requis.');
+  }
+  if (!Array.isArray(items) || items.length === 0) {
+    throw new ValidationError('La liste doit contenir au moins une recette');
+  }
+
+  for (const item of items) {
+    if (!item.recipeId || !Number.isFinite(item.recipeId)) {
+      throw new ValidationError("Erreur d'identifiant");
+    }
+    if (!item.servings || !Number.isFinite(item.servings) || item.servings <= 0) {
+      throw new ValidationError('Chaque élément doit avoir un nombre de portions valide');
+    }
+  }
+
+  const created = await createShoppingList(userId, name.trim(), items);
+  return transformShoppingListSummary(created);
+};
+
+const removeShoppingList = async (shoppingListId, userId) => {
+  const shoppingList = await findListOrFail(shoppingListId);
+  checkOwnership(shoppingList, userId);
+  await deleteShoppingList(shoppingListId);
+};
+
+export { fetchUserShoppingLists, fetchShoppingListsById, submitShoppingList, removeShoppingList };

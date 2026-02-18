@@ -4,7 +4,7 @@ import { devtools, persist } from 'zustand/middleware';
 /**
  * Zustand store for managing shopping list state.
  * Shopping list is derived from session-selected recipes.
- *}
+ *
  * @store useShoppingListStore
  *
  * Flow:
@@ -26,6 +26,7 @@ const useShoppingListStore = create(
         recipesCount: 0,
         lastUpdated: null,
       },
+      recipeReferences: [],
       loading: false,
       error: null,
 
@@ -67,6 +68,10 @@ const useShoppingListStore = create(
                 });
               });
             }
+          });
+
+          const recipeReferences = sessionRecipes.map((sr) => {
+            return { recipeId: sr.recipe.id, servings: sr.portions };
           });
 
           // Step 2 Consolidate by name + unit = catId
@@ -153,6 +158,7 @@ const useShoppingListStore = create(
             categories,
             summary,
             loading: false,
+            recipeReferences,
           });
         } catch (error) {
           console.error('Error generating shopping list:', error);
@@ -195,10 +201,10 @@ const useShoppingListStore = create(
           // Recalculate checked items count
           const checkedCount = updatedItems.filter((item) => item.isChecked).length;
 
-          const checkedState = {};
-          updatedItems.forEach((item) => {
-            checkedState[item.id] = item.isChecked;
-          });
+          // const checkedState = {};
+          // updatedItems.forEach((item) => {
+          //   checkedState[item.id] = item.isChecked;
+          // });
 
           return {
             items: updatedItems,
@@ -248,6 +254,7 @@ const useShoppingListStore = create(
         set({
           items: [],
           categories: [],
+          recipeReferences: [],
           summary: { totalItems: 0, checkedItems: 0, recipesCount: 0, lastUpdated: null },
         });
       },
@@ -259,7 +266,7 @@ const useShoppingListStore = create(
         const state = get();
         const { recipesCount, totalItems, checkedItems } = state.summary;
         if (totalItems === 0) {
-          return 'Sélectionner des recettes pour générer une liste';
+          return 'Pas de liste générée. Sélectionnez des recettes pour préparer une session, ou utilisez vos listes sauvegardées';
         }
         return `Basée sur ${recipesCount} recettes${recipesCount > 1 ? 's' : ''} • ${checkedItems}/${totalItems} ingrédients cochés`;
       },
@@ -271,6 +278,7 @@ const useShoppingListStore = create(
         items: state.items,
         categories: state.categories,
         summary: state.summary,
+        recipeReferences: state.recipeReferences,
       }),
     }
   )
