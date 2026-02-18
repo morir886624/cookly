@@ -3,10 +3,6 @@
   flex-direction: column;
 }
 
-.shoppingList> :first-child {
-  margin: var(--spacing-5) var(--spacing-4);
-}
-
 .pageHeader {
   margin-left: 12px;
 }
@@ -14,7 +10,6 @@
 .listContainer {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-3);
   margin-bottom: var(--spacing-5);
 }
 
@@ -38,6 +33,7 @@
 }
 
 .shoppingList details {
+
   padding: var(--spacing-2) var(--spacing-3);
   background-color: var(--color-neutral-100);
 }
@@ -47,6 +43,7 @@
 }
 
 .shoppingList details {
+  margin-top: var(--spacing-7);
   padding: var(--spacing-3);
 }
 
@@ -70,8 +67,29 @@
   transform: rotate(180deg);
 }
 
+.savedListsList {
+  margin-top: var(--spacing-4);
+}
+
+.savedListsCard {
+  padding: var(--spacing-3);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+  background-color: var(--color-neutral-200);
+}
+
+.savedListsCard button {
+  margin: 0;
+}
+
+.savedListsCard .buttonWrapper {
+  display: flex;
+  gap: var(--spacing-3);
+  margin-top: var(--spacing-4);
+}
+
 .actions {
-  margin-top: var(--spacing-5);
+  margin-top: var(--spacing-7);
   display: grid;
   grid-template-columns: 1fr 1fr;
   row-gap: var(--spacing-5);

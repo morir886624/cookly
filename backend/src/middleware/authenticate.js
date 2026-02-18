@@ -12,7 +12,7 @@ const authenticate = async (req, res, next) => {
     const token = authHeader.substring(7);
 
     if (!token || token === 'undefined' || token === 'null') {
-      throw new UnauthorizedError('Vous devez vous connecter pour réaliser cette action');
+      throw new UnauthorizedError('Accès interdit.');
     }
 
     const decoded = verifyToken(token);

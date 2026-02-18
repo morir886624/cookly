@@ -12,7 +12,7 @@ footer: Scécifications API REST - Projet CDA - Page ${pageNo} / ${totalPages}
 ---
 
 **Date de création :** 04/01/2025 - T. KARCHER
-**Date de modification :** 29/01/2025 - T. KARCHER
+**Date de modification :** 13/02/2026 - T. KARCHER
 **Matière :** Documentation
 
 ---
@@ -190,10 +190,6 @@ Toutes les erreurs renvoient un objet JSON avec la structure suivante :
 | GET    | /users/:id/favorites              | -                                              | `{ recipes: array }`                                                                                                   | 200, 401, 403           | Liste des recettes favorites de l'utilisateur (ownership requis).                                       |
 | POST   | /users/:id/favorites              | `{recipeId: number}`                           | `{ message: string, favoritesCount: number }`                                                                          | 201, 400, 401, 403, 409 | Ajout d'une recette aux favoris (ownership requis).                                                     |
 | DELETE | /users/:id/favorites/:recipeId    | -                                              | -                                                                                                                      | 204, 401, 403, 404      | Retrait d'une recette des favoris (ownership requis).                                                   |
-| GET    | /users/:id/shopping-lists         | -                                              | `{ shoppingLists: array}`                                                                                              | 200, 401, 403           | Liste des listes de courses sauvegardées (ownership requis).                                            |
-| POST   | /users/:id/shopping-lists         | `{ name: string, items: array }`               | `{ listId: number, name: string, createdAt: date, itemsCount: number }`                                                | 201, 400, 401, 403      | Sauvegarde d'une liste de courses générée côté client (ownership requis).                               |
-| GET    | /users/:id/shopping-lists/:listId | -                                              | `{ listId: number, name: string, createdAt: date, items: array }`                                                      | 200, 401, 403, 404      | Récupération d'une liste de courses spécifique (ownership requis).                                      |
-| DELETE | /users/:id/shopping-lists/:listId | -                                              | -                                                                                                                      | 204, 401, 403, 404      | Suppression d'une liste de courses sauvegardée (ownership requis).                                      |
 | GET    | /users/:id/preferences            | -                                              | `{ defaultServings: number }`                                                                                          | 200, 401, 403           | Récupération des préférences utilisateur (ownership requis).                                            |
 | PATCH  | /users/:id/preferences            | `{ defaultServings: number }`                  | `{ message: string }`                                                                                                  | 200, 400, 401, 403      | Modification des préférences utilisateur (ownership requis)                                             |
 | GET    | /users/:id/stats                  | -                                              | `{ recipesCreated: number, recipesByStatus: object, favoritesCount: number, reviewsGiven: number, memberSince: date }` | 200, 401, 403           | Récupération des statistiques utilisateur (ownership requis).                                           |
@@ -208,7 +204,6 @@ Toutes les erreurs renvoient un objet JSON avec la structure suivante :
 
 - Ownership requis: Tous les endpoints /users/:id nécessitent que l'utilisateur authentifié soit le propriétaire (userId du token = :id) sauf pour les administrateurs.
 - Avatar: Taille max 2 Mo, formats JPG/PNG/WebP, upload en multipart/form-data.
-- Shopping lists: La génération et consolidation se font côté client, l'API ne fait que sauvegarder le résultat.
 - Anonymisation RGPD: La suppression de compte conserve les recettes et commentaires avec la mention "Utilisateur supprimé".
 
 ### 4.3 Recipes
@@ -345,7 +340,23 @@ Les avis signalés sont visibles dans le tableau de bord modérateur pour traite
 **Suppression par modérateur :**
 Les admins peuvent supprimer des avis problématiques après signalement.
 
-### 4.6 Modération
+### 4.6 Listes de courses
+
+| Verbe  | Point d'accès          | Request body                   | Response type                                                           | Code d'état        | Fonction                                                               |
+| ------ | ---------------------- | ------------------------------ | ----------------------------------------------------------------------- | ------------------ | ---------------------------------------------------------------------- |
+| GET    | /shopping-lists        | -                              | `{ shoppingLists: array }`                                              | 200, 401           | Liste des listes de courses de l'utilisateur authentifié.              |
+| POST   | /shopping-lists        | `{ name: string, items: array }` | `{ shoppingListId: number, name: string, createdAt: date, itemsCount: number }` | 201, 400, 401      | Sauvegarde d'une liste de courses générée côté client.                 |
+| GET    | /shopping-lists/:id | -                              | `{ shoppingListId: number, name: string, createdAt: date, items: array }` | 200, 401, 404      | Récupération d'une liste de courses spécifique.                        |
+| DELETE | /shopping-lists/:id | -                              | -                                                                       | 204, 401, 404      | Suppression d'une liste de courses sauvegardée.                        |
+
+#### 4.6.1 Notes techniques
+
+- **Authentification :** Tous les endpoints nécessitent un token JWT valide. L'identifiant utilisateur est extrait du token (pas de paramètre `:id` dans l'URL).
+- **Ownership :** Un utilisateur ne peut accéder qu'à ses propres listes. La vérification se fait côté service en comparant le `user_id` de la liste avec celui du token.
+- **Génération côté client :** La consolidation des ingrédients (regroupement, calcul des quantités par portions) se fait entièrement côté frontend. L'API ne fait que persister les références de recettes et le nombre de portions.
+- **Format `items` :** `[{ recipeId: number, servings: number }]` — référence aux recettes avec le nombre de portions choisi. Le frontend re-dérive la liste d'ingrédients consolidée au chargement.
+
+### 4.7 Modération
 
 | Verbe | Point d'accès         | Request body                                   | Response type                                                                                                                                                  | Code d'état             | Fonction                                                                                                                                                                    |
 | ----- | --------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -354,7 +365,7 @@ Les admins peuvent supprimer des avis problématiques après signalement.
 | PATCH | /reports/:id/validate | `{ action: string, moderatorComment: string }` | `{ message: string }`                                                                                                                                          | 200, 400, 401, 403, 404 | Validation d'un signalement par moderator. Si action="hide" → masque la ressource + notifie l'auteur. Si action="dismiss" → rejette le signalement. **Moderator ou admin**. |
 | PATCH | /reports/:id/resolve  | `{ action: string, adminComment: string }`     | `{ message: string }`                                                                                                                                          | 200, 400, 401, 403, 404 | Résolution finale par admin. Actions possibles : "restore" (rétablit si signalement abusif), "delete" (suppression définitive), "dismiss" (rejette). **Admin uniquement**.  |
 
-#### 4.6.1 Notes techniques
+#### 4.7.1 Notes techniques
 
 **Statuts des signalements :**
 
@@ -402,9 +413,9 @@ GET /reports?reporter=12          # Mes signalements (moderator)
 - `dismiss` : Rejette le signalement (moderator ou admin)
 - `restore` : Rétablit une ressource masquée (admin uniquement)
 
-### 4.7 Administration
+### 4.8 Administration
 
-#### 4.7.1 Gestion des utilisateurs
+#### 4.8.1 Gestion des utilisateurs
 
 | Verbe | Point d'accès    | Request body                      | Response type                     | Code d'état             | Fonction                                                                                                     |
 | ----- | ---------------- | --------------------------------- | --------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -413,7 +424,7 @@ GET /reports?reporter=12          # Mes signalements (moderator)
 | PATCH | /users/:id/ban   | `{ reason: string, until: date }` | `{ message: string }`             | 200, 400, 401, 403, 404 | Bannissement temporaire d'un utilisateur avec motif et date de fin. **Admin uniquement.**                    |
 | PATCH | /users/:id/unban | -                                 | `{ message: string }`             | 200, 401, 403, 404      | Rétablissement d'un utilisateur. **Admin uniquement.**                                                       |
 
-#### 4.7.2 Gestion des recettes
+#### 4.8.2 Gestion des recettes
 
 | Verbe | Point d'accès         | Request body                            | Response type                       | Code d'état             | Fonction                                                                                                                                                 |
 | ----- | --------------------- | --------------------------------------- | ----------------------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -423,7 +434,7 @@ GET /reports?reporter=12          # Mes signalements (moderator)
 | PATCH | /recipes/:id/restore  | -                                       | `{ message: string }`               | 200, 401, 403, 404      | Rétablissement d'une recette masquée (si signalement abusif). **Admin uniquement.**                                                                      |
 | PATCH | /recipes/:id/badge    | `{ badge: string }`                     | `{ message: string }`               | 200, 400, 401, 403, 404 | Attribution d'un badge ("official" ou "sponsored"). **Admin uniquement.**                                                                                |
 
-#### 4.7.3 Gestion des ingrédients
+#### 4.8.3 Gestion des ingrédients
 
 | Verbe  | Point d'accès    | Request body                                              | Response type                                             | Code d'état             | Fonction                                                                                         |
 | ------ | ---------------- | --------------------------------------------------------- | --------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------ |
@@ -431,7 +442,7 @@ GET /reports?reporter=12          # Mes signalements (moderator)
 | PATCH  | /ingredients/:id | `{ name: string, category: string, allowedUnits: array }` | `{ message: string }`                                     | 200, 400, 401, 403, 404 | Modification d'un ingrédient. **Admin uniquement.**                                              |
 | DELETE | /ingredients/:id | -                                                         | -                                                         | 204, 401, 403, 404, 409 | Suppression d'un ingrédient (uniquement si non utilisé dans des recettes). **Admin uniquement.** |
 
-#### 4.7.4 Gestion des tags
+#### 4.8.4 Gestion des tags
 
 | Verbe  | Point d'accès | Request body       | Response type                                      | Code d'état             | Fonction                                                                                  |
 | ------ | ------------- | ------------------ | -------------------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------- |
@@ -440,7 +451,7 @@ GET /reports?reporter=12          # Mes signalements (moderator)
 | PATCH  | /tags/:id     | `{ name: string }` | `{ message: string }`                              | 200, 400, 401, 403, 404 | Modification du nom d'un tag existant. **Admin uniquement.**                              |
 | DELETE | /tags/:id     | -                  | -                                                  | 204, 401, 403, 404, 409 | Suppression d'un tag (uniquement si non utilisé dans des recettes). **Admin uniquement.** |
 
-#### 4.7.5 Notes techniques
+#### 4.8.5 Notes techniques
 
 **Gestion des rôles :**
 

@@ -89,17 +89,29 @@ const Session = () => {
     <div className={styles.session}>
       <PageHeader
         title="Ma session"
-        subtitle={`${sessionRecipes.length} recette${sessionRecipes.length > 1 ? 's' : ''} — ${totalPortions} portions total`}
-        actionButton={{
-          text: 'Générer ma liste',
-          onClick: handleGenerateList,
-          variant: 'primary',
-          disabled: sessionRecipes.length === 0,
-        }}
+        subtitle={
+          sessionRecipes.length === 0
+            ? 'Veuillez ajouter de recettes a votre session'
+            : `${sessionRecipes.length} recette${sessionRecipes.length > 1 ? 's' : ''} — ${totalPortions} portions total`
+        }
+        actionButton={
+          sessionRecipes.length === 0
+            ? {
+                text: 'Voir les recettes',
+                onClick: () => navigate('/'),
+                variant: 'primary',
+              }
+            : {
+                text: 'Générer ma liste',
+                onClick: handleGenerateList,
+                variant: 'primary',
+                disabled: sessionRecipes.length === 0,
+              }
+        }
       />
 
       {/* Recipe Cards Grid */}
-      {sessionRecipes.length > 0 ? (
+      {sessionRecipes.length > 0 && (
         <div className={styles.recipeGrid}>
           {sessionRecipes.map((item) => (
             <SessionRecipeCard
@@ -110,11 +122,6 @@ const Session = () => {
               onRemove={() => handleRemoveRecipe(item.recipeId)}
             />
           ))}
-        </div>
-      ) : (
-        <div className={styles.emptyState}>
-          <h3>Aucune recette sélectionnée pour le moment.</h3>
-          <Button onClick={() => navigate('/')}>Voir les recettes</Button>
         </div>
       )}
     </div>

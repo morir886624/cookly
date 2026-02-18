@@ -26,7 +26,7 @@ VALUES
     'System',
     'AdminCookly',
     'admin@cookly.fr',
-    '$2b$10$KTYHtxzrXYhXvTqNF1dg8OWDjZ7hIoHkdzqw5N8vKBRm3sik3SYJ2',
+    '$2b$10$78.PUhvieSwWJXYEEBcziuBASX0cf.YRqz0cVsKjeZ2zcZJUAVKfy',
     3,
     TRUE,
     TRUE
@@ -37,7 +37,7 @@ VALUES
     'Moderator',
     'ModoCookly',
     'modo@cookly.fr',
-    '$2b$10$KTYHtxzrXYhXvTqNF1dg8OWDjZ7hIoHkdzqw5N8vKBRm3sik3SYJ2',
+    '$2b$10$QiBtdABn3nyMN2h0Qd/1F.LS9CKgbPm91An85c0gko5mcZTYcQ7a2',
     2,
     TRUE,
     TRUE
@@ -48,7 +48,7 @@ VALUES
     'Dupont',
     'ChefMarie',
     'marie@example.com',
-    '$2b$10$KTYHtxzrXYhXvTqNF1dg8OWDjZ7hIoHkdzqw5N8vKBRm3sik3SYJ2',
+    '$2b$10$G5Ip/mtP0tHjAVbK/hwEFuNqgRMBov3ZqYIPV/XYykaS61v3kGVW.',
     1,
     TRUE,
     TRUE
