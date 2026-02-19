@@ -21,4 +21,4 @@
   EXPOSE 5000
 
   # Lancement du serveur avec tsx (nécessaire pour la compatibilité Prisma) et lancement des migrations
-  CMD ["sh", "-c", "npx prisma migrate deploy && tsx src/app.js"]
+  CMD ["tsx", "src/app.js"]
