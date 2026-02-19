@@ -245,7 +245,7 @@ const RecipeDetails = () => {
           {/* Tags */}
           <div className={styles.tags}>
             {recipeTags.map((t) => (
-              <Tag key={t.id} label={t.label} isActive={true} />
+              <Tag key={t.id} label={t.label} />
             ))}
           </div>
 

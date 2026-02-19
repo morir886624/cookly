@@ -6,8 +6,7 @@
 .imageHero {
   max-height: 40dvh;
   position: sticky;
-
-  top: var(--header-height-mobile);
+  top: var(--header-height-desktop);
   z-index: 0;
   overflow: hidden;
 }

@@ -85,7 +85,8 @@ CREATE TABLE Shopping_lists(
    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
    user_id INTEGER NOT NULL,
    PRIMARY KEY(list_id),
-   FOREIGN KEY(user_id) REFERENCES Users(user_id)
+   FOREIGN KEY(user_id) REFERENCES Users(user_id),
+   UNIQUE(user_id, name)
 );
 
 CREATE TABLE User_preferences(

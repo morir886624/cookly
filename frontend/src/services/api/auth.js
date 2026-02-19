@@ -1,9 +1,11 @@
 // src/services/auth.js
+import { toast } from 'react-toastify';
 import fetchWithAuth from './apiClient';
 import { API_URL } from './config';
 
 // eslint-disable-next-line jsdoc/require-jsdoc
 export const loginUser = async ({ email, password }) => {
+  // TODO: add taosts here rather than in LoginPage.jsx
   try {
     const response = await fetch(`${API_URL}/auth/login`, {
       method: 'POST',
@@ -66,7 +68,9 @@ export const register = async ({ email, password }) => {
     }
 
     const user = await response.json();
-
+    toast.success(`Un email de vérification a été envoyé à ${email}. Vérifiez votre boîte mail.`, {
+      autoClose: false,
+    });
     return {
       userId: user.userId,
       email: user.email,
@@ -75,8 +79,8 @@ export const register = async ({ email, password }) => {
     };
   } catch (err) {
     // Log for debugging and rethrow for UI handling
-    console.error('register error:', err);
-    throw err;
+    if (import.meta.env.DEV) console.error('register error:', err);
+    toast.error(err.message || 'Impossible de créer le compte');
   }
 };
 

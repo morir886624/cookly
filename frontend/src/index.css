@@ -68,7 +68,7 @@
   --spacing-7: 3rem;
   --spacing-8: 4rem;
 
-  --header-height-mobile: 76px;
+  --header-height-desktop: 94px;
 
   /* Border radius */
   --radius-sm: 4px;
@@ -356,7 +356,7 @@ p:last-child {
 
 @media screen and (min-width:768px) {
   .Toastify__toast-container {
-    top: calc(var(--header-height-mobile) + var(--spacing-3)) !important;
+    top: var(--header-height-desktop) !important;
     padding: var(--spacing-3);
   }
 }

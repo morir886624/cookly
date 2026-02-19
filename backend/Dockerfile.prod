@@ -1,10 +1,24 @@
-FROM node:20-alpine
-WORKDIR /app
-COPY package.json ./
-RUN npm install
-COPY . .
-RUN npx prisma generate
-RUN npm install -g tsx
-RUN npm prune --omit=dev
-EXPOSE 5000
-CMD ["tsx", "src/app.js"]
+  # Image de base Alpine
+  FROM node:20-alpine
+
+  WORKDIR /app
+
+	# Installation des dépendances depuis le package-lock.json (stabilité de versions)
+  COPY package.json package-lock.json ./
+  RUN npm ci
+
+  # Copie du code source
+  COPY . .
+
+  # Génération du client Prisma depuis le schéma
+  RUN npx prisma generate
+
+  # Suppression des dépendances de développement pour alléger l'image
+  # tsx est réinstallé globalement car il est nécessaire au runtime
+  # mais fait partie des devDependencies
+  RUN npm prune --omit=dev && npm install -g tsx
+
+  EXPOSE 5000
+
+  # Lancement du serveur avec tsx (nécessaire pour la compatibilité Prisma) et lancement des migrations
+  CMD ["sh", "-c", "npx prisma migrate deploy && tsx src/app.js"]

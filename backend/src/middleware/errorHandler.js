@@ -15,6 +15,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { Prisma } from '../../generated/prisma/client';
+import { AppError } from '../utils/errors';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -30,6 +31,17 @@ const errorLogFile = path.join(logsDir, 'errors.log');
 const errorHandler = (err, req, res, _next) => {
   // Handle Prisma unique constraint violations
   if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+    const target = err.meta?.target || [];
+
+    if (target.includes('user_id') && target.includes('name')) {
+      return res.status(409).json({
+        error: {
+          code: 'CONFLICT',
+          message: 'Une liste avec ce nom existe déjà',
+        },
+      });
+    }
+
     const field = err.meta?.target?.[0] || 'valeur';
     return res.status(409).json({
       error: {
@@ -42,7 +54,12 @@ const errorHandler = (err, req, res, _next) => {
   // Extract error properties
   const statusCode = err.statusCode || 500;
   const errorCode = err.errorCode || 'INTERNAL_ERROR';
-  const message = err.message || 'Une erreur est survenue';
+  const message =
+    err instanceof AppError
+      ? err.message
+      : process.env.NODE_ENV === 'production'
+        ? 'Une erreur est survenue'
+        : err.message || 'Une erreur est survenue';
 
   // Log errors for debugging (only 500+ errors)
   if (statusCode >= 500) {

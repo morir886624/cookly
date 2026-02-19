@@ -57,18 +57,7 @@ const LoginPage = () => {
 
   // eslint-disable-next-line jsdoc/require-jsdoc
   const handleRegisterSubmit = async (formValues) => {
-    try {
-      await register(formValues);
-      // Backend already sent email - just tell user to check it
-      toast.success(
-        `Un email de vérification a été envoyé à ${formValues.email}. Vérifiez votre boîte mail.`,
-        {
-          autoClose: false,
-        }
-      );
-    } catch (err) {
-      toast.error(err.message || 'Impossible de créer le compte');
-    }
+    await register(formValues);
   };
 
   return (

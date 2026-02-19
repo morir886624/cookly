@@ -12,7 +12,7 @@ footer: Configuration Docker - Projet CDA - Page ${pageNo} / ${totalPages}
 ---
 
 **Date de création :** 12/12/2026 - T. KARCHER
-**Date de modification :** 12/02/2026 - T.KARCHER  
+**Date de modification :** 19/02/2026 - T.KARCHER  
 **Matière :** Documentation
 
 ---
@@ -394,8 +394,8 @@ Inchangé
 
   EXPOSE 5000
 
-  # Lancement du serveur avec tsx (nécessaire pour la compatibilité Prisma)
-  CMD ["tsx", "src/app.js"]
+  # Lancement du serveur avec tsx (nécessaire pour la compatibilité Prisma) et lancement des migrations
+  CMD ["sh", "-c", "npx prisma migrate deploy && tsx src/app.js"]
 ```
 
 #### 2.2.1 .dockerignore

@@ -147,6 +147,8 @@ model shopping_lists {
   user_id                Int
   users                  users                    @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
   shopping_lists_recipes shopping_lists_recipes[]
+
+  @@unique([user_id, name])
 }
 
 model shopping_lists_recipes {

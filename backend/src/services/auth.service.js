@@ -5,7 +5,7 @@ import {
   updateEmailVerificationToken,
   verifyEmailByToken,
 } from '../repositories/auth.repository.js';
-import { ConflictError, UnauthorizedError, ValidationError } from '../utils/errors.js';
+import { AppError, ConflictError, UnauthorizedError, ValidationError } from '../utils/errors.js';
 import bcrypt from 'bcrypt';
 import {
   generateAccessToken,
@@ -126,7 +126,16 @@ const registerService = async (email, password) => {
   await updateEmailVerificationToken(newUser.user_id, emailVerificationToken, expiresAt);
 
   // Send verification email
-  await sendValidationCreateUserEmail(newUser.email, emailVerificationToken);
+  try {
+    await sendValidationCreateUserEmail(newUser.email, emailVerificationToken);
+  } catch (err) {
+    console.error('Échec envoi email de vérification:', err.message);
+    throw new AppError(
+      "Compte créé mais l'envoi de l'email de vérification a échoué",
+      503,
+      'EMAIL_SERVICE_UNAVAILABLE'
+    );
+  }
 
   return {
     success: true,

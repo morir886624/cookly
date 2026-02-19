@@ -109,4 +109,20 @@ const passwordStrength = (
   };
 };
 
-export { required, emailCheck, minLength, maxLength, passwordStrength };
+/**
+ * Duplicate name validator (case-insensitive, trimmed)
+ *
+ * @param {string[]} existingNames - Array of names to check against
+ * @param {string} [message='Ce nom existe déjà'] - Custom error message
+ * @returns {Function} Validator function
+ */
+const noDuplicate = (existingNames, message = 'Ce nom existe déjà') => {
+  return (value) => {
+    if (!value) return null;
+    const normalised = value.trim().toLowerCase();
+    const exists = existingNames.some((name) => name.trim().toLowerCase() === normalised);
+    return exists ? message : null;
+  };
+};
+
+export { required, emailCheck, minLength, maxLength, passwordStrength, noDuplicate };

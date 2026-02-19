@@ -17,8 +17,12 @@ import {
   saveShoppingList,
 } from '@/services/api';
 import useLoginStore from '@/stores/loginStore';
-import { useEffect, useOptimistic, useState } from 'react';
+import { useEffect, useOptimistic, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
+import useFormControl from '@/hooks/useFormControl';
+import { maxLength, noDuplicate, required } from '@/utils/validators';
+import ConfirmModal from '@/components/molecules/confirm-modal/ConfirmModal';
+import FormGroup from '@/components/molecules/form-group/FormGroup';
 
 /**
  * ShoppingList Page - Display consolidated shopping list
@@ -47,6 +51,29 @@ const ShoppingList = () => {
 
   // Login check
   const isAuthenticated = useLoginStore((s) => s.isAuthenticated);
+
+  // Modale refs
+  const saveListModalRef = useRef(null);
+  const loadWarningModalRef = useRef(null);
+  const deleteWarningModalRef = useRef(null);
+
+  // Form control set up for save modal
+  const { values, errors, touched, handleChange, handleBlur, handleSubmit, reset } = useFormControl(
+    { listName: '' },
+    {
+      listName: [
+        required('Le nom est requis'),
+        maxLength(100),
+        noDuplicate(
+          savedLists.map((l) => l.name),
+          'Ce nom est déjà utilisé'
+        ),
+      ],
+    }
+  );
+
+  // Pending load
+  const [pendingLoadListId, setPendingLoadListId] = useState(null);
 
   const recipeIds = [];
   categories.forEach((cat) => {
@@ -89,8 +116,15 @@ const ShoppingList = () => {
     ...current,
   ]);
 
-  const handleSaveShoppingList = async () => {
-    const name = prompt('Nom de la liste') || 'Ma liste';
+  const openSaveModal = () => {
+    // reset comes from useFormControl
+    reset();
+    saveListModalRef.current?.showModal();
+  };
+
+  const handleSaveConfirm = async () => {
+    //values comes from useFormControl
+    const name = values.listName.trim();
 
     // Show immediately in UI
     addOptimisticList({
@@ -105,6 +139,27 @@ const ShoppingList = () => {
       setSavedLists((prev) => [created, ...prev]);
     }
   };
+
+  const requestLoadSavedList = (listId) => {
+    if (categories.length > 0) {
+      setPendingLoadListId(listId);
+      loadWarningModalRef.current?.showModal();
+    } else handleLoadSavedList(listId);
+  };
+
+  const confirmLoadSavedList = () => {
+    if (pendingLoadListId) {
+      handleLoadSavedList(pendingLoadListId);
+      setPendingLoadListId(null);
+    }
+  };
+
+  const requestClearList = () => {
+    deleteWarningModalRef.current?.showModal();
+  };
+
+  // values and errors from useFormControl
+  const isSaveDisabled = !values.listName.trim() || !!errors.listName;
 
   const handleDeleteSavedList = async (listId, name) => {
     const removedList = savedLists.find((l) => l.shoppingListId === listId);
@@ -170,18 +225,6 @@ const ShoppingList = () => {
     loadSavedLists();
     hydrateFromServer();
   }, [isAuthenticated]);
-
-  // if (!categories || categories.length === 0) {
-  //   return (
-  //     <div className={styles.shoppingList}>
-  //       <PageHeader title="Ma liste de course" subtitle="Aucune recette sélectionnée" />
-  //       <div className={styles.emptyState}>
-  //         <h3>Aucune recette sélectionnée pour le moment.</h3>
-  //         <Button onClick={() => navigate('/')}> Voir les recettes</Button>
-  //       </div>
-  //     </div>
-  //   );
-  // }
 
   return (
     <div className={styles.shoppingList}>
@@ -264,12 +307,12 @@ const ShoppingList = () => {
               <div className={styles.buttonWrapper}>
                 <Button
                   variant="secondary"
-                  onClick={() => handleLoadSavedList(list.shoppingListId)}
+                  onClick={() => requestLoadSavedList(list.shoppingListId)}
                 >
                   Charger
                 </Button>
                 <Button
-                  variant="logout"
+                  variant="danger"
                   onClick={() => handleDeleteSavedList(list.shoppingListId, list.name)}
                 >
                   Supprimer
@@ -282,13 +325,56 @@ const ShoppingList = () => {
 
       {categories.length > 0 && (
         <div className={styles.actions}>
-          <Button onClick={handleSaveShoppingList}>Enregistrer la liste</Button>
+          <Button onClick={openSaveModal}>Enregistrer la liste</Button>
           <Button variant="secondary">Exporter en PDF</Button>
-          <Button variant="logout" onClick={clearList}>
+          <Button variant="danger" onClick={requestClearList}>
             Supprimer la liste
           </Button>
         </div>
       )}
+
+      {/* Modals */}
+      {/* Save */}
+      <ConfirmModal
+        ref={saveListModalRef}
+        title="Enregistrer la liste"
+        message="Choisissez un nom pour votre liste de courses"
+        onConfirm={handleSaveConfirm}
+        onCancel={() => {}}
+        confirmText="Enregistrer"
+        disabledButton={isSaveDisabled}
+      >
+        <FormGroup
+          id="listName"
+          label="Nom de la liste"
+          value={values.listName}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          error={touched.listName ? errors.listName : undefined}
+        />
+      </ConfirmModal>
+
+      {/* Load */}
+      <ConfirmModal
+        ref={loadWarningModalRef}
+        title="Remplacer la liste active ?"
+        message="La liste actuelle sera remplacée. Les modifications non enregistrées seront perdues."
+        onConfirm={confirmLoadSavedList}
+        onCancel={() => setPendingLoadListId(null)}
+        confirmText="Remplacer"
+        variant="danger"
+      />
+
+      {/* Delete */}
+      <ConfirmModal
+        ref={deleteWarningModalRef}
+        title="Supprimer la liste active ?"
+        message="La liste actuelle sera supprimée. Cette action est irréversible."
+        onConfirm={clearList}
+        onCancel={() => {}}
+        confirmText="Supprimer"
+        variant="danger"
+      ></ConfirmModal>
     </div>
   );
 };

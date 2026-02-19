@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import Tag from '../../atoms/tag/Tag';
 import styles from './Filter.module.css';
 import Input from '@/components/atoms/input/Input';
+import Button from '@/components/atoms/button/Button';
 
 /**
  * Filter Molecule
@@ -44,6 +45,16 @@ const Filter = ({
     setSelectedTagIds(selectedFilters.tagIds);
   }, [selectedFilters]);
 
+  const sortedTags = useMemo(() => {
+    return [...tags].sort((a, b) => {
+      const aActive = selectedTagIds.includes(Number(a.id)) ? 0 : 1;
+      const bActive = selectedTagIds.includes(Number(b.id)) ? 0 : 1;
+      return aActive - bActive;
+    });
+  }, [selectedTagIds, tags]);
+
+  const hasActiveFilters = selectedTagIds.length > 0 || searchText.length > 0;
+
   // eslint-disable-next-line jsdoc/require-jsdoc
   const handleTagClick = (tagId) => {
     const newTagIds = selectedTagIds.includes(tagId)
@@ -61,17 +72,36 @@ const Filter = ({
     onFilterChange({ tagIds: selectedTagIds, searchText: newSearchText });
   };
 
+  const handleReset = () => {
+    setSearchText('');
+    setSelectedTagIds([]);
+    onFilterChange({ tagIds: [], searchText: '' });
+  };
+
   return (
     <div className={styles.filter}>
-      <Input
-        type="text"
-        placeholder="Recherche par mot-clef"
-        value={searchText}
-        onChange={handleSearchChange}
-        isFilter={true}
-      />
+      <div className={styles.top}>
+        <Input
+          type="text"
+          placeholder="Recherche par mot-clef"
+          value={searchText}
+          onChange={handleSearchChange}
+          isFilter={true}
+        />
+
+        <div className={styles.filterActions}>
+          <Button
+            type="button"
+            variant={hasActiveFilters ? 'ghost' : 'disabled'}
+            className={styles.resetButton}
+            onClick={handleReset}
+          >
+            Réinitialiser les filtres
+          </Button>
+        </div>
+      </div>
       <div className={styles.tagWrapper}>
-        {tags.map((tag) => (
+        {sortedTags.map((tag) => (
           <Tag
             key={tag.id}
             label={tag.label}
