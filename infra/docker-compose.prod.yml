@@ -30,6 +30,11 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       JWT_EXPIRE: ${JWT_EXPIRE:-1h}
       REFRESH_TOKEN_EXPIRE: ${REFRESH_TOKEN_EXPIRE:-7d}
+      MAIL_HOST: ${MAIL_HOST}
+      MAIL_PORT: ${MAIL_PORT}
+      MAIL_APP_USER: ${MAIL_APP_USER}
+      MAIL_APP_PASSWORD: ${MAIL_APP_PASSWORD}
+      MAIL_FROM: ${MAIL_FROM}
       ALLOWED_ORIGINS: https://cookly.karcherthomas.com
       FRONTEND_URL: https://cookly.karcherthomas.com
       LOG_LEVEL: info
