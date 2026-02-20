@@ -10,7 +10,7 @@ const Footer = () => {
         <div className={styles.separator}></div>
         <NavLink to="/confidentialite">Confidentialité</NavLink>
         <div className={styles.separator}></div>
-        <NavLink to="/mentions">Mentions légales</NavLink>
+        <NavLink to="/mentions-legales">Mentions légales</NavLink>
       </div>
     </div>
   );

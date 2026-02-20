@@ -1,0 +1,36 @@
+.mentionsLegales {
+  display: flex;
+  flex-direction: column;
+  padding: var(--spacing-5) var(--spacing-4);
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.section {
+  background-color: var(--color-neutral-100);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+  padding: var(--spacing-4) clamp(var(--spacing-3), 5vw, var(--spacing-6));
+  margin-bottom: var(--spacing-4);
+}
+
+
+.section ul,
+.section ol {
+  margin-left: var(--spacing-3);
+  padding-left: var(--spacing-3);
+  margin-bottom: var(--spacing-2);
+}
+
+.section ul {
+  list-style: disc;
+}
+
+.section ol {
+  list-style: decimal;
+}
+
+.section li {
+  margin-bottom: var(--spacing-1);
+  line-height: 1.5;
+}

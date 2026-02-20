@@ -18,6 +18,7 @@ import UserManagement from './pages/user-management/UserManagement';
 import AdministrationPage from './pages/administration-page/AdministrationPage';
 import UpdateProfil from './pages/update-profil/UpdateProfil';
 import IngredientsTagsManagement from './pages/ingredients-tags-management/IngredientsTagsManagement';
+import MentionsLegales from './pages/mentions-legales/MentionsLegales';
 
 /**
  *Application starting point
@@ -37,6 +38,8 @@ function App() {
           <Route path="/session" element={<Session />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/verify-email" element={<VerifyEmail />} />
+          {/* Legals */}
+          <Route path="/mentions-legales" element={<MentionsLegales />} />
           {/* Protected routes */}
           <Route
             path="/reset-password"
