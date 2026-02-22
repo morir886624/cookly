@@ -70,7 +70,7 @@ const getAllRecipes = async (req, res) => {
  * 500: Server error
  */
 const getRecipeById = async (req, res) => {
-  const recipeId = Number(req.params.id); 
+  const recipeId = Number(req.params.id);
 
   if (!Number.isFinite(recipeId) || recipeId <= 0) {
     throw new ValidationError('ID de recette invalide');
@@ -137,7 +137,7 @@ const postRecipeReport = async (req, res) => {
   }
 
   if (!reason) {
-    throw new ValidationError('Le motif du signalement est requis'); 
+    throw new ValidationError('Le motif du signalement est requis');
   }
 
   if (!authorId || typeof authorId !== 'number') {
@@ -164,7 +164,7 @@ const postRecipeReport = async (req, res) => {
  * 404: Recipe not found
  */
 const updateRecipeStatusHandler = async (req, res) => {
-  const recipeId = Number(req.params.id); // 
+  const recipeId = Number(req.params.id); //
 
   if (!Number.isFinite(recipeId) || recipeId <= 0) {
     throw new ValidationError('ID de recette invalide');
@@ -176,7 +176,7 @@ const updateRecipeStatusHandler = async (req, res) => {
     throw new ValidationError('Le champ "status" est obligatoire');
   }
 
-  // ✅ AJOUTÉ - Validation du statut
+  //  Validation du statut
   if (!VALID_STATUSES.includes(status)) {
     throw new ValidationError(`Statut invalide. Valeurs autorisées: ${VALID_STATUSES.join(', ')}`);
   }
@@ -184,7 +184,7 @@ const updateRecipeStatusHandler = async (req, res) => {
   const updatedRecipe = await updateRecipeStatus(recipeId, status);
 
   return res.status(200).json({
-    message: 'Recette modifiée', 
+    message: 'Recette modifiée',
     recipe: updatedRecipe,
   });
 };
@@ -238,7 +238,7 @@ const postReview = async (req, res) => {
 
   const result = await submitReview(recipeId, userId, qualityRating, perceivedDifficulty, comment);
 
-  res.status(201).json(result); 
+  res.status(201).json(result);
 };
 
 const updateRecipeBadgeHandler = async (req, res) => {

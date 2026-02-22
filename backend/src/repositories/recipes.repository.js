@@ -173,6 +173,25 @@ const updateBadge = async (recipeId, data) => {
   });
 };
 
+/**
+ * Find all recipes by author with optional status filter
+ * @param {number} userId
+ * @param {Array<string>} [statuses] - Optional status filter
+ * @returns {Promise<Array>} Array of recipe objects
+ */
+const findRecipesByAuthor = async (userId, statuses) => {
+  const whereClause = {
+    user_id: userId,
+    ...(statuses ? { status: { label: { in: statuses } } } : {}),
+  };
+
+  return prisma.recipes.findMany({
+    where: whereClause,
+    include: { users: true, status: true, recipe_tags: true },
+    orderBy: { created_at: 'desc' },
+  });
+};
+
 export {
   findPublishedRecipes,
   findRecipeById,
@@ -181,4 +200,5 @@ export {
   createRecipeReport,
   updateStatus,
   updateBadge,
+  findRecipesByAuthor,
 };

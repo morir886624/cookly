@@ -6,6 +6,7 @@ import {
   findReviewsByRecipeId,
   updateStatus,
   updateBadge,
+  findRecipesByAuthor,
 } from '../repositories/recipes.repository.js';
 import { findUserReviewForRecipe, createReview } from '../repositories/reviews.repository.js';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../utils/errors.js';
@@ -272,6 +273,82 @@ const updateRecipeBadge = async (recipeId, badge) => {
   };
 };
 
+/**
+ * Fetch all recipes created by the authenticated user
+ * - Apply optional status filtering
+ * - Enforce visibility rules:
+ *   draft,pending ,published , hidden  : author only
+ * @param {object} user - Authenticated user
+ * @param {string} [statusQuery] - Optional comma-separated status filter (e.g., "draft,published")
+ * @returns {Promise<Array>} Array of recipes
+ */
+const fetchMyRecipes = async (user, statusQuery) => {
+  if (!user) throw new ForbiddenError('Authentication required');
+
+  // Step 1: parse query param
+  let statuses = ['draft', 'pending', 'published', 'hidden'];
+  if (statusQuery) {
+    statuses = statusQuery.split(',').map((s) => s.trim().toLowerCase());
+    const invalidStatuses = statuses.filter(
+      (s) => !['draft', 'pending', 'published', 'hidden'].includes(s)
+    );
+    if (invalidStatuses.length > 0) {
+      throw new ValidationError(
+        `Invalid status values: ${invalidStatuses.join(', ')}. Allowed: draft, pending, published, hidden`
+      );
+    }
+  }
+
+  // Step 2: fetch all recipes by author with optional status filter
+  const recipes = await findRecipesByAuthor(user.user_id, statuses);
+
+  // Step 3: enforce visibility rules per status
+  // TODO: Check with Moeid
+  // const visibleRecipes = recipes.filter((recipe) => {
+  //   const status = recipe.status.label;
+
+  //   switch (status) {
+  //     case 'draft':
+  //     case 'pending':
+  //     case 'hidden':
+  //     case 'published':
+  //       return recipe.users.user_id === user.user_id;
+  //     default:
+  //       return false;
+  //   }
+  // });
+
+  // Step 4: transform to API format
+  return recipes.map((recipe) => {
+    const difficulty =
+      recipe.review_count >= 30 ? recipe.average_difficulty : recipe.declared_difficulty;
+
+    return {
+      id: recipe.recipe_id,
+      title: recipe.title,
+      description: recipe.description,
+      prepTime: recipe.preparation_time,
+      cookTime: recipe.cooking_time,
+      defaultServings: recipe.default_servings,
+      photoUrl: recipe.photo_url,
+      isOfficial: recipe.is_official,
+      isSponsored: recipe.is_sponsored,
+      status: recipe.status.label,
+      statusId: recipe.status.status_id,
+      difficulty,
+      tagIds: recipe.recipe_tags?.map((rt) => rt.tag_id) || [],
+      averageQuality: recipe.average_quality,
+      reviewCount: recipe.review_count,
+      author: {
+        id: recipe.users.user_id,
+        pseudonyme: getAuthorName(recipe.users),
+      },
+      createdAt: recipe.created_at,
+      updatedAt: recipe.updated_at,
+    };
+  });
+};
+
 export {
   fetchPublishedRecipes,
   fetchRecipesByStatus,
@@ -281,4 +358,5 @@ export {
   updateRecipeStatus,
   submitReview,
   updateRecipeBadge,
+  fetchMyRecipes,
 };

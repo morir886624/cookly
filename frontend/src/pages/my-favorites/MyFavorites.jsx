@@ -93,6 +93,7 @@ const MyFavorites = () => {
 
   return (
     <div className={styles.myFavorites}>
+      <title>Favoris | Cookly</title>
       <Filter tags={tags} selectedFilters={selectedFilters} onFilterChange={setSelectedFilters} />
 
       <PageHeader

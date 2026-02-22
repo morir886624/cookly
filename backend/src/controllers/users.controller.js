@@ -10,6 +10,7 @@ import { ForbiddenError, ValidationError } from '../utils/errors.js';
 
 import { fetchUserFavorites, addFavorites, removeFavorites } from '../services/users.service.js';
 
+import { fetchMyRecipes } from '../services/recipes.service.js';
 /**
  * GET /api/admin/users
  * List all users (admin only)
@@ -161,6 +162,24 @@ const unbanUserHandler = async (req, res) => {
   });
 };
 
+/**
+ * GET /api/users/recipes?status=draft,published,draft,hidden
+ * Fetch all recipes created by the authenticated user
+ */
+const getMyRecipes = async (req, res) => {
+  const user = req.user;
+  if (!user) {
+    throw new ForbiddenError('Authentification requise');
+  }
+
+  const statusQuery = req.query.status; // e.g., "draft,published"
+
+  // Call service to handle business logic and filtering
+  const recipes = await fetchMyRecipes(user, statusQuery);
+
+  res.status(200).json({ recipes, total: recipes.length });
+};
+
 export {
   getAllUsers,
   updateUserRoleHandler,
@@ -171,4 +190,5 @@ export {
   restoreAccountHandler,
   unbanUserHandler,
   banUserHandler,
+  getMyRecipes,
 };

@@ -222,6 +222,7 @@ const RecipeDetails = () => {
   // ---------------------- Render ----------------------
   return (
     <div className={styles.recipeDetails}>
+      <title>Détails | Cookly</title>
       {/* Hero image */}
       <div className={styles.imageHero}>
         {(recipe.photoUrl || recipe.image) && (

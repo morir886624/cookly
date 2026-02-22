@@ -203,3 +203,29 @@ export const unbanUser = async (userId) => {
     toast.error(error || 'Erreur lors du rétablissement');
   }
 };
+
+/* ------------------------------------------------------------- */
+/*                        Mes recettes API                       */
+/* ------------------------------------------------------------- */
+
+/**
+ * Fetch all recipes created by the authenticated user
+ * GET /users/:id/recipes?status=draft,published
+ * @param {number} userId - User ID
+ * @param {string} [status] - Optional comma-separated status filter
+ * @returns {Promise<object>} { recipes: Array, total: number }
+ */
+export const getMyRecipes = async (userId, status) => {
+  try {
+    const queryParams = status ? `?status=${status}` : '';
+    const data = await fetchWithAuth(`${API_URL}/users/${userId}/recipes${queryParams}`, {
+      method: 'GET',
+    });
+    return data;
+  } catch (error) {
+    if (!error.isAuthError && !error.status) {
+      toast.error(error.message || 'Erreur lors de la récupération des recettes');
+    }
+    throw error;
+  }
+};

@@ -1,7 +1,8 @@
 import PageHeader from '@/components/molecules/page-header/PageHeader';
 import styles from './MyRecipes.module.css';
 import Filter from '@/components/molecules/filter/Filter';
-import { useRecipeStore } from '@/stores/recipeStore';
+import { useRecipeStore, useMyRecipesStore } from '@/stores/recipeStore';
+import useLoginStore from '@/stores/loginStore';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { RECIPE_ACTIONS } from '../../utils/actionsConfig';
@@ -9,65 +10,75 @@ import useRecipeActions from '@/hooks/useRecipeActions';
 import { getStatusString } from '@/utils/statusMapping';
 import RecipeSection from '@/components/organisms/recipe-section/RecipeSection';
 import filterRecipes from '@/utils/filterRecipes';
+
 const MyRecipes = () => {
   const tags = useRecipeStore((state) => state.tags);
-  const fetchPublishedRecipes = useRecipeStore((state) => state.fetchPublishedRecipes);
   const fetchTags = useRecipeStore((state) => state.fetchTags);
   const selectedFilters = useRecipeStore((state) => state.selectedFilters);
   const setSelectedFilters = useRecipeStore((state) => state.setSelectedFilters);
 
-  // TODO: Move to store.fetchPublishedRecipesByStatus(status) for lazy loading + caching
-  const recipes = useRecipeStore((state) => state.recipes);
-  const recipesNumber = Object.keys(recipes).length;
-  // Currently filters all recipes client-side
-  const publishedRecipes = recipes.filter((r) => r.statusId === 3);
-  const pendingRecipes = recipes.filter((r) => r.statusId === 2);
-  const hiddenRecipes = recipes.filter((r) => r.statusId === 4);
-  const draftRecipes = recipes.filter((r) => r.statusId === 1);
+  // Store pour mes recettes
+  const myRecipes = useMyRecipesStore((state) => state.myRecipes);
+  const loading = useMyRecipesStore((state) => state.loading);
+  const fetchMyRecipes = useMyRecipesStore((state) => state.fetchMyRecipes);
+  const clearMyRecipes = useMyRecipesStore((state) => state.clearMyRecipes);
+
+  //   useLoginStore
+  const user = useLoginStore((state) => state.user);
 
   const navigate = useNavigate();
-  useEffect(() => {
-    fetchPublishedRecipes();
-    fetchTags();
-  }, [fetchPublishedRecipes, fetchTags]);
 
-  // eslint-disable-next-line jsdoc/require-jsdoc
+  useEffect(() => {
+    fetchTags();
+    if (!user?.userId) return;
+    fetchMyRecipes(user.userId);
+    return () => clearMyRecipes();
+  }, [user?.userId, fetchMyRecipes, fetchTags, clearMyRecipes]);
+
+  const recipesNumber = myRecipes.length;
+  const publishedRecipes = myRecipes.filter((r) => r.statusId === 3);
+  const pendingRecipes = myRecipes.filter((r) => r.statusId === 2);
+  const hiddenRecipes = myRecipes.filter((r) => r.statusId === 4);
+  const draftRecipes = myRecipes.filter((r) => r.statusId === 1);
+
   const handleFilterChange = (filters) => {
     setSelectedFilters(filters);
   };
 
-  const filteredRecipes = useMemo(
-    () => filterRecipes(recipes, selectedFilters),
-    [recipes, selectedFilters]
-  );
+  const filteredRecipes = useMemo(() => {
+    if (!myRecipes || myRecipes.length === 0) {
+      return [];
+    }
+    return filterRecipes(myRecipes, selectedFilters);
+  }, [myRecipes, selectedFilters]);
 
-  // Actions set-up (3 dots popover menu)
   const { handleRecipeAction } = useRecipeActions('myRecipes');
-  // eslint-disable-next-line jsdoc/require-jsdoc
   const getRecipeActions = (recipe) => RECIPE_ACTIONS[getStatusString(recipe.statusId)];
   const [closeSignal, setCloseSignal] = useState(0);
   const handleDetailsClose = () => {
     setCloseSignal((prev) => prev + 1);
   };
 
+  if (loading) {
+    return <div className={styles.loading}>Chargement de vos recettes...</div>;
+  }
+
   return (
     <>
+      <title>Mes recettes | Cookly</title>
       <Filter tags={tags} selectedFilters={selectedFilters} onFilterChange={handleFilterChange} />
       <div className={styles.myRecipes}>
         <PageHeader
           title="Mes recettes"
-          subtitle="recettes créées"
-          // TODO: rendre dynamique
+          subtitle="recettes crées"
           count={recipesNumber}
           actionButton={{
-            text: 'Crééer un recette',
-            // eslint-disable-next-line jsdoc/require-jsdoc
+            text: 'Créer une recette',
             onClick: () => navigate('/recipes-creation'),
             variant: 'primary',
           }}
         />
 
-        {/* TODO: Sort sections conditionnal rendering */}
         <RecipeSection
           title="Publiées"
           recipes={publishedRecipes}

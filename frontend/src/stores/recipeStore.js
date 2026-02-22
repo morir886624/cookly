@@ -1,7 +1,12 @@
 // src/stores/recipeStore.js
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
-import { fetchPublishedRecipes, fetchTags, fetchRecipesByStatus } from '../services/api';
+import {
+  fetchPublishedRecipes,
+  fetchTags,
+  fetchRecipesByStatus,
+  getMyRecipes,
+} from '../services/api';
 
 /**
  * Zustand store for managing recipes state.
@@ -127,4 +132,56 @@ export const useRecipeStore = create(
       name: 'recipe-store',
     }
   )
+);
+
+/**
+ * Zustand store for managing user's own recipes.
+ *
+ * @store useMyRecipesStore
+ * @state
+ * @property {Array<object>} myRecipes - List of user's recipes
+ * @property {boolean} loading - Loading state
+ * @property {string|null} error - Error message
+ * @actions
+ * @property {Function} fetchMyRecipes - Fetch user's recipes with optional status filter
+ * @property {Function} clearMyRecipes - Clear the store
+ */
+export const useMyRecipesStore = create(
+  devtools((set) => ({
+    myRecipes: [],
+    loading: false,
+    error: null,
+
+    /**
+     * Fetch all recipes created by the authenticated user
+     * @param {number} userId - User ID
+     * @param {string} [status] - Optional comma-separated status filter (e.g., "draft,published")
+     */
+    fetchMyRecipes: async (userId, status) => {
+      if (!userId) {
+        set({ error: 'User ID is required', loading: false });
+        return;
+      }
+
+      set({ loading: true, error: null });
+      try {
+        const data = await getMyRecipes(userId, status);
+
+        const recipes = Array.isArray(data) ? data : (data.recipes ?? []);
+        set({ myRecipes: recipes, loading: false });
+      } catch (err) {
+        set({
+          error: err.message || 'Impossible de charger vos recettes',
+          loading: false,
+        });
+      }
+    },
+
+    /**
+     * Clear all recipes from the store
+     */
+    clearMyRecipes: () => {
+      set({ myRecipes: [], loading: false, error: null });
+    },
+  }))
 );

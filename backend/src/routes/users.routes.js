@@ -8,7 +8,9 @@ import {
   banUserHandler,
   unbanUserHandler,
   restoreAccountHandler,
+  getMyRecipes,
 } from '../controllers/users.controller.js';
+
 import { authenticate, requireAdmin } from '../middleware/authenticate.js';
 import asyncHandler from '../middleware/asyncHandler.js';
 
@@ -22,5 +24,6 @@ router.patch('/:id/unban', authenticate, requireAdmin, asyncHandler(unbanUserHan
 router.delete('/:id/favorites/:recipeId', authenticate, asyncHandler(removeFavorite));
 router.delete('/:id', authenticate, asyncHandler(deleteAccount));
 router.patch('/:id/restore', authenticate, requireAdmin, asyncHandler(restoreAccountHandler));
+router.get('/:id/recipes', authenticate, asyncHandler(getMyRecipes));
 
 export default router;
