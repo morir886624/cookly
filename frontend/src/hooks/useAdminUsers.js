@@ -65,12 +65,21 @@ const useAdminUsers = () => {
     );
   };
 
+  const updateDeletionStatus = (userId) => {
+    setUsers((prev) =>
+      prev.map((u) =>
+        u.id === userId ? { ...u, anonymized: false, markedForDeletionAt: null } : u
+      )
+    );
+  };
+
   return {
     users,
     loading,
     error,
     updateRole,
     updateBanStatus,
+    updateDeletionStatus,
     refetch: loadUsers,
   };
 };

@@ -45,7 +45,7 @@ const LoginPage = () => {
   // Error management from store
   useEffect(() => {
     if (error) {
-      toast.error(error, { autoClose: 8000 });
+      toast.error(error, { autoClose: false });
       clearErrors();
     }
   }, [error, clearErrors]);

@@ -23,7 +23,7 @@ export const fetchPublishedRecipes = async () => {
     return data.recipes;
   } catch (err) {
     // Log for debugging and rethrow for UI handling
-    console.error('fetchPublishedRecipes error:', err);
+    if (import.meta.env.DEV) console.error('fetchPublishedRecipes error:', err);
     throw err;
   }
 };
@@ -46,7 +46,7 @@ export const fetchRecipeById = async (recipeId) => {
     return data;
   } catch (err) {
     // Log for debugging and rethrow for UI handling
-    console.error('fetchById:', err);
+    if (import.meta.env.DEV) console.error('fetchById:', err);
     throw err;
   }
 };

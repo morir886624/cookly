@@ -38,7 +38,6 @@ const loginService = async (email, password) => {
   }
 
   if (user.anonymized) {
-    // Check if 30 days have passed since deletion request
     if (user.marked_for_deletion_at) {
       const deletionDate = new Date(user.marked_for_deletion_at);
       const thirtyDaysLater = new Date(deletionDate.getTime() + 30 * 24 * 60 * 60 * 1000);
@@ -46,10 +45,20 @@ const loginService = async (email, password) => {
       if (new Date() > thirtyDaysLater) {
         throw new UnauthorizedError('Ce compte a été définitivement supprimé.');
       }
+
+      const formattedDate = thirtyDaysLater.toLocaleDateString('fr-FR', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      });
+
+      throw new UnauthorizedError(
+        `Votre compte est inaccessible, il sera définitivement supprimé le ${formattedDate}. Pour tenter de le rétablir, contactez le support technique.`
+      );
     }
 
     throw new UnauthorizedError(
-      'Ce compte a été supprimé. Veuillez contacter le support pour tenter de le rétablir.'
+      'Votre compte est inaccessible. Pour tenter de le rétablir, contactez le support technique.'
     );
   }
 

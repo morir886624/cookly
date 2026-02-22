@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { banUser, unbanUser, updateUserRole } from '../services/api';
+import { banUser, restoreAccount, unbanUser, updateUserRole } from '../services/api';
 
 /**
    * Hook for handling user management actions
@@ -8,7 +8,7 @@ import { banUser, unbanUser, updateUserRole } from '../services/api';
    * @returns {object} { handleUsersActions, banModal, openBanModal, closeBanModal,
   handleBanSubmit }
    */
-const useUsersActions = (context, onRoleUpdate, onBanUpdate) => {
+const useUsersActions = (context, onRoleUpdate, onBanUpdate, onDeletionUpdate) => {
   // Modal state (in UserManagement.jsx)
   const [banModal, setBanModal] = useState({ type: null, user: null });
 
@@ -61,6 +61,10 @@ const useUsersActions = (context, onRoleUpdate, onBanUpdate) => {
           if (onBanUpdate) {
             onBanUpdate(userId, false);
           }
+          break;
+        case 'Annuler la suppression du compte':
+          restoreAccount(userId);
+          if (onDeletionUpdate) onDeletionUpdate(userId);
           break;
         default:
           console.warn(`Action ${actionLabel} not implemented`);

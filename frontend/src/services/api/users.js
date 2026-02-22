@@ -42,19 +42,33 @@ export const getFavorites = async (userId) => {
 
 // eslint-disable-next-line jsdoc/require-jsdoc
 export const addFavorite = async (userId, recipeId) => {
-  await fetchWithAuth(`${API_URL}/users/${userId}/favorites`, {
-    method: 'POST',
-    body: JSON.stringify({ recipeId }),
-  });
-  return true;
+  try {
+    await fetchWithAuth(`${API_URL}/users/${userId}/favorites`, {
+      method: 'POST',
+      body: JSON.stringify({ recipeId }),
+    });
+    toast.success('Recette ajoutée aux favoris');
+    return true;
+  } catch (error) {
+    if (!error.isAuthError) {
+      toast.error(error.message || "Erreur lors de l'ajout aux favoris");
+    }
+  }
 };
 
 // eslint-disable-next-line jsdoc/require-jsdoc
 export const removeFavorite = async (userId, recipeId) => {
-  await fetchWithAuth(`${API_URL}/users/${userId}/favorites/${recipeId}`, {
-    method: 'DELETE',
-  });
-  return true;
+  try {
+    await fetchWithAuth(`${API_URL}/users/${userId}/favorites/${recipeId}`, {
+      method: 'DELETE',
+    });
+    toast.info('Recette retirée des favoris');
+    return true;
+  } catch (error) {
+    if (!error.isAuthError) {
+      toast.error(error.message || 'Erreur lors du retrait des favoris');
+    }
+  }
 };
 
 /* ------------------------------------------------------------- */
@@ -124,14 +138,27 @@ export const deleteAccount = async (userId, confirmPassword) => {
       method: 'DELETE',
       body: JSON.stringify({ confirmPassword }),
     });
-    toast.success(
-      "'Compte supprimé. Contacter nous si vous pensez avoir fait une erreur c'est sans doute le cas :'(",
-      { autoClose: false }
-    );
+    toast.warn('Compte supprimé. Contactez nous si vous pensez avoir fait une erreur', {
+      autoClose: false,
+    });
     return true;
   } catch (error) {
     if (!error.isAuthError || !error.status) {
       toast.error(error.message || 'Erreur lors de la suppression de compte.');
+    }
+  }
+};
+
+export const restoreAccount = async (userId) => {
+  try {
+    const response = await fetchWithAuth(`${API_URL}/users/${userId}/restore`, {
+      method: 'PATCH',
+    });
+    toast.success(response.message || `Utilisateur ${userId} restauré`);
+  } catch (error) {
+    if (!error.isAuthError) {
+      if (import.meta.env.DEV) console.error('restoreAccount error:', error);
+      toast.error(error.message || 'Erreur lors de la restauration');
     }
   }
 };
@@ -155,6 +182,7 @@ export const banUser = async (userId, reason, until) => {
     toast.success('Utilisateur banni');
     return data;
   } catch (error) {
+    if (import.meta.env.DEV) console.error('banUser error:', error);
     toast.error(error || 'Erreur lors du bannissement');
   }
 };

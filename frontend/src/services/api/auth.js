@@ -26,7 +26,7 @@ export const loginUser = async ({ email, password }) => {
     };
   } catch (err) {
     // Log for debugging and rethrow for UI handling
-    console.error('login error:', err);
+    if (import.meta.env.DEV) console.error('login error:', err);
     throw err;
   }
 };
@@ -63,7 +63,6 @@ export const register = async ({ email, password }) => {
 
     if (!response.ok) {
       const errorData = await response.json();
-      //console.error('json-server error:', response.status, text);
       throw new Error(errorData.error?.message || 'Impossible de créer le compte !');
     }
 

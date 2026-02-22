@@ -10,7 +10,7 @@ export const fetchIngredients = async () => {
     });
     return data.ingredients;
   } catch (err) {
-    console.error('fetchingredients error: ', err);
+    if (import.meta.env.DEV) console.error('fetchingredients error: ', err);
     throw err;
   }
 };
@@ -26,7 +26,7 @@ export const fetchCategories = async () => {
     const data = await response.json();
     return data.categories;
   } catch (err) {
-    console.error('fecthCategories error : ', err);
+    if (import.meta.env.DEV) console.error('fecthCategories error : ', err);
     throw err;
   }
 };
@@ -38,7 +38,7 @@ export const fetchUnits = async () => {
     });
     return data.units;
   } catch (err) {
-    console.error('fecthUnits error : ', err);
+    if (import.meta.env.DEV) console.error('fecthUnits error : ', err);
     throw err;
   }
 };

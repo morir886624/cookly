@@ -110,6 +110,17 @@ const markedForDeletion = async (userId) =>
     },
   });
 
+const restoreAccount = async (userId) => {
+  return prisma.users.update({
+    where: { user_id: userId },
+    data: {
+      marked_for_deletion_at: null,
+      anonymized: false,
+      updated_at: new Date(),
+    },
+  });
+};
+
 /* -------------------- BAN/UNBAN ---------------------- */
 
 /**
@@ -158,6 +169,7 @@ export {
   addFavoriteToUser,
   removeFavoriteFromUser,
   markedForDeletion,
+  restoreAccount,
   banUser,
   unbanUser,
 };

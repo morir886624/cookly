@@ -78,7 +78,7 @@ const fetchWithAuth = async (url, options = {}, requiresAuth = true, tokenOverri
     }
 
     // Network error (fetch failed entirely)
-    console.error('Network Error:', error);
+    if (import.meta.env.DEV) console.error('Network Error:', error);
     const networkError = new Error('Erreur de connexion au serveur');
     networkError.isAuthError = false;
     throw networkError;

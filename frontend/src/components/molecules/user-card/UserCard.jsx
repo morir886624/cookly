@@ -2,6 +2,7 @@ import { Triangle } from 'lucide-react';
 import ActionsPopover from '../actions-popover/ActionsPopover';
 import { roleTranslate } from '@/utils/translation';
 import styles from './UserCard.module.css';
+import { DateTime } from 'luxon';
 
 /**
  *
@@ -19,16 +20,21 @@ const UserCard = ({ user, actions, onAction }) => {
     isBanned,
     banUntil,
     banReason,
+    markedForDeletionAt,
+    anonymized,
   } = user;
   // Format ban end date
   // eslint-disable-next-line jsdoc/require-jsdoc
   const formatBanDate = (dateStr) => {
     if (!dateStr) return '';
-    const date = new Date(dateStr);
+    const dt = DateTime.fromISO(dateStr);
     // Check if it's a "permanent" ban (year 2099)
-    if (date.getFullYear() >= 2099) return 'définitivement';
-    return `jusqu'au ${date.toLocaleDateString('fr-FR')}`;
+    if (dt.year >= 2099) return 'définitivement';
+    return `jusqu'au ${dt.toLocaleString(DateTime.DATE_FULL)}`;
   };
+
+  const creationDate = DateTime.fromISO(createdAt).toLocaleString(DateTime.DATE_FULL);
+
   return (
     <div className={styles.userCard}>
       <details>
@@ -45,7 +51,15 @@ const UserCard = ({ user, actions, onAction }) => {
             {/* Ban info badge */}
             {isBanned && (
               <p className={styles.banBadge}>
-                Banni {formatBanDate(banUntil)} — {banReason}
+                Banni(e) {formatBanDate(banUntil)} — Raison : {banReason}
+              </p>
+            )}
+            {anonymized && markedForDeletionAt && (
+              <p className={styles.banBadge}>
+                Compte marqué pour suppression le{' '}
+                {DateTime.fromISO(markedForDeletionAt)
+                  .plus({ days: 30 })
+                  .toLocaleString(DateTime.DATETIME_MED)}
               </p>
             )}
           </div>
@@ -61,7 +75,7 @@ const UserCard = ({ user, actions, onAction }) => {
             <li>Rôle : {roleTranslate(role)}</li>
             <li>Recettes crées : {recipesCreated}</li>
             <li>Commentaires écrits : {reviewsWritten}</li>
-            <li>Inscrit de puis le : {createdAt}</li>
+            <li>Inscrit depuis le : {creationDate}</li>
           </ul>
         </div>
       </details>

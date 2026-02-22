@@ -72,6 +72,6 @@
   object-fit: cover;
 }
 
-.details {
+.details ul :first-child {
   text-transform: capitalize;
 }

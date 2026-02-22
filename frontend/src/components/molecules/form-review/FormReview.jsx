@@ -91,7 +91,7 @@ const FormReview = forwardRef(function FormReview(
       handleClose();
     } catch (error) {
       // Error handling is done in the store (toast notifications)
-      console.error('Error submitting review:', error);
+      if (import.meta.env.DEV) console.error('Error submitting review:', error);
     } finally {
       setIsSubmitting(false);
     }

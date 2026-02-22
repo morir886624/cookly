@@ -21,7 +21,7 @@ export const fetchTags = async () => {
     const data = await response.json();
     return data.tags;
   } catch (err) {
-    console.error('fetchTags error:', err);
+    if (import.meta.env.DEV) console.error('fetchTags error:', err);
     throw err;
   }
 };
@@ -35,7 +35,7 @@ export const createTag = async (label) => {
     toast.success('Nouveau tag créé');
     return response;
   } catch (err) {
-    console.error('createTag error:', err);
+    if (import.meta.env.DEV) console.error('createTag error:', err);
     toast.error(err.message || 'Erreur lors de la création du tag');
   }
 };
@@ -48,7 +48,7 @@ export const updateTag = async (tagId, label) => {
     });
     toast.success('Tag mis à jour');
   } catch (err) {
-    console.error('updateTag error:', err);
+    if (import.meta.env.DEV) console.error('updateTag error:', err);
     toast.error(err.message || 'Erreur lors de la mise à jour du tag');
   }
 };
@@ -60,7 +60,7 @@ export const deleteTag = async (tagId) => {
     });
     toast.success('Tag supprimé');
   } catch (err) {
-    console.error('deleteTag error:', err);
+    if (import.meta.env.DEV) console.error('deleteTag error:', err);
     toast.error(err.message || 'Erreur lors de la suppression du tag');
   }
 };

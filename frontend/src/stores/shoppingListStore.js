@@ -167,7 +167,7 @@ const useShoppingListStore = create(
             recipeReferences,
           });
         } catch (error) {
-          console.error('Error generating shopping list:', error);
+          if (import.meta.env.DEV) console.error('Error generating shopping list:', error);
           set({
             error: error.message || 'Erreur lors de la génération de la liste',
             loading: false,

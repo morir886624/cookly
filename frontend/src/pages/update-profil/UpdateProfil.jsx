@@ -281,7 +281,7 @@ const UpdateProfil = () => {
       <ConfirmModal
         ref={deleteAccountModalRef}
         title="Supprimer votre compte ?"
-        message="Votre aurez 30 jours pour annuler cette décision si vous le souhaiter."
+        message="Vous aurez 30 jours pour annuler cette décision si vous le souhaiter."
         onConfirm={handleDeleteAccoutConfirm}
         onCancel={() => {}}
         confirmText="Supprimer"

@@ -104,17 +104,17 @@ services:
   # --- DEPRECATED (archivé pour le projet d'étude) ---
 
   # (Deprecated) Mock API — remplacé par le vrai backend Express
-  mock-api:
-    build:
-      context: ../mock-api
-      dockerfile: Dockerfile
-    ports:
-      - "3000:3000"
-    volumes:
-      - ../mock-api:/app
-      - mock-api-node_modules:/app/node_modules
-    networks:
-      - cookly-network
+  # mock-api:
+  #   build:
+  #     context: ../mock-api
+  #     dockerfile: Dockerfile
+  #   ports:
+  #     - "3000:3000"
+  #   volumes:
+  #     - ../mock-api:/app
+  #     - mock-api-node_modules:/app/node_modules
+  #   networks:
+  #     - cookly-network
 
 # Volumes nommés — persistés sur le disque Docker entre les redémarrages
 # Les volumes node_modules isolent les dépendances installées dans chaque conteneur

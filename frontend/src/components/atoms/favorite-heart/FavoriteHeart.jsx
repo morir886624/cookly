@@ -61,16 +61,7 @@ const FavoriteHeart = ({ recipeId }) => {
       );
       return;
     }
-    try {
-      await toggleFavorite(userId, recipeId);
-      toast[isFav ? "info" : "success"](
-        isFav
-          ? "Recette retirée des favoris"
-          : "Recette ajoutée aux favoris"
-      );
-    } catch {
-      toast.error("Erreur lors de la mise à jour des favoris");
-    }
+    await toggleFavorite(userId, recipeId);
   };
 
   return (

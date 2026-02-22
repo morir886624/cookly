@@ -110,7 +110,7 @@ const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
           <Button
             onClick={() => {
               navigate('/profil-update');
-              console.error("Vérifier logique d'accés, route");
+              if (import.meta.env.DEV) console.error("Vérifier logique d'accés, route");
             }}
             variant="ghost"
           >

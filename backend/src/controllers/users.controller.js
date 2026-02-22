@@ -4,6 +4,7 @@ import {
   deleteAccountService,
   banUserService,
   unbanUserService,
+  restoreAccountService,
 } from '../services/users.service.js';
 import { ForbiddenError, ValidationError } from '../utils/errors.js';
 
@@ -113,6 +114,13 @@ const deleteAccount = async (req, res) => {
   res.sendStatus(204);
 };
 
+const restoreAccountHandler = async (req, res) => {
+  const userId = parseInt(req.params.id);
+
+  const data = await restoreAccountService(userId);
+  res.status(200).json({ message: `Compte de ${data.email} restauré` });
+};
+
 /* ---------------------- BAN/UNBAN ---------------------- */
 
 /**
@@ -160,6 +168,7 @@ export {
   addFavorite,
   removeFavorite,
   deleteAccount,
+  restoreAccountHandler,
   unbanUserHandler,
   banUserHandler,
 };

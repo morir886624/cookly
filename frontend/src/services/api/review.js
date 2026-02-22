@@ -27,7 +27,7 @@ export const fetchReviewsByRecipe = async (recipeId) => {
 
     return await response.json();
   } catch (err) {
-    console.error('fetchReviewsByRecipe error:', err);
+    if (import.meta.env.DEV) console.error('fetchReviewsByRecipe error:', err);
     throw err;
   }
 };
@@ -57,7 +57,7 @@ export const fetchReviewById = async (reviewId) => {
 
     return await response.json();
   } catch (err) {
-    console.error('fetchReviewById error:', err);
+    if (import.meta.env.DEV) console.error('fetchReviewById error:', err);
     throw err;
   }
 };

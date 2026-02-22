@@ -81,7 +81,7 @@ const HomePage = () => {
       await updateRecipdeBadge(badgeTarget.id, 'sponsored');
       toggleRecipeBadge(badgeTarget.id, 'isSponsored');
     } catch (err) {
-      console.error('Erreur badge : ', err);
+      if (import.meta.env.DEV) console.error('Erreur badge : ', err);
     }
   };
 

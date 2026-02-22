@@ -7,9 +7,15 @@ import useAdministrationActions from '@/hooks/useAdministrationActions';
 
 const AdministrationPage = () => {
   // // // recettes
-  const { loading, error, pendingRecipes, hiddenRecipes, updateStatus} = useAdministration();
-  const { handleAdminActions: handlePendingActions } = useAdministrationActions('pending', updateStatus);
-  const { handleAdminActions: handleHiddenActions } = useAdministrationActions('hidden', updateStatus);
+  const { loading, error, pendingRecipes, hiddenRecipes, updateStatus } = useAdministration();
+  const { handleAdminActions: handlePendingActions } = useAdministrationActions(
+    'pending',
+    updateStatus
+  );
+  const { handleAdminActions: handleHiddenActions } = useAdministrationActions(
+    'hidden',
+    updateStatus
+  );
 
   // eslint-disable-next-line jsdoc/require-jsdoc
   const getRecipePendingActions = () => ADMINISTRATION_ACTIONS.recipePending;
@@ -20,7 +26,7 @@ const AdministrationPage = () => {
 
   if (loading) return <div>Chargement...</div>;
 
-  if (error) console.error('Erreur:' + error);
+  if (error) return <div>Erreur...</div>;
 
   return (
     <div className={styles.adminPage}>

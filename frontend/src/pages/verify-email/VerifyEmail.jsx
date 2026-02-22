@@ -59,7 +59,7 @@ const VerifyEmail = () => {
   }, [token, setAuthToken, navigate]);
 
   if (error) {
-    console.error(error);
+    if (import.meta.env.DEV) console.error(error);
   }
   return (
     <div className={styles.verifyEmail}>

@@ -19,6 +19,7 @@ import AdministrationPage from './pages/administration-page/AdministrationPage';
 import UpdateProfil from './pages/update-profil/UpdateProfil';
 import IngredientsTagsManagement from './pages/ingredients-tags-management/IngredientsTagsManagement';
 import MentionsLegales from './pages/mentions-legales/MentionsLegales';
+import Rgpd from './pages/rgpd/Rgpd';
 
 /**
  *Application starting point
@@ -40,6 +41,7 @@ function App() {
           <Route path="/verify-email" element={<VerifyEmail />} />
           {/* Legals */}
           <Route path="/mentions-legales" element={<MentionsLegales />} />
+          <Route path="/rgpd" element={<Rgpd />} />
           {/* Protected routes */}
           <Route
             path="/reset-password"

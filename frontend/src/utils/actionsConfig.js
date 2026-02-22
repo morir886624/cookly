@@ -23,6 +23,7 @@ export const USER_ACTIONS_BY_ROLE = {
 };
 
 export const BANNED_USER_ACTIONS = ['Rétablir'];
+export const MARKED_FOR_DELETION_ACTIONS = ['Annuler la suppression du compte'];
 
 export const ADMINISTRATION_ACTIONS = {
   recipePending: ['Voir la recette', 'Valider', 'Refuser'],

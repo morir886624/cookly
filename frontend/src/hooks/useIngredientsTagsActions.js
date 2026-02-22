@@ -94,7 +94,7 @@ const useIngredientsTagsActions = () => {
     } else if (type === 'ingredient') {
       await storeActions.removeIngredient(entity.id);
     } else {
-      console.error('handleDeleteConfirm:', type, 'not recognized');
+      if (import.meta.env.DEV) console.error('handleDeleteConfirm:', type, 'not recognized');
       return;
     }
     closeDeleteModal();

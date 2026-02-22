@@ -9,6 +9,7 @@ import {
   markedForDeletion,
   banUser,
   unbanUser,
+  restoreAccount,
 } from '../repositories/users.repository.js';
 import { findByIdWithPassword } from '../repositories/auth.repository.js';
 import {
@@ -32,6 +33,7 @@ const findAllUsers = async () => {
       banned_at,
       ban_until,
       ban_reason,
+      marked_for_deletion_at,
       ...rest
     }) => ({
       id: user_id,
@@ -43,6 +45,7 @@ const findAllUsers = async () => {
       banUntil: ban_until,
       banReason: ban_reason,
       isBanned: ban_until ? new Date(ban_until) > new Date() : false,
+      markedForDeletionAt: marked_for_deletion_at,
       ...rest,
     })
   );
@@ -140,6 +143,26 @@ const deleteAccountService = async (userId, confirmPassword) => {
   await markedForDeletion(userId);
 };
 
+const restoreAccountService = async (userId) => {
+  const user = await findById(userId);
+  if (!user) {
+    throw new NotFoundError('Utilisateur introuvable');
+  }
+  if (user.anonymized === false) {
+    throw new ValidationError("Le compte n'est pas marqué pour suppression");
+  }
+  const deletionDate = new Date(user.marked_for_deletion_at);
+  const thirtyDaysLater = new Date(deletionDate.getTime() + 30 * 24 * 60 * 60 * 1000);
+  if (new Date() > thirtyDaysLater) {
+    throw new ValidationError('Ce compte a été supprimé définitivement');
+  }
+  await restoreAccount(userId);
+  // Returning email here for displaying in success message (restoreAccountHandler in user.controller)
+  return { email: user.email };
+};
+
+/* -------------------- BAN/UNBAN ---------------------- */
+
 /**
  * Ban a user (admin only action)
  * @param {number} userId - User ID to ban
@@ -208,6 +231,7 @@ export {
   addFavorites,
   removeFavorites,
   deleteAccountService,
+  restoreAccountService,
   banUserService,
   unbanUserService,
 };
