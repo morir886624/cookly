@@ -108,6 +108,74 @@ const updateStatus = async (recipeId, statusLabel) => {
   });
 };
 
+const createRecipe = async (data) => {
+  const {
+    title,
+    preparationTime,
+    cookingTime,
+    defaultServings,
+    description,
+    photoUrl,
+    isOfficial,
+    declaredDifficulty,
+    userId,
+    statusId,
+    tagIds,
+    ingredients,
+    steps,
+  } = data;
+
+  const recipe = await prisma.recipes.create({
+    data: {
+      title,
+      preparation_time: preparationTime,
+      cooking_time: cookingTime,
+      default_servings: defaultServings,
+      description,
+      photo_url: photoUrl ?? null,
+      is_official: isOfficial,
+      declared_difficulty: declaredDifficulty,
+      users: {
+        connect: { user_id: userId },
+      },
+      status: {
+        connect: { status_id: statusId },
+      },
+      recipe_tags: {
+        create: tagIds.map(tagId => ({
+          tag_id: tagId
+        }))
+      },
+      recipe_ingredients: {
+        create: ingredients.map((i) => ({
+          quantity: i.quantity,
+          ingredient_units: {
+            connect: {
+              ingredient_id_unit_id: {
+                ingredient_id: i.ingredientId,
+                unit_id: i.unitId
+              }
+            }
+          },
+          ingredients: {
+            connect: {
+              ingredient_id: i.ingredientId
+            }
+          }
+        }))
+      },
+      steps: {
+        create: steps.map((s, index) => ({
+          step_order: index + 1,
+          description: s.description,
+          photo_url: s.photoUrl ?? null,
+        }))
+      }
+    }
+  });
+  return recipe
+}
+
 /**
    * Find all reviews for a recipe
    * @param {number} recipeId - Recipe ID
@@ -201,4 +269,5 @@ export {
   updateStatus,
   updateBadge,
   findRecipesByAuthor,
+  createRecipe,
 };

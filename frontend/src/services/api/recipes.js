@@ -76,7 +76,20 @@ export const updateRecipeStatus = async (recipeId, status) => {
   return data;
 };
 
-export const updateRecipdeBadge = async (recipeId, badge) => {
+/**
+ *
+ * @param {Object} recipeData - The recipe data to submit
+ * @returns {Promise<object>} The response from the API
+ */
+export const submitRecipe = async (recipeData) => {
+  const data = await fetchWithAuth(`${API_URL}/recipes`, {
+    method: 'POST',
+    body: JSON.stringify(recipeData),
+  });
+  return data;
+};
+
+export const updateRecipeBadge = async (recipeId, badge) => {
   const data = await fetchWithAuth(`${API_URL}/recipes/${recipeId}/badge`, {
     method: 'PATCH',
     body: JSON.stringify({ badge }),

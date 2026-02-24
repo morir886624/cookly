@@ -8,7 +8,7 @@ import Filter from '@/components/molecules/filter/Filter';
 import filterRecipes from '../../utils/filterRecipes';
 import LoadingCard from '@/components/molecules/loading-card/LoadingCard';
 import useRecipeActions from '@/hooks/useRecipeActions';
-import { updateRecipdeBadge } from '@/services/api';
+import { updateRecipeBadge } from '@/services/api';
 import { Cpu } from 'lucide-react';
 import ConfirmModal from '@/components/molecules/confirm-modal/ConfirmModal';
 
@@ -78,7 +78,7 @@ const HomePage = () => {
   const handleBadgeConfirm = async () => {
     if (!badgeTarget) return;
     try {
-      await updateRecipdeBadge(badgeTarget.id, 'sponsored');
+      await updateRecipeBadge(badgeTarget.id, 'sponsored');
       toggleRecipeBadge(badgeTarget.id, 'isSponsored');
     } catch (err) {
       if (import.meta.env.DEV) console.error('Erreur badge : ', err);

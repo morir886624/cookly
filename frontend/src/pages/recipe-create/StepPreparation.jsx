@@ -1,0 +1,106 @@
+import FormGroup from '@/components/molecules/form-group/FormGroup';
+import styles from './RecipeCreate.module.css';
+import Button from '@/components/atoms/button/Button';
+import useCreateRecipeActions from '@/hooks/useCreateRecipeActions';
+import ActionsPopover from '@/components/molecules/actions-popover/ActionsPopover';
+import { CREATE_RECIPE_ACTION } from '@/utils/actionsConfig';
+import { useCreateRecipeStore } from '@/stores/useCreateRecipeStore';
+import { useEffect, useState } from 'react';
+import useFormControl from '@/hooks/useFormControl';
+import FormError from '@/components/atoms/form-error/FormError';
+
+/**
+ * composant pour la gestion des étapes de préparation de la recette : description de chaque étape, ordre des étapes
+ * @returns
+ */
+const StepPreparation = ({ setStep }) => {
+  const { recipe, addStep, updateStep } = useCreateRecipeStore();
+  const { handleCreateRecipeActions } = useCreateRecipeActions(recipe);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const validationSchema = {
+    steps: [
+      (value) => {
+        const hasAtLeastOneStepFilled =
+          Array.isArray(value) && value.some((step) => step?.description?.trim()?.length > 0);
+        return hasAtLeastOneStepFilled ? null : 'Veuillez renseigner au moins une étape';
+      },
+    ],
+  };
+
+  const { values, errors, touched, setFieldValue, handleSubmit } = useFormControl(
+    {
+      steps: recipe.steps || [],
+    },
+    validationSchema
+  );
+
+  useEffect(() => {
+    setFieldValue('steps', recipe.steps || []);
+  }, [recipe.steps, setFieldValue]);
+
+  const handleStep3Submit = async () => {
+    setIsSubmitting(true);
+    try {
+      console.log(recipe);
+      if (setStep) {
+        setStep(4);
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit(handleStep3Submit)}>
+      {values.steps.map((step, index) => (
+        <div className={styles.row} key={index}>
+          <div className={styles.stepDescription}>
+            <FormGroup
+              id={`step-${index}`}
+              label={`Étape ${index + 1}`}
+              required={true}
+              type="textarea"
+              size="medium"
+              placeholder="Décrivez cette étape de la recette"
+              value={step.description}
+              onChange={(e) => {
+                const description = e.target.value;
+                updateStep(index, { description });
+                const updatedSteps = [...(values.steps || [])];
+                updatedSteps[index] = {
+                  ...updatedSteps[index],
+                  description,
+                };
+                setFieldValue('steps', updatedSteps);
+              }}
+            />
+          </div>
+          <ActionsPopover
+            actions={CREATE_RECIPE_ACTION}
+            entityId={index}
+            onAction={(actionLabel, elementId) =>
+              handleCreateRecipeActions('steps', actionLabel, elementId)
+            }
+          />
+        </div>
+      ))}
+      <div className={styles.addButtonWrapper}>
+        <Button type="button" onClick={() => addStep()}>
+          Ajouter une étape
+        </Button>
+      </div>
+      {touched.steps && errors.steps && <FormError message={errors.steps} />}
+      <div className={styles.btnPrecedentSuivant}>
+        <Button type="button" disabled={!setStep} onClick={() => setStep?.(2)}>
+          Précédent
+        </Button>
+        <Button variant="primary" type="submit" disabled={isSubmitting}>
+          {isSubmitting ? 'Envoi...' : 'Suivant'}
+        </Button>
+      </div>
+    </form>
+  );
+};
+
+export default StepPreparation;

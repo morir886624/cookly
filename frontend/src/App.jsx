@@ -18,6 +18,7 @@ import UserManagement from './pages/user-management/UserManagement';
 import AdministrationPage from './pages/administration-page/AdministrationPage';
 import UpdateProfil from './pages/update-profil/UpdateProfil';
 import IngredientsTagsManagement from './pages/ingredients-tags-management/IngredientsTagsManagement';
+import RecipeCreate from './pages/recipe-create/RecipeCreate';
 import MentionsLegales from './pages/mentions-legales/MentionsLegales';
 import Rgpd from './pages/rgpd/Rgpd';
 
@@ -72,6 +73,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <MyRecipes />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/recipes-creation"
+            element={
+              <ProtectedRoute>
+                <RecipeCreate />
               </ProtectedRoute>
             }
           />

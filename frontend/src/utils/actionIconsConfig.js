@@ -13,6 +13,8 @@ import {
   Undo2,
   Check,
   X,
+  ArrowUp,
+  ArrowDown,
 } from 'lucide-react';
 
 /**
@@ -38,4 +40,6 @@ export const ACTION_ICONS = {
   'Attribuer "Approuvée"': { icon: Check, color: 'var(--color-success-500)', size: 24 },
   'Retirer "Approuvée"': { icon: X, color: 'var(--color-error-500)', size: 24 },
   'Annuler la suppression du compte': { icon: Undo2 },
+  Monter: { icon: ArrowUp },
+  Descendre: { icon: ArrowDown },
 };

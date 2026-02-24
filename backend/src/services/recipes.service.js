@@ -7,6 +7,7 @@ import {
   updateStatus,
   updateBadge,
   findRecipesByAuthor,
+  createRecipe,
 } from '../repositories/recipes.repository.js';
 import { findUserReviewForRecipe, createReview } from '../repositories/reviews.repository.js';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../utils/errors.js';
@@ -164,6 +165,118 @@ const updateRecipeStatus = async (recipeId, newStatusLabel) => {
       categoryId: ri.ingredients.category_id,
     })),
   };
+};
+
+const submitRecipe = async (data) => {
+  const {
+    title,
+    preparationTime,
+    cookingTime,
+    defaultServings,
+    description,
+    photoUrl,
+    declaredDifficulty,
+    user,
+    statusId,
+    tagIds,
+    ingredients,
+    steps,
+  } = data;
+
+  let isOfficial = false; // Les recettes soumises par les utilisateurs ne sont pas officielles
+  const isNonNegativeNumber = (value) =>
+    typeof value === 'number' && Number.isFinite(value) && value >= 0;
+  const isPositiveNumber = (value) =>
+    typeof value === 'number' && Number.isFinite(value) && value > 0;
+  const preparationTimeNumber = Number(preparationTime);
+  const cookingTimeNumber = Number(cookingTime);
+
+  if (!title) {
+    throw new ValidationError('Le titre est requis');
+  }
+  if (!isNonNegativeNumber(preparationTimeNumber)) {
+    throw new ValidationError('La durée de préparation est requise');
+  }
+  if (!isNonNegativeNumber(cookingTimeNumber)) {
+    throw new ValidationError('La durée de cuisson est requise');
+  }
+  if (!isPositiveNumber(defaultServings)) {
+    throw new ValidationError('Le nombre de portions par défaut est requis');
+  }
+  if (!isPositiveNumber(declaredDifficulty)) {
+    throw new ValidationError('La difficulté déclarée est requise');
+  }
+  if (!user || user.user_id === undefined) {
+    throw new ValidationError("L'auteur de la recette est requis");
+  }
+
+  const userRole = user.role ?? user.roles?.label;
+  if (!userRole) {
+    throw new ValidationError("Le rôle de l'auteur est requis");
+  }
+
+  if (userRole === 'admin') {
+    isOfficial = true; // Les recettes d'admin sont officielles
+  }
+  //TODO: Check with vanita
+  // else {
+  //   throw new ForbiddenError(userRole);
+  // }
+  if (!statusId || isNaN(statusId)) {
+    throw new ValidationError("L'ID du status est requis");
+  }
+  if (!Array.isArray(tagIds) || tagIds.length === 0) {
+    throw new ValidationError('Au moins un tag est requis');
+  }
+  if (!Array.isArray(ingredients) || ingredients.length === 0) {
+    throw new ValidationError('La liste des ingrédients est requise');
+  }
+  for (const ingredient of ingredients) {
+    if (!ingredient.name) {
+      throw new ValidationError('Le nom de chaque ingrédient est requis');
+    }
+    if (!Number.isFinite(ingredient.ingredientId) || ingredient.ingredientId <= 0) {
+      throw new ValidationError("L'ID de chaque ingrédient est requis");
+    }
+    if (!ingredient.quantity || isNaN(ingredient.quantity) || ingredient.quantity <= 0) {
+      throw new ValidationError('La quantité de chaque ingrédient doit être un nombre positif');
+    }
+    if (!ingredient.unit) {
+      throw new ValidationError("L'unité de chaque ingrédient est requise");
+    }
+    if (!Number.isFinite(ingredient.unitId) || ingredient.unitId <= 0) {
+      throw new ValidationError("L'ID de l'unité est requis pour chaque ingrédient");
+    }
+  }
+  if (!Array.isArray(steps) || steps.length === 0) {
+    throw new ValidationError('La liste des étapes est requise');
+  }
+  for (const step of steps) {
+    if (!step.description) {
+      throw new ValidationError('La description de chaque étape est requise');
+    }
+  }
+
+  const recipe = await createRecipe({
+    title,
+    preparationTime: preparationTimeNumber,
+    cookingTime: cookingTimeNumber,
+    defaultServings,
+    description,
+    photoUrl,
+    declaredDifficulty,
+    isOfficial,
+    userId: user.user_id,
+    statusId,
+    tagIds,
+    ingredients,
+    steps,
+  });
+
+  if (!recipe) {
+    throw new Error('Erreur lors de la création de la recette');
+  }
+  return { message: 'Recette créée avec succès', recipeId: recipe.recipe_id };
 };
 
 /**
@@ -359,4 +472,5 @@ export {
   submitReview,
   updateRecipeBadge,
   fetchMyRecipes,
+  submitRecipe,
 };

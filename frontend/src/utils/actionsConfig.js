@@ -30,3 +30,5 @@ export const ADMINISTRATION_ACTIONS = {
   recipeHidden: ['Voir la recette', 'Rétablir', 'Supprimer'],
   review: ['Voir le contexte', 'Rétablir', 'Supprimer'],
 };
+
+export const CREATE_RECIPE_ACTION = ['Monter', 'Descendre', 'Supprimer']

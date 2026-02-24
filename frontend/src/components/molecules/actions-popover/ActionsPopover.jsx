@@ -46,6 +46,7 @@ const ActionsPopover = ({ actions, entityId, onAction, closeSignal }) => {
       <button
         className={styles.actionsButton}
         onClick={() => setIsOpen(!isOpen)}
+        type="button"
         aria-label="Menu actions"
       >
         <EllipsisVertical />
@@ -58,6 +59,7 @@ const ActionsPopover = ({ actions, entityId, onAction, closeSignal }) => {
 
             return (
               <button
+                type="button"
                 key={action}
                 onClick={() => {
                   onAction(action, entityId);

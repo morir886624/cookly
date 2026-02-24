@@ -7,6 +7,7 @@ import {
   updateRecipeStatus,
   submitReview,
   updateRecipeBadge,
+  submitRecipe,
 } from '../services/recipes.service.js';
 import { ForbiddenError, ValidationError } from '../utils/errors.js';
 
@@ -189,6 +190,38 @@ const updateRecipeStatusHandler = async (req, res) => {
   });
 };
 
+const postRecipe = async (req, res) => {
+  const user = req.user;
+  const {
+    title,
+    preparationTime,
+    cookingTime,
+    defaultServings,
+    description,
+    photoUrl,
+    declaredDifficulty,
+    statusId,
+    tagIds,
+    ingredients,
+    steps,
+  } = req.body;
+  const result = await submitRecipe({
+    title,
+    preparationTime,
+    cookingTime,
+    defaultServings,
+    description,
+    photoUrl,
+    declaredDifficulty,
+    user,
+    statusId,
+    tagIds,
+    ingredients,
+    steps,
+  });
+  res.status(201).json(result);
+};
+
 /**
  * POST /api/recipes/:id/reviews
  * Submit a review for a recipe
@@ -268,4 +301,5 @@ export {
   postRecipeReport,
   postReview,
   updateRecipeBadgeHandler,
+  postRecipe,
 };

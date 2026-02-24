@@ -34,6 +34,14 @@
   padding: var(--spacing-3) var(--spacing-4);
 }
 
+.inline {
+  width: 100%;
+}
+.inline input,
+.inline textarea {
+  padding: var(--spacing-1) var(--spacing-2);
+}
+
 /* ============================
     INPUT BASE
 ============================ */

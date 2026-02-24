@@ -19,6 +19,16 @@
   width: clamp(300px, 100%, 600px);
 }
 
+.inline {
+  width: 100%;
+  padding-bottom: 0;
+  gap: 0;
+}
+
+.inline .messageWrapper {
+  display: none;
+}
+
 .required {
   margin-left: var(--spacing-2);
   color: var(--color-error-500);

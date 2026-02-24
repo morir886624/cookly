@@ -10,6 +10,42 @@
   width: fit-content;
 }
 
+/* ============================
+      SIZE VARIANTS
+  ============================ */
+.small .formSelect,
+.small .dropdownMenu {
+  width: clamp(150px, 50vw, 250px);
+}
+.small .formSelect {
+  padding: var(--spacing-1) var(--spacing-2);
+  height: 36px;
+  font-size: var(--font-size-sm);
+}
+
+.medium .formSelect,
+.medium .dropdownMenu {
+  width: clamp(200px, 70vw, 400px);
+}
+
+.large .formSelect,
+.large .dropdownMenu {
+  width: clamp(300px, 100%, 600px);
+}
+
+.inline {
+  width: 100%;
+}
+.inline .formSelect,
+.inline .dropdownMenu {
+  width: 100%;
+}
+.inline .formSelect {
+  padding: var(--spacing-1) var(--spacing-2);
+  height: 36px;
+  font-size: var(--font-size-sm);
+}
+
 .formSelect {
   display: flex;
   align-items: center;

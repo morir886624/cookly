@@ -1,0 +1,121 @@
+.createRecipe {
+  display: grid;
+  padding: var(--spacing-5) var(--spacing-4) var(--spacing-3);
+
+}
+
+.createRecipe form {
+  display: flex;
+  margin: auto;
+  flex-direction: column;
+  align-items: center;
+  max-width: 640px;
+}
+
+.createRecipe form textarea {
+  resize: none;
+  field-sizing: content;
+  min-height: 80px;
+}
+
+/* 
+.hatsWrapper,
+.portionsWrapper {
+  align-self: flex-start;
+  padding-bottom: var(--spacing-3);
+} */
+
+
+/* ============================
+      INGREDIENT / STEP ROW
+  ============================ */
+.row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--spacing-2);
+  padding-bottom: var(--spacing-3);
+}
+
+.ingredientName {
+  flex: 2 1 141px;
+  min-width: 141px;
+}
+
+.ingredientQuantity {
+  flex: 1 1 70px;
+  min-width: 62px;
+}
+
+.ingredientUnit {
+  flex: 1 1 62px;
+  min-width: 62px;
+}
+
+.stepDescription {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* ============================
+      NAVIGATION BUTTONS
+  ============================ */
+.btnPrecedentSuivant {
+  display: grid;
+  grid-template-columns: fit-content(100%) 113px;
+  gap: var(--spacing-3);
+  margin-top: var(--spacing-6);
+}
+
+.buttonsContainer {
+  margin: auto;
+  margin-top: var(--spacing-5);
+}
+
+.buttonsContainer button {
+  justify-self: center;
+}
+
+.addButtonWrapper {
+  margin-top: var(--spacing-5);
+  margin-bottom: var(--spacing-8);
+}
+
+/* ============================
+      TAGS
+  ============================ */
+
+
+.tagsWrapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  max-width: 100%;
+  margin-bottom: var(--spacing-4);
+}
+
+/* ============================
+      LABELS
+  ============================ */
+.fieldLabel {
+  display: block;
+  margin-bottom: var(--spacing-2);
+}
+
+.fieldLabel .required {
+  margin-left: var(--spacing-2);
+  color: var(--color-error-500);
+  font-size: var(--font-size-lg);
+}
+
+/* Inline variant (ingredient rows) */
+.formLabel {
+  display: block;
+  margin-bottom: var(--spacing-1);
+  font-size: var(--font-size-sm);
+}
+
+.formLabel span {
+  color: var(--color-error-500);
+  margin-left: var(--spacing-1);
+}
