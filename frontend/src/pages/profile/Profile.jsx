@@ -1,11 +1,13 @@
 import Button from '@/components/atoms/button/Button';
 import styles from './Profile.module.css';
 import { useNavigate } from 'react-router-dom';
-import { ChartColumn, Settings, ShieldHalf, Triangle } from 'lucide-react';
+import { ChartColumn, Settings, ShieldHalf, Triangle, TriangleAlert } from 'lucide-react';
 import PortionsCounter from '@/components/atoms/portions-counter/PortionsCounter';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import useLoginStore from '@/stores/loginStore';
+import useNotificationsStore from '@/stores/notificationsStore';
+import { getMyRecipes, getReports } from '@/services/api';
 
 /**
  * User profile page - displays profile information, statistics, and preferences
@@ -30,22 +32,52 @@ import useLoginStore from '@/stores/loginStore';
  */
 const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
   const { user } = useLoginStore();
-  const [pendingReportsCount, setPendingReportsCount] = useState(1);
+  const [pendingReportsCount, setPendingReportsCount] = useState(0);
+  const [hiddenRecipesCount, setHiddenRecipesCount] = useState(0);
   const [usersDefaultServings, setUsersDefaultServings] = useState(defaultServings);
   const navigate = useNavigate();
   const { logoutUser } = useLoginStore();
-  const count = 2;
+  const { markAllRead } = useNotificationsStore();
   const isModerator = user?.role === 'moderator';
   const isAdmin = user?.role === 'admin';
+
   useEffect(() => {
-    if (isModerator) {
-      // TODO: Build fetchPendingReports() in recipeStore
-      // const count = await useRecipeStore.fetchPendingReports()
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setPendingReportsCount(count);
-      // fetchPendingReports();
-    }
-  });
+    const fetchPendingCount = async () => {
+      try {
+        const countUniqueTargets = (reports) => {
+          const uniqueRecipes = new Set(
+            reports.filter((r) => r.type === 'recipe').map((r) => r.recipeId)
+          );
+          const uniqueReviews = new Set(
+            reports.filter((r) => r.type === 'review').map((r) => r.reviews?.reviewId)
+          );
+          return uniqueRecipes.size + uniqueReviews.size;
+        };
+        if (isModerator) {
+          const data = await getReports({ status: 'pending' });
+          setPendingReportsCount(countUniqueTargets(data.reports));
+        } else if (isAdmin) {
+          const data = await getReports({ status: 'hidden' });
+          setPendingReportsCount(countUniqueTargets(data.reports));
+        }
+      } catch {
+        setPendingReportsCount(0);
+      }
+    };
+    if (isModerator || isAdmin) fetchPendingCount();
+  }, [isModerator, isAdmin]);
+
+  useEffect(() => {
+    const fetchHiddenRecipesCount = async () => {
+      const data = await getMyRecipes(user.userId, 'hidden');
+      setHiddenRecipesCount(data.recipes.length);
+    };
+    if (user) fetchHiddenRecipesCount();
+  }, [user]);
+
+  useEffect(() => {
+    if (user) markAllRead(user.userId);
+  }, [markAllRead, user]);
 
   const showBanner = (isModerator || isAdmin) && pendingReportsCount > 0;
 
@@ -54,38 +86,60 @@ const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
     toast.info('Vous êtes déconnectés.');
     navigate('/');
   };
+
   return (
     <div className={styles.profile}>
+      {hiddenRecipesCount > 0 && (
+        <section className={`${styles.banner} ${styles.userHiddenWarning}`}>
+          <div className={styles.heading}>
+            <TriangleAlert />
+            <span>Attention !</span>
+          </div>
+          <p>
+            {hiddenRecipesCount} de vos recettes{' '}
+            {hiddenRecipesCount > 1 ? 'ont été masquées' : 'a été masquée'}. Veuillez vérifier la
+            raison et corriger.
+          </p>
+          <div className={styles.buttonWrapper}>
+            <Button variant="secondary" onClick={() => navigate('/my-recipes#hidden')}>
+              Voir
+            </Button>
+          </div>
+        </section>
+      )}
       {showBanner && (
-        <section className={styles.moderationAlert}>
+        <section className={`${styles.banner} ${styles.gestion}`}>
           {isModerator ? (
             <>
               <div className={styles.heading}>
                 <ShieldHalf />
                 <span>Modération</span>
               </div>
-              <p>{pendingReportsCount} signalements en attente</p>
+              <p>
+                {pendingReportsCount} {pendingReportsCount > 1 ? 'contenus' : 'contenu'}{' '}
+                {pendingReportsCount > 1 ? 'signalés' : 'signalé'} en attente
+              </p>
               <div className={styles.buttonWrapper}>
                 <Button variant="secondary" onClick={() => navigate('/moderation')}>
                   Voir
                 </Button>
               </div>
             </>
-          ) : isAdmin ? (
+          ) : (
             <>
               <div className={styles.heading}>
                 <Settings />
                 <span>Administration</span>
               </div>
-              <p>{pendingReportsCount} actions en attente</p>
+              <p>
+                {pendingReportsCount} {pendingReportsCount > 1 ? 'actions' : 'action'} en attente.
+              </p>
               <div className={styles.buttonWrapper}>
                 <Button variant="secondary" onClick={() => navigate('/administration')}>
                   Voir
                 </Button>
               </div>
             </>
-          ) : (
-            ''
           )}
         </section>
       )}
@@ -158,7 +212,14 @@ const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
         <Button variant="secondary" onClick={() => navigate('/favorites')}>
           Mes favoris
         </Button>
-        <Button variant="secondary"> Modération</Button>
+        {(isModerator || isAdmin) && (
+          <Button
+            variant="secondary"
+            onClick={() => (isModerator ? navigate('/moderation') : navigate('/administration'))}
+          >
+            {isModerator ? 'Modération' : 'Administration'}
+          </Button>
+        )}
       </div>
       <div className={styles.logoutWrapper}>
         <Button variant="logout" type="button" onClick={handleLogout}>

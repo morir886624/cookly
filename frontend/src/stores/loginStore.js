@@ -5,6 +5,7 @@ import { devtools, persist } from 'zustand/middleware';
 import { getMe, loginUser } from '../services/api';
 import { useFavoriteStore } from './favoriteStore';
 import { useRecipeStore } from './recipeStore';
+import useNotificationsStore from './notificationsStore';
 
 const useLoginStore = create(
   persist(
@@ -70,6 +71,7 @@ const useLoginStore = create(
         // Reset the favorite store
         useFavoriteStore.getState().resetFavorites();
         useRecipeStore.getState().clearPortions();
+        useNotificationsStore.getState().resetNotifications();
       },
 
       clearErrors: () => {

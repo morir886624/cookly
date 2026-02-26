@@ -4,7 +4,7 @@ import Filter from '@/components/molecules/filter/Filter';
 import { useRecipeStore, useMyRecipesStore } from '@/stores/recipeStore';
 import useLoginStore from '@/stores/loginStore';
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { RECIPE_ACTIONS } from '../../utils/actionsConfig';
 import useRecipeActions from '@/hooks/useRecipeActions';
 import { getStatusString } from '@/utils/statusMapping';
@@ -59,6 +59,21 @@ const MyRecipes = () => {
     setCloseSignal((prev) => prev + 1);
   };
 
+  // Scroll down to "Masquée section when coming from profile)"
+  const location = useLocation();
+
+  useEffect(() => {
+    if (location.hash) {
+      const el = document.querySelector(location.hash);
+
+      if (el) {
+        const offset = 200;
+        const top = el.getBoundingClientRect().top + window.scrollY - offset;
+        window.scrollTo({ top, behavior: 'smooth' });
+      }
+    }
+  }, [location.hash, loading]);
+
   if (loading) {
     return <div className={styles.loading}>Chargement de vos recettes...</div>;
   }
@@ -96,15 +111,16 @@ const MyRecipes = () => {
           handleDetailsClose={handleDetailsClose}
           getRecipeActions={getRecipeActions}
         />
-
-        <RecipeSection
-          title="Masquées"
-          recipes={hiddenRecipes}
-          handleRecipeAction={handleRecipeAction}
-          closeSignal={closeSignal}
-          handleDetailsClose={handleDetailsClose}
-          getRecipeActions={getRecipeActions}
-        />
+        <div id="hidden">
+          <RecipeSection
+            title="Masquées"
+            recipes={hiddenRecipes}
+            handleRecipeAction={handleRecipeAction}
+            closeSignal={closeSignal}
+            handleDetailsClose={handleDetailsClose}
+            getRecipeActions={getRecipeActions}
+          />
+        </div>
 
         <RecipeSection
           title="Brouillons"

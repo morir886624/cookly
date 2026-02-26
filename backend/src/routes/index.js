@@ -7,6 +7,7 @@ import reviewsRouter from './reviews.routes.js';
 import tagsRouter from './tags.routes.js';
 import ingredientsRouter from './ingredients.routes.js';
 import shoppingListsRouter from './shopping-lists.routes.js';
+import reportsRouter from './reports.routes.js';
 
 const router = Router();
 
@@ -18,6 +19,7 @@ router.use('/reviews', reviewsRouter);
 router.use('/tags', tagsRouter);
 router.use('/ingredients', ingredientsRouter);
 router.use('/shopping-lists', shoppingListsRouter);
+router.use('/reports', reportsRouter);
 
 // import { sendResetPasswordEmail } from '../services/mail.service.js';
 

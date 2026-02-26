@@ -53,6 +53,9 @@ CREATE TABLE Users(
    marked_for_deletion_at TIMESTAMP,
    anonymized BOOLEAN DEFAULT FALSE,
    role_id INTEGER NOT NULL,
+   email_verified BOOLEAN DEFAULT FALSE,
+   email_verify_token VARCHAR(255),
+   email_verify_expires TIMESTAMP,
    PRIMARY KEY(user_id),
    UNIQUE(pseudonyme),
    UNIQUE(email),
@@ -66,7 +69,8 @@ CREATE TABLE Shopping_lists(
    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
    user_id INTEGER NOT NULL,
    PRIMARY KEY(list_id),
-   FOREIGN KEY(user_id) REFERENCES Users(user_id)
+   FOREIGN KEY(user_id) REFERENCES Users(user_id),
+   UNIQUE(user_id, name)
 );
 
 CREATE TABLE User_preferences(
@@ -93,6 +97,9 @@ CREATE TABLE Recipes(
    photo_url TEXT,
    is_official BOOLEAN DEFAULT FALSE,
    is_sponsored BOOLEAN DEFAULT FALSE,
+   average_quality NUMERIC(3,2),
+   average_difficulty NUMERIC(3,2),
+   review_count INTEGER DEFAULT 0,
    parent_recipe_id INTEGER,
    user_id INTEGER NOT NULL, -- Utilisateur auteur de la recette (FK → Users)
    status_id INTEGER NOT NULL,
@@ -163,20 +170,32 @@ CREATE TABLE Recipe_reports(
    recipe_id INTEGER,
    user_id INTEGER,
    reason TEXT NOT NULL,
+   details TEXT,
+   status VARCHAR(20) DEFAULT 'pending',
+   treated_by INTEGER,
+   treated_at TIMESTAMP,
+   resolution VARCHAR(20),
    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
    PRIMARY KEY(recipe_id, user_id),
    FOREIGN KEY(recipe_id) REFERENCES Recipes(recipe_id),
-   FOREIGN KEY(user_id) REFERENCES Users(user_id)
+   FOREIGN KEY(user_id) REFERENCES Users(user_id),
+   FOREIGN KEY(treated_by) REFERENCES Users(user_id)
 );
 
-CREATE TABLE Review_reports(
+CREATE TABLE Comment_reports(
    reviews_id INTEGER,
    user_id INTEGER,
    reason TEXT NOT NULL,
+   details TEXT NULL,
+   status VARCHAR(20) DEFAULT 'pending',
+   treated_by INTEGER,
+   treated_at TIMESTAMP,
+   resolution VARCHAR(20),
    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
    PRIMARY KEY(reviews_id, user_id),
    FOREIGN KEY(reviews_id) REFERENCES Reviews(reviews_id),
-   FOREIGN KEY(user_id) REFERENCES Users(user_id)
+   FOREIGN KEY(user_id) REFERENCES Users(user_id),
+   FOREIGN KEY(treated_by) REFERENCES Users(user_id)
 );
 
 CREATE TABLE User_favorites(
@@ -196,7 +215,26 @@ CREATE TABLE Shopping_lists_recipes(
    FOREIGN KEY(recipe_id) REFERENCES Recipes(recipe_id),
    FOREIGN KEY(list_id) REFERENCES Shopping_lists(list_id)
 );
+
+CREATE TABLE Active_shopping_lists(
+   user_id INTEGER NOT NULL,
+   data JSONB NOT NULL,
+   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+   PRIMARY KEY(user_id),
+   FOREIGN KEY(user_id) REFERENCES Users(user_id)
+);
+
+CREATE TABLE Notifications(
+   notification_id SERIAL,
+   user_id INTEGER NOT NULL,
+   type VARCHAR(50) NOT NULL,
+   message TEXT NOT NULL,
+   target_type VARCHAR(20) NOT NULL,
+   target_id INTEGER NOT NULL,
+   read_at TIMESTAMP,
+   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+   PRIMARY KEY(notification_id),
+   FOREIGN KEY(user_id) REFERENCES Users(user_id)
+);
+
 ```
-
-
-

@@ -15,19 +15,30 @@
   margin-bottom: var(--spacing-4);
 }
 
-.moderationAlert {
+.banner {
   width: 100%;
   max-width: clamp(320px, 100%, 600px);
   padding: var(--spacing-4) var(--spacing-3);
   margin-bottom: var(--spacing-8);
-  background-color: var(--color-warning-100);
-  border: 1px solid var(--color-warning-500);
+
   display: flex;
   flex-direction: column;
   box-shadow: var(--shadow-card);
   border-radius: var(--radius-sm);
-  color: var(--color-warning-500);
   gap: var(--spacing-2);
+}
+
+.gestion {
+  background-color: var(--color-warning-100);
+  border: 1px solid var(--color-warning-500);
+  color: var(--color-warning-500);
+
+}
+
+.userHiddenWarning {
+  background-color: var(--color-error-100);
+  border: 1px solid var(--color-error-500);
+  color: var(--color-error-500);
 }
 
 .heading {

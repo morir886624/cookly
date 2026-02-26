@@ -9,7 +9,6 @@ import {
   TriangleAlert,
   MoveUp,
   MoveDown,
-  UserCheck,
   Undo2,
   Check,
   X,
@@ -42,4 +41,7 @@ export const ACTION_ICONS = {
   'Annuler la suppression du compte': { icon: Undo2 },
   Monter: { icon: ArrowUp },
   Descendre: { icon: ArrowDown },
+  'Annuler le signalement': { icon: X, color: 'var(--color-error-500)' },
+  Refuser: { icon: Ban, color: 'var(--color-error-500)' },
+  Rejeter: { icon: Ban, color: 'var(--color-error-500)' },
 };

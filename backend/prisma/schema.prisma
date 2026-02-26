@@ -15,15 +15,21 @@ model categories {
 }
 
 model comment_reports {
-  reviews_id Int
-  user_id    Int
-  reason     String
-  details    String?
-  created_at DateTime? @default(now()) @db.Timestamp(6)
-  reviews    reviews   @relation(fields: [reviews_id], references: [reviews_id], onDelete: NoAction, onUpdate: NoAction)
-  users      users     @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+  report_id       Int       @id @default(autoincrement())
+  reviews_id      Int
+  user_id         Int
+  reason          String
+  details         String?
+  status          String?   @default("pending") @db.VarChar(20)
+  treated_by      Int?
+  treated_at      DateTime? @db.Timestamp(6)
+  resolution      String?   @db.VarChar(20)
+  treated_by_user users?    @relation("comment_report_treated_by", fields: [treated_by], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+  created_at      DateTime? @default(now()) @db.Timestamp(6)
+  reviews         reviews   @relation(fields: [reviews_id], references: [reviews_id], onDelete: NoAction, onUpdate: NoAction)
+  users           users     @relation("comment_report_reporter", fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
 
-  @@id([reviews_id, user_id])
+  @@unique([reviews_id, user_id])
 }
 
 model ingredient_units {
@@ -58,15 +64,21 @@ model recipe_ingredients {
 }
 
 model recipe_reports {
-  recipe_id  Int
-  user_id    Int
-  reason     String
-  details    String?
-  created_at DateTime? @default(now()) @db.Timestamp(6)
-  recipes    recipes   @relation(fields: [recipe_id], references: [recipe_id], onDelete: NoAction, onUpdate: NoAction)
-  users      users     @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+  report_id       Int       @id @default(autoincrement())
+  recipe_id       Int
+  user_id         Int
+  reason          String
+  details         String?
+  status          String?   @default("pending") @db.VarChar(20)
+  treated_by      Int?
+  treated_at      DateTime? @db.Timestamp(6)
+  resolution      String?   @db.VarChar(20)
+  treated_by_user users?    @relation("recipe_report_treated_by", fields: [treated_by], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+  created_at      DateTime? @default(now()) @db.Timestamp(6)
+  recipes         recipes   @relation(fields: [recipe_id], references: [recipe_id], onDelete: NoAction, onUpdate: NoAction)
+  users           users     @relation("recipe_report_reporter", fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
 
-  @@id([recipe_id, user_id])
+  @@unique([recipe_id, user_id])
 }
 
 model recipe_tags {
@@ -210,33 +222,36 @@ model user_preferences {
 }
 
 model users {
-  user_id                Int                    @id @default(autoincrement())
-  name                   String                 @db.VarChar(50)
-  surname                String                 @db.VarChar(50)
-  pseudonyme             String                 @unique @db.VarChar(50)
-  email                  String                 @unique @db.VarChar(50)
-  password_hash          String                 @db.VarChar(255)
-  is_active              Boolean?               @default(true)
-  created_at             DateTime?              @default(now()) @db.Timestamp(6)
-  updated_at             DateTime?              @default(now()) @db.Timestamp(6)
-  banned_at              DateTime?              @db.Timestamp(6)
-  ban_until              DateTime?              @db.Timestamp(6)
-  ban_reason             String?
-  marked_for_deletion_at DateTime?              @db.Timestamp(6)
-  anonymized             Boolean?               @default(false)
-  role_id                Int
-  email_verified         Boolean?               @default(false)
-  email_verify_token     String?                @db.VarChar(255)
-  email_verify_expires   DateTime?              @db.Timestamp(6)
-  active_shopping_lists  active_shopping_lists?
-  comment_reports        comment_reports[]
-  recipe_reports         recipe_reports[]
-  recipes                recipes[]
-  reviews                reviews[]
-  shopping_lists         shopping_lists[]
-  user_favorites         user_favorites[]
-  user_preferences       user_preferences?
-  roles                  roles                  @relation(fields: [role_id], references: [role_id], onDelete: NoAction, onUpdate: NoAction)
+  user_id                 Int                    @id @default(autoincrement())
+  name                    String                 @db.VarChar(50)
+  surname                 String                 @db.VarChar(50)
+  pseudonyme              String                 @unique @db.VarChar(50)
+  email                   String                 @unique @db.VarChar(50)
+  password_hash           String                 @db.VarChar(255)
+  is_active               Boolean?               @default(true)
+  created_at              DateTime?              @default(now()) @db.Timestamp(6)
+  updated_at              DateTime?              @default(now()) @db.Timestamp(6)
+  banned_at               DateTime?              @db.Timestamp(6)
+  ban_until               DateTime?              @db.Timestamp(6)
+  ban_reason              String?
+  marked_for_deletion_at  DateTime?              @db.Timestamp(6)
+  anonymized              Boolean?               @default(false)
+  role_id                 Int
+  email_verified          Boolean?               @default(false)
+  email_verify_token      String?                @db.VarChar(255)
+  email_verify_expires    DateTime?              @db.Timestamp(6)
+  active_shopping_lists   active_shopping_lists?
+  comment_reports         comment_reports[]      @relation("comment_report_reporter")
+  recipe_reports          recipe_reports[]       @relation("recipe_report_reporter")
+  recipes                 recipes[]
+  reviews                 reviews[]
+  shopping_lists          shopping_lists[]
+  user_favorites          user_favorites[]
+  user_preferences        user_preferences?
+  roles                   roles                  @relation(fields: [role_id], references: [role_id], onDelete: NoAction, onUpdate: NoAction)
+  notifications           notifications[]
+  recipe_reports_treated  recipe_reports[]       @relation("recipe_report_treated_by")
+  comment_reports_treated comment_reports[]      @relation("comment_report_treated_by")
 }
 
 model active_shopping_lists {
@@ -244,4 +259,16 @@ model active_shopping_lists {
   data       Json
   updated_at DateTime? @default(now()) @db.Timestamp(6)
   users      users     @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model notifications {
+  notification_id Int       @id @default(autoincrement())
+  user_id         Int
+  type            String    @db.VarChar(50)
+  message         String
+  target_type     String    @db.VarChar(20)
+  target_id       Int
+  read_at         DateTime? @db.Timestamp(6)
+  created_at      DateTime? @default(now()) @db.Timestamp(6)
+  users           users     @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
 }

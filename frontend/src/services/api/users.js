@@ -224,8 +224,8 @@ export const getMyRecipes = async (userId, status) => {
     return data;
   } catch (error) {
     if (!error.isAuthError && !error.status) {
-      toast.error(error.message || 'Erreur lors de la récupération des recettes');
+      if (import.meta.env.DEV) console.error('getMyRecipes error:', error);
     }
-    throw error;
+    return { recipes: [], total: 0 };
   }
 };

@@ -20,7 +20,6 @@ import { register } from '@/services/api';
  */
 const LoginPage = () => {
   const { login, error, isAuthenticated, loading, clearErrors } = useLoginStore();
-
   const navigate = useNavigate();
 
   const loginSchema = {
@@ -40,7 +39,22 @@ const LoginPage = () => {
       toast.info('Connexion réussie');
       navigate('/');
     }
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('sessionExpired')) {
+      toast.error('Votre session a expiré, veuillez vous reconnecter');
+      window.history.replaceState({}, '', '/login');
+    }
   }, [isAuthenticated, navigate]);
+
+  // Triggers toast when redirected from apiClient and cleans URL
+  // (Removes params)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('sessionExpired')) {
+      toast.error('Votre session a expiré, veuillez vous reconnecter');
+      window.history.replaceState({}, '', '/login');
+    }
+  }, []);
 
   // Error management from store
   useEffect(() => {

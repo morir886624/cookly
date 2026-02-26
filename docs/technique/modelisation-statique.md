@@ -12,7 +12,7 @@ footer: Modélisation statique - Projet CDA - Page ${pageNo} / ${totalPages}
 ---
 
 **Date de création :** 11/01/2026 - V. KOCHER
-**Date de modification :** 05/02/2026 - T. KARCHER
+**Date de modification :** 22/02/2026 - T. KARCHER
 **Matière :** Documentation
 
 ---
@@ -82,28 +82,29 @@ Ce document regroupe les documents concernant la modélisation statique. C'est �
 
 #### 2.2.1 Users
 
-| Attribut                | Type         | Contraintes               | Description                                          |
-| ----------------------- | ------------ | ------------------------- | ---------------------------------------------------- |
-| user_id                 | SERIAL       | PRIMARY KEY               | Identifiant unique                                   |
-| name                    | VARCHAR(50)  | NOT NULL                  | Nom                                                  |
-| surname                 | VARCHAR(50)  | NOT NULL                  | Prénom                                               |
-| pseudonyme              | VARCHAR(50)  | NOT NULL, UNIQUE          | Pseudonyme                                           |
-| email                   | VARCHAR(50)  | NOT NULL, UNIQUE          | Email                                                |
-| password_hash           | VARCHAR(255) | NOT NULL                  | Hash du mot de passe                                 |
-| is_active               | BOOLEAN      | DEFAULT TRUE              | Compte actif (suspension/déactivation utilisateur)  |
-| created_at              | TIMESTAMP    | DEFAULT CURRENT_TIMESTAMP | Date de création                                     |
-| updated_at              | TIMESTAMP    | DEFAULT CURRENT_TIMESTAMP | Date de modification                                 |
-| banned_at               | TIMESTAMP    | NULL                      | Date du bannissement (admin uniquement)              |
-| ban_until               | TIMESTAMP    | NULL                      | Date d'expiration du ban (NULL = permanent)          |
-| ban_reason              | TEXT         | NULL                      | Motif du bannissement                                |
-| marked_for_deletion_at  | TIMESTAMP    | NULL                      | Date de marque pour suppression (RGPD, 30 jours)    |
-| anonymized              | BOOLEAN      | DEFAULT FALSE             | Données anonymisées (pseudonyme → "Utilisateur supprimé") |
-| email_verified          | BOOLEAN      | DEFAULT FALSE             | Email vérifié via lien de confirmation               |
-| email_verify_token      | VARCHAR(255) | NULL                      | Token temporaire pour vérification d'email           |
-| email_verify_expires    | TIMESTAMP    | NULL                      | Expiration du token de vérification                  |
-| role_id                 | INTEGER      | NOT NULL, FK → Roles      | Rôle de l'utilisateur                                |
+| Attribut               | Type         | Contraintes               | Description                                               |
+| ---------------------- | ------------ | ------------------------- | --------------------------------------------------------- |
+| user_id                | SERIAL       | PRIMARY KEY               | Identifiant unique                                        |
+| name                   | VARCHAR(50)  | NOT NULL                  | Nom                                                       |
+| surname                | VARCHAR(50)  | NOT NULL                  | Prénom                                                    |
+| pseudonyme             | VARCHAR(50)  | NOT NULL, UNIQUE          | Pseudonyme                                                |
+| email                  | VARCHAR(50)  | NOT NULL, UNIQUE          | Email                                                     |
+| password_hash          | VARCHAR(255) | NOT NULL                  | Hash du mot de passe                                      |
+| is_active              | BOOLEAN      | DEFAULT TRUE              | Compte actif (suspension/déactivation utilisateur)        |
+| created_at             | TIMESTAMP    | DEFAULT CURRENT_TIMESTAMP | Date de création                                          |
+| updated_at             | TIMESTAMP    | DEFAULT CURRENT_TIMESTAMP | Date de modification                                      |
+| banned_at              | TIMESTAMP    | NULL                      | Date du bannissement (admin uniquement)                   |
+| ban_until              | TIMESTAMP    | NULL                      | Date d'expiration du ban (NULL = permanent)               |
+| ban_reason             | TEXT         | NULL                      | Motif du bannissement                                     |
+| marked_for_deletion_at | TIMESTAMP    | NULL                      | Date de marque pour suppression (RGPD, 30 jours)          |
+| anonymized             | BOOLEAN      | DEFAULT FALSE             | Données anonymisées (pseudonyme → "Utilisateur supprimé") |
+| email_verified         | BOOLEAN      | DEFAULT FALSE             | Email vérifié via lien de confirmation                    |
+| email_verify_token     | VARCHAR(255) | NULL                      | Token temporaire pour vérification d'email                |
+| email_verify_expires   | TIMESTAMP    | NULL                      | Expiration du token de vérification                       |
+| role_id                | INTEGER      | NOT NULL, FK → Roles      | Rôle de l'utilisateur                                     |
 
 **Notes :**
+
 - `is_active` : Utilisé pour la déactivation volontaire par l'utilisateur (pause de compte). Les admins n'utilisent pas ce champ, ils utilisent les champs de ban.
 - `banned_at` : Date du bannissement par un admin. Combinée avec `ban_until` pour déterminer si l'utilisateur est actuellement banni.
 - `ban_until` : NULL = bannissement permanent, une date = bannissement temporaire (rétablissement automatique possible après expiration).
@@ -219,23 +220,31 @@ Ce document regroupe les documents concernant la modélisation statique. C'est �
 
 #### 2.5.2 Recipe_reports
 
-| Attribut   | Type      | Contraintes               | Description                    |
-| ---------- | --------- | ------------------------- | ------------------------------ |
-| recipe_id  | INTEGER   | PRIMARY KEY, FK → Recipes | Recette signalée               |
-| user_id    | INTEGER   | PRIMARY KEY, FK → Users   | Auteur du signalement          |
-| reason     | TEXT      | NOT NULL                  | Motif du signalement           |
-| details    | TEXT      |                           | Détails supplémentaires (optionnel) |
-| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date du signalement            |
+| Attribut   | Type        | Contraintes               | Description                                             |
+| ---------- | ----------- | ------------------------- | ------------------------------------------------------- |
+| recipe_id  | INTEGER     | PRIMARY KEY, FK → Recipes | Recette signalée                                        |
+| user_id    | INTEGER     | PRIMARY KEY, FK → Users   | Auteur du signalement                                   |
+| reason     | TEXT        | NOT NULL                  | Motif du signalement                                    |
+| details    | TEXT        |                           | Détails supplémentaires (optionnel)                     |
+| status     | VARCHAR(20) | DEFAULT 'pending'         | Statut (pending, hidden, dismissed, resolved)           |
+| treated_by | INTEGER     | FK → Users, NULL          | Modérateur/admin ayant traité                           |
+| treated_at | TIMESTAMP   | NULL                      | Date de traitement                                      |
+| resolution | VARCHAR(20) | NULL                      | Action effectuée (hidden, restored, deleted, dismissed) |
+| created_at | TIMESTAMP   | DEFAULT CURRENT_TIMESTAMP | Date du signalement                                     |
 
-#### 2.5.3 Review_reports
+#### 2.5.3 Comment_reports
 
-| Attribut   | Type      | Contraintes               | Description                    |
-| ---------- | --------- | ------------------------- | ------------------------------ |
-| reviews_id | INTEGER   | PRIMARY KEY, FK → Reviews | Commentaire signalé            |
-| user_id    | INTEGER   | PRIMARY KEY, FK → Users   | Auteur du signalement          |
-| reason     | TEXT      | NOT NULL                  | Motif du signalement           |
-| details    | TEXT      |                           | Détails supplémentaires (optionnel) |
-| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date du signalement            |
+| Attribut   | Type        | Contraintes               | Description                                             |
+| ---------- | ----------- | ------------------------- | ------------------------------------------------------- |
+| reviews_id | INTEGER     | PRIMARY KEY, FK → Reviews | Commentaire signalé                                     |
+| user_id    | INTEGER     | PRIMARY KEY, FK → Users   | Auteur du signalement                                   |
+| reason     | TEXT        | NOT NULL                  | Motif du signalement                                    |
+| details    | TEXT        |                           | Détails supplémentaires (optionnel)                     |
+| status     | VARCHAR(20) | DEFAULT 'pending'         | Statut (pending, hidden, dismissed, resolved)           |
+| treated_by | INTEGER     | FK → Users, NULL          | Modérateur/admin ayant traité                           |
+| treated_at | TIMESTAMP   | NULL                      | Date de traitement                                      |
+| resolution | VARCHAR(20) | NULL                      | Action effectuée (hidden, restored, deleted, dismissed) |
+| created_at | TIMESTAMP   | DEFAULT CURRENT_TIMESTAMP | Date du signalement                                     |
 
 <div style="page-break-after:always"></div>
 
@@ -270,6 +279,8 @@ Ce document regroupe les documents concernant la modélisation statique. C'est �
 | updated_at | TIMESTAMP    | DEFAULT CURRENT_TIMESTAMP | Date de modification     |
 | user_id    | INTEGER      | NOT NULL, FK → Users      | Propriétaire de la liste |
 
+**Contrainte :** UNIQUE(user_id, name)
+
 #### 2.7.2 Shopping_lists_recipes
 
 | Attribut  | Type    | Contraintes                      | Description        |
@@ -277,6 +288,29 @@ Ce document regroupe les documents concernant la modélisation statique. C'est �
 | recipe_id | INTEGER | PRIMARY KEY, FK → Recipes        | Recette            |
 | list_id   | INTEGER | PRIMARY KEY, FK → Shopping_lists | Liste de courses   |
 | servings  | INTEGER | NOT NULL, DEFAULT 4              | Nombre de portions |
+
+#### 2.7.3 Active_shopping_lists
+
+| Attribut   | Type      | Contraintes               | Description             |
+| ---------- | --------- | ------------------------- | ----------------------- |
+| user_id    | INTEGER   | PRIMARY KEY, FK → Users   | Identifiant utilisateur |
+| data       | JSONB     | NOT NULL                  | Liste de courses        |
+| updated_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date de modification    |
+
+### 2.8 Notifications
+
+#### 2.8.1 Notifications
+
+| Attribut        | Type        | Contraintes               | Description                               |
+| --------------- | ----------- | ------------------------- | ----------------------------------------- |
+| notification_id | SERIAL      | PRIMARY KEY               | Identifiant unique                        |
+| user_id         | INTEGER     | NOT NULL, FK → Users      | Destinataire de la notification           |
+| type            | VARCHAR(50) | NOT NULL                  | Type (recipe_hidden, review_hidden, etc.) |
+| message         | TEXT        | NOT NULL                  | Message affiché à l'utilisateur           |
+| target_type     | VARCHAR(20) | NOT NULL                  | Type de ressource (recipe, review)        |
+| target_id       | INTEGER     | NOT NULL                  | ID de la ressource concernée              |
+| read_at         | TIMESTAMP   | NULL                      | Date de lecture (NULL = non lu)           |
+| created_at      | TIMESTAMP   | DEFAULT CURRENT_TIMESTAMP | Date de création                          |
 
 ## 3. Modèle entité-associations
 

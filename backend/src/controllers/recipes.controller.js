@@ -130,7 +130,6 @@ const getReviewsByRecipeId = async (req, res) => {
  */
 const postRecipeReport = async (req, res) => {
   const recipeId = Number(req.params.id);
-  const userId = req.user.user_id;
   const { reason, details, authorId } = req.body;
 
   if (!Number.isFinite(recipeId) || recipeId <= 0) {
@@ -145,7 +144,7 @@ const postRecipeReport = async (req, res) => {
     throw new ValidationError("L'ID de l'auteur du commentaire est requis");
   }
 
-  const result = await submitRecipeReport(recipeId, userId, reason, details, authorId);
+  const result = await submitRecipeReport(recipeId, req.user, reason, details, authorId);
 
   res.status(201).json(result);
 };

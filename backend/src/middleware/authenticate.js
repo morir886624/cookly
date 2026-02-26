@@ -59,4 +59,15 @@ const requireAdmin = (req, res, next) => {
   next();
 };
 
-export { authenticate, requireAdmin };
+/**
+ * Middleware to require moderator role
+ * Must be used AFTER authenticate middleware
+ */
+const requireModerator = (req, res, next) => {
+  if (req.user?.role !== 'moderator' && req.user.role !== 'admin') {
+    throw new ForbiddenError('Accès réservé aux modérateurs');
+  }
+  next();
+};
+
+export { authenticate, requireAdmin, requireModerator };

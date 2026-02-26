@@ -6,8 +6,9 @@ export const RECIPE_ACTIONS = {
 };
 
 export const MODERATOR_ACTIONS = {
-  review: ['Masquer', 'Signaler'],
-  recipe: ['Masquer', 'Corriger', 'Signaler'],
+  recipe: ['Voir la recette', 'Masquer', 'Rejeter'],
+  review: ['Voir le commentaire', 'Masquer', 'Rejeter'],
+  myPending: ['Voir la recette', 'Annuler le signalement'],
 };
 
 export const ADMIN_ACTIONS = {

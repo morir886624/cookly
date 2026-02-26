@@ -755,7 +755,7 @@ VALUES
     2,
     'Un bon couscous avec les saveurs du Maghreb, servi avec une semoule moelleuse et accompagnements traditionnels.',
     2,
-    4,
+    3,
     FALSE,
     'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=800'
   );
@@ -1245,6 +1245,48 @@ VALUES
   (3, 5, 2);
 
 -- Chili 2 portions
+
+  -- ============================================================================
+  -- SIGNALEMENTS DE TEST
+  -- ============================================================================
+
+  -- 3 pending recipe reports on Recipe 6 (Couscous - user 2's recipe)
+  -- Different users, different reasons → tests grouping + motifs
+  INSERT INTO
+    Recipe_reports (recipe_id, user_id, reason, details)
+  VALUES
+    (6, 3, 'Contenu inapproprié', 'La photo ne correspond pas du tout à la recette'),
+    (6, 4, 'Contenu inapproprié', NULL),
+    (6, 5, 'Désinformation', 'Ce n''est pas un vrai couscous traditionnel');
+
+  -- 2 hidden recipe reports on Recipe 7 (Curry pois chiches - user 3's recipe)
+  -- Treated by modo (user 2) → tests "Mes signalements > En attente"
+  INSERT INTO
+    Recipe_reports (recipe_id, user_id, reason, details, status, treated_by, treated_at, resolution)
+  VALUES
+    (7, 4, 'Spam ou publicité', 'Liens suspects dans la description', 'hidden', 2, CURRENT_TIMESTAMP,
+  'hidden'),
+    (7, 5, 'Contenu inapproprié', NULL, 'hidden', 2, CURRENT_TIMESTAMP, 'hidden');
+
+  -- Update Recipe 7 status to hidden (modo action consequence)
+  UPDATE Recipes SET status_id = 4 WHERE recipe_id = 7;
+
+  -- 1 dismissed report on Recipe 1 (Dhal - admin's recipe)
+  -- Tests "Mes signalements > Traités"
+  INSERT INTO
+    Recipe_reports (recipe_id, user_id, reason, details, status, treated_by, treated_at, resolution)
+  VALUES
+    (1, 4, 'Autre', 'Je ne suis pas sûr des proportions d''épices', 'dismissed', 2, CURRENT_TIMESTAMP,
+  'dismissed');
+
+  -- 1 pending comment report on Review 1 (user 2's review of Recipe 1)
+  -- Tests comment reports section
+  INSERT INTO
+    Comment_reports (reviews_id, user_id, reason, details)
+  VALUES
+    (1, 5, 'Harcèlement ou intimidation', 'Ton condescendant envers les débutants');
+
+
 -- ============================================================================
 -- FIN DU FICHIER
 -- ============================================================================

@@ -27,7 +27,7 @@ const submitReport = async (type, targetId, report, authorId) => {
       body: JSON.stringify(payload),
     });
 
-    toast.success('Signalement envoyé avec succès');
+    toast.success(data.message || 'Signalement envoyé avec succès');
     return data;
   } catch (error) {
     // Auth errors: apiClient already showed toast, don't duplicate
@@ -39,4 +39,71 @@ const submitReport = async (type, targetId, report, authorId) => {
   }
 };
 
-export { submitReport };
+const getReports = async ({ type, status, reporter } = {}) => {
+  try {
+    const params = new URLSearchParams();
+    if (type) params.append('type', type);
+    if (status) params.append('status', status);
+    if (reporter) params.append('reporter', reporter);
+
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const data = await fetchWithAuth(`${API_URL}/reports${query}`);
+
+    return data;
+  } catch (error) {
+    if (!error.isAuthError) {
+      if (import.meta.env.DEV) console.error('getReports error:', error);
+    }
+    // Rehtrow for UI feedback
+    throw error;
+  }
+};
+
+const getReportById = async (reportId, type) => {
+  try {
+    const data = await fetchWithAuth(`${API_URL}/reports/${reportId}?type=${type}`);
+    return data;
+  } catch (error) {
+    if (!error.isAuthError) {
+      if (import.meta.env.DEV) console.error('getReportById error:', error);
+    }
+    // Rehtrow for UI feedback
+    throw error;
+  }
+};
+
+const validateReport = async (reportId, type, action, { silencedToasts = false } = {}) => {
+  try {
+    const data = await fetchWithAuth(`${API_URL}/reports/${reportId}/validate?type=${type}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ action }),
+    });
+    if (!silencedToasts) toast.success('Signalement traité');
+    return data;
+  } catch (error) {
+    if (!error.isAuthError) {
+      if (import.meta.env.DEV) console.error('validateReport error:', error);
+    }
+    if (!silencedToasts) toast.error(error.message || 'Erreur lors du traitement');
+    return null;
+  }
+};
+
+const resolveReport = async (reportId, type, action) => {
+  try {
+    const data = await fetchWithAuth(`${API_URL}/reports/${reportId}/resolve?type=${type}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ action }),
+    });
+    toast.success('Signalement résolu');
+    return data;
+  } catch (error) {
+    if (!error.isAuthError) {
+      if (import.meta.env.DEV) console.error('resolveReport error:', error);
+    }
+    toast.error(error.message || 'Erreur lors de la résolution');
+    return null;
+  }
+};
+
+export { submitReport, getReports, getReportById, validateReport, resolveReport };

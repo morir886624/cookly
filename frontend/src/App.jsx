@@ -21,6 +21,7 @@ import IngredientsTagsManagement from './pages/ingredients-tags-management/Ingre
 import RecipeCreate from './pages/recipe-create/RecipeCreate';
 import MentionsLegales from './pages/mentions-legales/MentionsLegales';
 import Rgpd from './pages/rgpd/Rgpd';
+import Moderation from './pages/moderation/Moderation';
 
 /**
  *Application starting point
@@ -89,6 +90,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <MyFavorites />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/moderation"
+            element={
+              <ProtectedRoute>
+                <Moderation />
               </ProtectedRoute>
             }
           />

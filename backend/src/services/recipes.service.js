@@ -12,6 +12,9 @@ import {
 import { findUserReviewForRecipe, createReview } from '../repositories/reviews.repository.js';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../utils/errors.js';
 import { getAuthorName } from '../utils/userDisplay.js';
+import { createNotificationService } from '../services/notifications.service.js';
+import { createNotification } from '../repositories/notifications.repository.js';
+import { updateReportStatus } from '../repositories/reports.repository.js';
 
 /**
  * Fetch all recipes and transform to API format
@@ -132,6 +135,16 @@ const updateRecipeStatus = async (recipeId, newStatusLabel) => {
   const currentRecipe = await findRecipeById(recipeId);
   if (!currentRecipe) {
     throw new NotFoundError("Cette recette n'existe pas");
+  }
+
+  if (newStatusLabel === 'hidden') {
+    await createNotificationService({
+      userId: currentRecipe.user_id,
+      type: 'recipe_hidden',
+      message: `Votre recette "${currentRecipe.title}" a été masquée après signalement.`,
+      targetType: 'recipe',
+      targetId: recipeId,
+    });
   }
 
   const updateRecipe = await updateStatus(recipeId, newStatusLabel);
@@ -307,12 +320,35 @@ const fetchReviewsByRecipeId = async (recipeId) => {
   };
 };
 
-const submitRecipeReport = async (recipeId, userId, reason, details, authorId) => {
-  const report = await createRecipeReport(recipeId, userId, reason, details, authorId);
+const submitRecipeReport = async (recipeId, user, reason, details, authorId) => {
+  const isModerator = user.role === 'moderator';
+  const isAdmin = user.role === 'admin';
+
+  const report = await createRecipeReport(recipeId, user.user_id, reason, details, authorId);
+
+  if (isModerator || isAdmin) {
+    await updateStatus(recipeId, 'hidden');
+    const recipe = await findRecipeById(recipeId);
+    await createNotification({
+      userId: recipe.user_id,
+      type: 'recipe_hidden',
+      message: `Votre recette "${recipe.title}" a été masquée après signalement`,
+      targetType: 'recipe',
+      targetId: recipeId,
+    });
+    await updateReportStatus(report.report_id, 'recipe', {
+      status: 'hidden',
+      treatedBy: user.user_id,
+      resolution: 'hidden',
+    });
+  }
 
   return {
-    reportId: `${report.recipe_id}-${report.user_id}`,
-    message: 'Signalement envoyé avec succès',
+    reportId: report.report_id,
+    message:
+      isModerator || isAdmin
+        ? 'Signalement envoyé et recette masquée'
+        : 'Signalement envoyé avec succès',
   };
 };
 
@@ -415,23 +451,7 @@ const fetchMyRecipes = async (user, statusQuery) => {
   // Step 2: fetch all recipes by author with optional status filter
   const recipes = await findRecipesByAuthor(user.user_id, statuses);
 
-  // Step 3: enforce visibility rules per status
-  // TODO: Check with Moeid
-  // const visibleRecipes = recipes.filter((recipe) => {
-  //   const status = recipe.status.label;
-
-  //   switch (status) {
-  //     case 'draft':
-  //     case 'pending':
-  //     case 'hidden':
-  //     case 'published':
-  //       return recipe.users.user_id === user.user_id;
-  //     default:
-  //       return false;
-  //   }
-  // });
-
-  // Step 4: transform to API format
+  // Step 3: transform to API format
   return recipes.map((recipe) => {
     const difficulty =
       recipe.review_count >= 30 ? recipe.average_difficulty : recipe.declared_difficulty;

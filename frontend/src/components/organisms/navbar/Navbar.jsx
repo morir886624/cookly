@@ -2,9 +2,18 @@ import { NavLink } from 'react-router-dom';
 import { House, ScrollText, Settings, ShoppingCart, User } from 'lucide-react';
 import styles from './NavBar.module.css';
 import useLoginStore from '../../../stores/loginStore';
+import useNotificationStore from '../../../stores/notificationsStore';
+import { useEffect } from 'react';
 
 const Navbar = () => {
   const { isAuthenticated, user } = useLoginStore();
+  const { unreadCount, fetchUnreadCount } = useNotificationStore();
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      fetchUnreadCount(user.userId);
+    }
+  }, [isAuthenticated, user]);
+
   const closeAdminPopover = () => {
     document.getElementById('adminActions').hidePopover();
   };
@@ -72,7 +81,10 @@ const Navbar = () => {
                           : `${styles['nav-link']}`
                       }
                     >
-                      <User size={24} className={`${styles['nav-icon']} icon`} />
+                      <div className={styles.profilWrapper}>
+                        <User size={24} className={`${styles['nav-icon']} icon`} />
+                        {unreadCount > 0 && <span className={styles.notifDot}>{unreadCount}</span>}
+                      </div>
                       <p className="caption">Profil</p>
                     </NavLink>
                   </li>
@@ -171,7 +183,10 @@ const Navbar = () => {
                   isActive ? `${styles['nav-link']} ${styles.active}` : `${styles['nav-link']}`
                 }
               >
-                <User size={24} className={`${styles['nav-icon']} icon`} />
+                <div className={styles.profilWrapper}>
+                  <User size={24} className={`${styles['nav-icon']} icon`} />
+                  {unreadCount > 0 && <span className={styles.notifDot}>{unreadCount}</span>}
+                </div>
                 <p className="caption">Profil</p>
               </NavLink>
             ) : (

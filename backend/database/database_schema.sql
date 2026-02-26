@@ -199,25 +199,39 @@ CREATE TABLE Recipe_tags(
 );
 
 CREATE TABLE Recipe_reports(
+   report_id SERIAl,
    recipe_id INTEGER,
    user_id INTEGER,
    reason TEXT NOT NULL,
    details TEXT,
+   status VARCHAR(20) DEFAULT 'pending',
+   treated_by INTEGER,
+   treated_at TIMESTAMP,
+   resolution VARCHAR(20),
    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-   PRIMARY KEY(recipe_id, user_id),
+   PRIMARY KEY (report_id),
+   UNIQUE (recipe_id, user_id),
    FOREIGN KEY(recipe_id) REFERENCES Recipes(recipe_id),
-   FOREIGN KEY(user_id) REFERENCES Users(user_id)
+   FOREIGN KEY(user_id) REFERENCES Users(user_id),
+   FOREIGN KEY(treated_by) REFERENCES Users(user_id)
 );
 
 CREATE TABLE Comment_reports(
+   report_id SERIAL,
    reviews_id INTEGER,
    user_id INTEGER,
    reason TEXT NOT NULL,
    details TEXT,
+   status VARCHAR(20) DEFAULT 'pending',
+   treated_by INTEGER,
+   treated_at TIMESTAMP,
+   resolution VARCHAR(20),
    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-   PRIMARY KEY(reviews_id, user_id),
+   PRIMARY KEY (report_id),
+   UNIQUE (reviews_id, user_id),   
    FOREIGN KEY(reviews_id) REFERENCES Reviews(reviews_id),
-   FOREIGN KEY(user_id) REFERENCES Users(user_id)
+   FOREIGN KEY(user_id) REFERENCES Users(user_id),
+   FOREIGN KEY(treated_by) REFERENCES Users(user_id)
 );
 
 CREATE TABLE User_favorites(
@@ -243,6 +257,19 @@ CREATE TABLE Active_shopping_lists(
    data JSONB NOT NULL,
    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
    PRIMARY KEY(user_id),
+   FOREIGN KEY(user_id) REFERENCES Users(user_id)
+);
+
+CREATE TABLE Notifications(
+   notification_id SERIAL,
+   user_id INTEGER NOT NULL,
+   type VARCHAR(50) NOT NULL,
+   message TEXT NOT NULL,
+   target_type VARCHAR(20) NOT NULL,
+   target_id INTEGER NOT NULL,
+   read_at TIMESTAMP,
+   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+   PRIMARY KEY(notification_id),
    FOREIGN KEY(user_id) REFERENCES Users(user_id)
 );
 

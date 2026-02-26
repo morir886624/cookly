@@ -56,7 +56,8 @@ const fetchWithAuth = async (url, options = {}, requiresAuth = true, tokenOverri
       const error = new Error(message);
       error.isAuthError = true;
       error.status = 401;
-      toast.error(message + '. Veuillez vous reconnecter.');
+      // toast.error(message, { toastId: 'session-expired' });
+      window.location.href = '/login?sessionExpired=true';
       throw error;
     }
 

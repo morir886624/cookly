@@ -1,0 +1,108 @@
+.moderation {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-5);
+  margin-top: var(--spacing-5);
+}
+
+.moderation>* {
+  width: 100%;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  font-weight: 600;
+  text-align: center;
+}
+
+
+.reportInfo p {
+  color: var(--color-neutral-600);
+  font-size: var(--font-size-sm);
+}
+
+.actions {
+  display: flex;
+  gap: var(--spacing-2);
+  flex-shrink: 0;
+}
+
+
+.statusBadge {
+  padding: var(--spacing-1) var(--spacing-2);
+  border: 1px solid;
+  border-radius: var(--radius-lg);
+  max-width: fit-content;
+  margin-top: var(--spacing-3);
+}
+
+.dismissed {
+  color: var(--color-warning-500);
+  border-color: var(--color-warning-500);
+  background-color: var(--color-warning-100);
+}
+
+.approved {
+  color: var(--color-success-500);
+  border-color: var(--color-success-500);
+  background-color: var(--color-success-100);
+}
+
+.myReports {
+  padding: var(--spacing-4);
+  background-color: var(--color-neutral-050);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-3);
+}
+
+.noPaddingX {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.noPaddingX>summary {
+  padding: 0 var(--spacing-4);
+}
+
+
+.pending .heading svg {
+  color: var(--color-primary-500);
+}
+
+.resolvedCard {
+  width: 100%;
+  padding: var(--spacing-3);
+  background-color: var(--color-neutral-200);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--color-neutral-300);
+}
+
+.resolved .heading svg {
+  color: var(--color-success-500);
+}
+
+.list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-4);
+  width: 100%;
+}
+
+@media screen and (min-width: 768px) {
+  .list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media screen and (min-width: 1024px) {
+  .list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

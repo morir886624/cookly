@@ -13,17 +13,33 @@ import {
 
 import { authenticate, requireAdmin } from '../middleware/authenticate.js';
 import asyncHandler from '../middleware/asyncHandler.js';
+import {
+  getUnreadCount,
+  getUserNotifications,
+  markNotificationsAsRead,
+  deleteNotificationHandler,
+  markAllNotificationsAsRead,
+} from '../controllers/notifications.controller.js';
 
 const router = Router();
 
+router.delete('/:id', authenticate, asyncHandler(deleteAccount));
+// Favorites management
 router.get('/:id/favorites', authenticate, asyncHandler(getFavorites));
 router.post('/:id/favorites', authenticate, asyncHandler(addFavorite));
+router.delete('/:id/favorites/:recipeId', authenticate, asyncHandler(removeFavorite));
+// User management for admin
 router.patch('/:id/role', authenticate, requireAdmin, asyncHandler(updateUserRoleHandler));
 router.patch('/:id/ban', authenticate, requireAdmin, asyncHandler(banUserHandler));
 router.patch('/:id/unban', authenticate, requireAdmin, asyncHandler(unbanUserHandler));
-router.delete('/:id/favorites/:recipeId', authenticate, asyncHandler(removeFavorite));
-router.delete('/:id', authenticate, asyncHandler(deleteAccount));
 router.patch('/:id/restore', authenticate, requireAdmin, asyncHandler(restoreAccountHandler));
+// User's recipes
 router.get('/:id/recipes', authenticate, asyncHandler(getMyRecipes));
+// Notifications
+router.get('/:id/notifications/unread', authenticate, asyncHandler(getUnreadCount));
+router.get('/:id/notifications', authenticate, asyncHandler(getUserNotifications));
+router.patch('/:id/notifications/read-all', authenticate, asyncHandler(markAllNotificationsAsRead));
+router.patch('/:id/notifications/:notifId', authenticate, asyncHandler(markNotificationsAsRead));
+router.delete('/:id/notifications/:notifId', authenticate, asyncHandler(deleteNotificationHandler));
 
 export default router;

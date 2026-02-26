@@ -104,6 +104,26 @@
   z-index: var(--z-modal);
 }
 
+.profilWrapper {
+  position: relative;
+}
+
+.notifDot {
+  position: absolute;
+  background-color: var(--color-error-500);
+  color: var(--color-neutral-050);
+  width: 16px;
+  height: 16px;
+  font-size: var(--font-size-xs);
+  border-radius: var(--radius-full);
+  top: -10px;
+  right: -10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-1);
+}
+
 .adminButton {
   position: relative;
   anchor-name: --adminButton;
