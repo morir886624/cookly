@@ -15,19 +15,32 @@ lint-build-frontend:
     - npm run lint
     - npm run build
   allow_failure: true
-  only:
-    - develop
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"'
+    - if: '$CI_COMMIT_BRANCH == "develop"'
 
 lint-test-backend:
   stage: ci
   image: node:22-alpine
+  variables:
+    NODE_ENV: test
+    PORT: 5000
+    DATABASE_URL: postgresql://test:test@localhost/test
+    JWT_SECRET: $JWT_SECRET
+    JWT_EXPIRE: 1h
+    REFRESH_TOKEN_EXPIRE: 7d
+    ALLOWED_ORIGINS: http://localhost:5173
+    CLOUDINARY_CLOUD_NAME: dummy
+    CLOUDINARY_API_KEY: dummy
+    CLOUDINARY_API_SECRET: dummy
   script:
     - cd backend && npm ci
     - npm run lint
     - npm test -- --passWithNoTests
   allow_failure: true
-  only:
-    - develop
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"'
+    - if: '$CI_COMMIT_BRANCH == "develop"'
 
 # ──────────────────────────────────────────────
 # BUILD
