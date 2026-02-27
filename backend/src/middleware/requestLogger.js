@@ -27,7 +27,6 @@ const requestLogger = (req, res, next) => {
     const duration = Date.now() - startTime;
     const timestamp = new Date().toISOString();
     const logEntry = `[${timestamp}] ${req.method} ${req.path} → ${res.statusCode} (${duration}ms)\n`;
-    console.log(logEntry.trim());
     fs.appendFile(requestLogFile, logEntry, (err) => {
       if (err) {
         console.error('Failed to write to request log:', err);

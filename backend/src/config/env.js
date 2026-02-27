@@ -26,10 +26,21 @@ export const env = {
   MAIL_APP_PASSWORD: process.env.MAIL_APP_PASSWORD || undefined,
   MAIL_FROM: process.env.MAIL_FROM,
   FRONTEND_URL: process.env.FRONTEND_URL || 'http://localhost:5173',
+
+  // Cloudinary
+  CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME,
+  CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY,
+  CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET,
 };
 
 // Validate required variables
-const required = ['JWT_SECRET', 'DATABASE_URL'];
+const required = [
+  'JWT_SECRET',
+  'DATABASE_URL',
+  'CLOUDINARY_CLOUD_NAME',
+  'CLOUDINARY_API_KEY',
+  'CLOUDINARY_API_SECRET',
+];
 for (const key of required) {
   if (!process.env[key]) {
     throw new Error(`Missing required environment variable: ${key}`);

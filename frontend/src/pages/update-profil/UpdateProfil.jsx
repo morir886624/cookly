@@ -19,13 +19,14 @@ const UpdateProfil = () => {
   const navigate = useNavigate();
   const user = useLoginStore((s) => s.user);
   const logoutUser = useLoginStore((s) => s.logoutUser);
+  const setUser = useLoginStore((s) => s.setUser);
   const fileInputRef = useRef(null);
   const [selectedFile, setSelectedFile] = useState(null);
   // Define confirm delete modal ref
   const deleteAccountModalRef = useRef(null);
 
   // Destructure user
-  const { userId, pseudonyme, email, avatar } = user || {};
+  const { userId, pseudonyme, email, avatarUrl } = user || {};
 
   // Validation schema for main form
   const validationSchema = {
@@ -77,7 +78,6 @@ const UpdateProfil = () => {
   const handleDeleteAccoutConfirm = async () => {
     // Call delete API with password
     const succes = await deleteAccount(userId, deleteAccountValues.confirmDeleteAccountPassword);
-    console.log(succes);
     if (succes) {
       logoutUser();
       navigate('/');
@@ -118,10 +118,13 @@ const UpdateProfil = () => {
   const onSubmit = handleSubmit(async (values) => {
     // Errors managed in users.js
     if (sections.identity) {
-      await updateUserProfile(userId, {
+      const result = await updateUserProfile(userId, {
         pseudonyme: dirtyFields.pseudonyme ? values.pseudonyme : undefined,
         email: dirtyFields.email ? values.email : undefined,
       });
+      if (result?.user) {
+        setUser({ ...user, ...result.user });
+      }
     }
 
     if (sections.security) {
@@ -155,8 +158,11 @@ const UpdateProfil = () => {
     }
 
     if (sections.avatar) {
-      await uploadUserAvatar(userId, selectedFile);
+      const result = await uploadUserAvatar(userId, selectedFile);
       setSelectedFile(null);
+      if (result?.avatarUrl) {
+        setUser({ ...user, avatarUrl: result.avatarUrl });
+      }
     }
   });
 
@@ -173,7 +179,7 @@ const UpdateProfil = () => {
             <div className={styles.imageWrapper}>
               <img
                 src={
-                  avatar || 'https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png'
+                  avatarUrl || 'https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png'
                 }
                 alt={`Photo de profil de ${pseudonyme || 'non trouvé'}`}
               />

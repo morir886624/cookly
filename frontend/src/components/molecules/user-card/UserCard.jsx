@@ -9,6 +9,7 @@ import { DateTime } from 'luxon';
  */
 const UserCard = ({ user, actions, onAction }) => {
   const {
+    pseudonyme,
     name,
     email,
     avatar,
@@ -42,11 +43,11 @@ const UserCard = ({ user, actions, onAction }) => {
           <div className={styles.photo}>
             <img
               src={avatar || 'https://upload.wikimedia.org/wikipedia/commons/9/9e/Male_Avatar.jpg'}
-              alt={`Photo de ${name}`}
+              alt={`Photo de ${pseudonyme}`}
             />
           </div>
           <div className={styles.user}>
-            <h3>{name}</h3>
+            <h3>{pseudonyme}</h3>
             <p>{email}</p>
             {/* Ban info badge */}
             {isBanned && (

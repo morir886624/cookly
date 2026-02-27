@@ -54,7 +54,6 @@ export const createIngredient = async (name, categoryId, unitIds) => {
       }),
     });
     toast.success('Ingrédient crée');
-    console.log(name, categoryId, unitIds);
   } catch (err) {
     toast.error(err.message || "Erreur lors de la création de l'ingrédient");
   }
@@ -71,7 +70,6 @@ export const updateIngredient = async (id, name, categoryId, unitIds) => {
       }),
     });
     toast.success('Ingrédient modifié');
-    console.log(name, categoryId, unitIds);
   } catch (err) {
     toast.error(err.message || "Erreur lors de la modification de l'ingrédient");
   }

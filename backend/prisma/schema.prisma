@@ -227,6 +227,7 @@ model users {
   surname                 String                 @db.VarChar(50)
   pseudonyme              String                 @unique @db.VarChar(50)
   email                   String                 @unique @db.VarChar(50)
+  avatar_url              String?                @db.Text
   password_hash           String                 @db.VarChar(255)
   is_active               Boolean?               @default(true)
   created_at              DateTime?              @default(now()) @db.Timestamp(6)

@@ -8,6 +8,7 @@ import { toast } from 'react-toastify';
 import useLoginStore from '@/stores/loginStore';
 import useNotificationsStore from '@/stores/notificationsStore';
 import { getMyRecipes, getReports } from '@/services/api';
+import { roleTranslate } from '@/utils/translation';
 
 /**
  * User profile page - displays profile information, statistics, and preferences
@@ -31,12 +32,11 @@ import { getMyRecipes, getReports } from '@/services/api';
  * @todo Enable real user data from useLoginStore when auth is fully implemented
  */
 const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
-  const { user } = useLoginStore();
+  const { user, logoutUser } = useLoginStore();
   const [pendingReportsCount, setPendingReportsCount] = useState(0);
   const [hiddenRecipesCount, setHiddenRecipesCount] = useState(0);
   const [usersDefaultServings, setUsersDefaultServings] = useState(defaultServings);
   const navigate = useNavigate();
-  const { logoutUser } = useLoginStore();
   const { markAllRead } = useNotificationsStore();
   const isModerator = user?.role === 'moderator';
   const isAdmin = user?.role === 'admin';
@@ -148,8 +148,8 @@ const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
           <div className={styles.avatar}>
             <img
               src={
-                user?.avatar ||
-                'https://upload.wikimedia.org/wikipedia/commons/6/63/Man_Silhouette2.jpg'
+                user?.avatarUrl ||
+                'https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png'
               }
               alt={`Photo de ${user?.pseudonyme}`}
             />
@@ -157,7 +157,7 @@ const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
           <div className={styles.info}>
             <h1>{user?.pseudonyme}</h1>
             <p>{user?.email}</p>
-            <p className={styles.role}>Rôle : {user?.role}</p>
+            <p className={styles.role}>Rôle : {roleTranslate(user?.role)}</p>
           </div>
         </div>
         <div className={styles.button}>

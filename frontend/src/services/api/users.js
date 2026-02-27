@@ -76,12 +76,12 @@ export const removeFavorite = async (userId, recipeId) => {
 /* ------------------------------------------------------------- */
 
 // eslint-disable-next-line jsdoc/require-jsdoc
-export const updateUserProfile = async (userId, { username, email }) => {
+export const updateUserProfile = async (userId, { pseudonyme, email }) => {
   try {
     const data = await fetchWithAuth(`${API_URL}/users/${userId}`, {
       method: 'PATCH',
       body: JSON.stringify({
-        ...(username && { username }),
+        ...(pseudonyme && { pseudonyme }),
         ...(email && { email }),
       }),
     });
@@ -115,16 +115,22 @@ export const updateUserPassword = async (userId, { oldPassword, newPassword }) =
 
 // eslint-disable-next-line jsdoc/require-jsdoc
 export const uploadUserAvatar = async (userId, file) => {
-  const formData = new FormData();
-  formData.append('avatar', file);
+  try {
+    const formData = new FormData();
+    formData.append('avatar', file);
 
-  const data = await fetchWithAuth(`${API_URL}/users/${userId}/avatar`, {
-    method: 'PUT',
-    body: formData,
-  });
-  toast.success('Photo mise à jour');
+    const data = await fetchWithAuth(`${API_URL}/users/${userId}/avatar`, {
+      method: 'PUT',
+      body: formData,
+    });
+    toast.success('Photo mise à jour');
 
-  return data;
+    return data;
+  } catch (error) {
+    if (!error.isAuthError) {
+      toast.error(error.message || 'Erreur lors du changement de photo');
+    }
+  }
 };
 
 /* ------------------------------------------------------------- */

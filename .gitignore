@@ -16,3 +16,6 @@ Thumbs.db
 # Documentation
 /*.md
 /docs/sessions/*
+
+# Git aplly experimentations
+*.patch

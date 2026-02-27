@@ -161,6 +161,42 @@ const unbanUser = async (userId) =>
     omit: { password_hash: true },
   });
 
+/* ---------------------- PROFILE UPDATE ---------------------- */
+
+/**
+ * Update user profile fields (pseudonyme, email)
+ * @param {number} userId
+ * @param {object} data - { pseudonyme?, email? }
+ * @returns {Promise<object>} Updated user with roles
+ */
+const updateProfile = async (userId, data) => {
+  return prisma.users.update({
+    where: { user_id: userId },
+    data: {
+      ...data,
+      updated_at: new Date(),
+    },
+    omit: { password_hash: true },
+  });
+};
+
+/**
+ * Update user avatar URL
+ * @param {number} userId
+ * @param {string} avatarUrl - Cloudinary URL
+ * @returns {Promise<object>} Updated user with roles
+ */
+const updateAvatar = async (userId, avatarUrl) => {
+  return prisma.users.update({
+    where: { user_id: userId },
+    data: {
+      avatar_url: avatarUrl,
+      updated_at: new Date(),
+    },
+    omit: { password_hash: true },
+  });
+};
+
 export {
   fetchAll,
   updateRole,
@@ -172,4 +208,6 @@ export {
   restoreAccount,
   banUser,
   unbanUser,
+  updateProfile,
+  updateAvatar,
 };

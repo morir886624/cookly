@@ -9,8 +9,10 @@ import {
   unbanUserHandler,
   restoreAccountHandler,
   getMyRecipes,
+  updateProfileHandler,
+  uploadUserAvatarHandler,
 } from '../controllers/users.controller.js';
-
+import { uploadAvatar } from '../middleware/multer.js';
 import { authenticate, requireAdmin } from '../middleware/authenticate.js';
 import asyncHandler from '../middleware/asyncHandler.js';
 import {
@@ -41,5 +43,13 @@ router.get('/:id/notifications', authenticate, asyncHandler(getUserNotifications
 router.patch('/:id/notifications/read-all', authenticate, asyncHandler(markAllNotificationsAsRead));
 router.patch('/:id/notifications/:notifId', authenticate, asyncHandler(markNotificationsAsRead));
 router.delete('/:id/notifications/:notifId', authenticate, asyncHandler(deleteNotificationHandler));
+// Profile update
+router.patch('/:id', authenticate, asyncHandler(updateProfileHandler));
+router.put(
+  '/:id/avatar',
+  authenticate,
+  uploadAvatar.single('avatar'),
+  asyncHandler(uploadUserAvatarHandler)
+);
 
 export default router;

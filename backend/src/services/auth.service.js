@@ -83,6 +83,7 @@ const fetchMe = async (userId) => {
   return {
     userId: user.user_id,
     email: user.email,
+    avatarUrl: user.avatar_url,
     pseudonyme: user.pseudonyme,
     role: user.roles.label,
     defaultServings: user.user_preferences?.default_servings,
@@ -114,8 +115,6 @@ const registerService = async (email, password) => {
   // TODO: maybe find better, more unique algo
   const emailPrefix = trimmedEmail.split('@')[0];
   const pseudonyme = `${emailPrefix}${Date.now().toString().slice(-4)}`;
-  console.log(emailPrefix);
-
   const newUser = await createUser({
     email: trimmedEmail,
     password_hash: hashedPassword,

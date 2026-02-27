@@ -51,6 +51,16 @@ const errorHandler = (err, req, res, _next) => {
     });
   }
 
+  // Gandle file size errors from Multer
+  if (err.code === 'LIMIT_FILE_SIZE') {
+    return res.status(400).json({
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'Lefchier dépasse la taille limite maximale de 2 Mo',
+      },
+    });
+  }
+
   // Extract error properties
   const statusCode = err.statusCode || 500;
   const errorCode = err.errorCode || 'INTERNAL_ERROR';

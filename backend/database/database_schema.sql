@@ -59,6 +59,7 @@ CREATE TABLE Users(
    surname VARCHAR(50) NOT NULL,
    pseudonyme VARCHAR(50) NOT NULL,
    email VARCHAR(50) NOT NULL,
+   avatar_url TEXT,
    password_hash VARCHAR(255) NOT NULL,
    is_active BOOLEAN DEFAULT TRUE,
    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

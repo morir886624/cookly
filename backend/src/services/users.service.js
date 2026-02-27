@@ -10,6 +10,8 @@ import {
   banUser,
   unbanUser,
   restoreAccount,
+  updateProfile,
+  updateAvatar,
 } from '../repositories/users.repository.js';
 import { findByIdWithPassword } from '../repositories/auth.repository.js';
 import {
@@ -18,7 +20,9 @@ import {
   ForbiddenError,
   UnauthorizedError,
 } from '../utils/errors.js';
+import cloudinary from '../config/cloudinary.js';
 import bcrypt from 'bcrypt';
+
 /* ---------------------- USERS ---------------------- */
 
 const findAllUsers = async () => {
@@ -224,6 +228,58 @@ const unbanUserService = async (userId) => {
   };
 };
 
+/* ---------------------- PROFILE UPDATE ---------------------- */
+
+const updateUserProfileService = async (userId, data) => {
+  if (!data.pseudonyme && !data.email) {
+    throw new ValidationError('Au moins un champ à modifier est requis');
+  }
+  const user = await findById(userId);
+  if (!user) throw new NotFoundError('Utilisateur introuvable');
+
+  const updateData = {};
+  if (data.pseudonyme) updateData.pseudonyme = data.pseudonyme;
+  if (data.email) updateData.email = data.email;
+
+  const updated = await updateProfile(userId, updateData);
+
+  return {
+    id: updated.user_id,
+    pseudonyme: updated.pseudonyme,
+    email: updated.email,
+    avatarUrl: updated.avatar_url,
+  };
+};
+
+const updateUserAvatarService = async (userId, file) => {
+  if (!file) {
+    throw new ValidationError('Aucun fichier fourni');
+  }
+
+  const user = await findById(userId);
+  if (!user) throw new NotFoundError('Utilisateur introuvable');
+
+  const uploadResult = await new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder: 'cookly/avatars',
+        public_id: `user_${userId}`,
+        overwrite: true,
+        transformation: [{ width: 300, height: 300, crop: 'fill', gravity: 'face' }],
+      },
+      (error, result) => {
+        if (error) reject(error);
+        else resolve(result);
+      }
+    );
+
+    stream.end(file.buffer);
+  });
+  const avatarUrl = uploadResult.secure_url;
+  await updateAvatar(userId, avatarUrl);
+  return { avatarUrl };
+};
+
 export {
   findAllUsers,
   updateUserRole,
@@ -234,4 +290,6 @@ export {
   restoreAccountService,
   banUserService,
   unbanUserService,
+  updateUserProfileService,
+  updateUserAvatarService,
 };

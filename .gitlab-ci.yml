@@ -74,6 +74,9 @@ deploy-production:
     - echo "MAIL_APP_USER=${MAIL_APP_USER}" >> /tmp/cookly.env
     - echo "MAIL_APP_PASSWORD=${MAIL_APP_PASSWORD}" >> /tmp/cookly.env
     - echo "MAIL_FROM=${MAIL_FROM}" >> /tmp/cookly.env
+    - echo "CLOUDINARY_CLOUD_NAME=${CLOUDINARY_CLOUD_NAME}" >> /tmp/cookly.env
+    - echo "CLOUDINARY_API_KEY=${CLOUDINARY_API_KEY}" >> /tmp/cookly.env
+    - echo "CLOUDINARY_API_SECRET=${CLOUDINARY_API_SECRET}" >> /tmp/cookly.env
     - scp -P 47832 /tmp/cookly.env thomas@141.227.165.114:/opt/cookly/.env
 
     # Pull new images and restart

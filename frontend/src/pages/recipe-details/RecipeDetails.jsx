@@ -109,7 +109,6 @@ const RecipeDetails = () => {
             ? tags.filter((t) => recipe.tagIds.includes(t.id))
             : [];
         setRecipe(recipe);
-        console.log(recipe);
 
         setRecipeTags(recipeTags);
       } catch (error) {

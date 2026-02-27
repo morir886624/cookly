@@ -231,10 +231,7 @@ const submitRecipe = async (data) => {
   if (userRole === 'admin') {
     isOfficial = true; // Les recettes d'admin sont officielles
   }
-  //TODO: Check with vanita
-  // else {
-  //   throw new ForbiddenError(userRole);
-  // }
+
   if (!statusId || isNaN(statusId)) {
     throw new ValidationError("L'ID du status est requis");
   }
@@ -289,7 +286,15 @@ const submitRecipe = async (data) => {
   if (!recipe) {
     throw new Error('Erreur lors de la création de la recette');
   }
-  return { message: 'Recette créée avec succès', recipeId: recipe.recipe_id };
+
+  const messageByStatus = {
+    1: 'Recette sauvegardée en brouillon',
+    2: 'Recettte soumise avec succès, elle sera éxaminée prochainement',
+  };
+  return {
+    message: messageByStatus[statusId] || 'Recette crée avec succès',
+    recipeId: recipe.recipe_id,
+  };
 };
 
 /**

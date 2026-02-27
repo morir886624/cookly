@@ -94,15 +94,12 @@ const ShoppingList = () => {
 
   // Version 1 simple
   // const handleSaveShoppingList = async () => {
-  //   // TODO: modale... ?
   //   const name = prompt('Veuillez choisir un nom');
   //   const created = await saveShoppingList(name, recipeReferences);
-  //   console.log(created);
   // };
 
   // Version 2 avec rechargement
   // const handleSaveShoppingList = async () => {
-  //   // TODO: modale... ?
   //   const name = prompt('Veuillez choisir un nom');
   //   const created = await saveShoppingList(name, recipeReferences);
   //   if (created) {

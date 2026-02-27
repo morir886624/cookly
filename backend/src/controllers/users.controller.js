@@ -5,6 +5,8 @@ import {
   banUserService,
   unbanUserService,
   restoreAccountService,
+  updateUserProfileService,
+  updateUserAvatarService,
 } from '../services/users.service.js';
 import { ForbiddenError, ValidationError } from '../utils/errors.js';
 
@@ -180,6 +182,51 @@ const getMyRecipes = async (req, res) => {
   res.status(200).json({ recipes, total: recipes.length });
 };
 
+/* ---------------------- PROFILE UPDATE ---------------------- */
+
+/**
+ * PATCH /api/users/:id
+ * Update user profile (pseudonyme, email)
+ * @todo Use email verification like for account creation
+ */
+const updateProfileHandler = async (req, res) => {
+  const userId = parseInt(req.params.id);
+  if (isNaN(userId)) {
+    throw new ValidationError('ID utilisateur invalide');
+  }
+  if (req.user.user_id !== userId && req.user.role !== 'admin') {
+    throw new ForbiddenError('Vous ne pouvez que modifier votre propre profil');
+  }
+
+  const { pseudonyme, email } = req.body;
+  const result = await updateUserProfileService(userId, { pseudonyme, email });
+
+  res.status(200).json({
+    message: 'Profil mis à jour',
+    user: result,
+  });
+};
+
+/**
+ * PUT /api/users/:id/avatar
+ * Upload user avatar (Multer parses the file before this runs)
+ */
+const uploadUserAvatarHandler = async (req, res) => {
+  const userId = parseInt(req.params.id);
+  if (isNaN(userId)) {
+    throw new ValidationError('ID utilisateur invalide');
+  }
+  if (req.user.user_id !== userId && req.user.role !== 'admin') {
+    throw new ForbiddenError('Vous ne pouvez que modifier votre propre profil');
+  }
+
+  const result = await updateUserAvatarService(userId, req.file);
+  return res.status(200).json({
+    message: 'Photo de profil modifiée.',
+    ...result,
+  });
+};
+
 export {
   getAllUsers,
   updateUserRoleHandler,
@@ -191,4 +238,6 @@ export {
   unbanUserHandler,
   banUserHandler,
   getMyRecipes,
+  updateProfileHandler,
+  uploadUserAvatarHandler,
 };
