@@ -23,7 +23,7 @@ const ActionsPopover = ({ actions, entityId, onAction, closeSignal }) => {
   // Close on click outside
   useEffect(() => {
     if (!isOpen) return;
-    // eslint-disable-next-line jsdoc/require-jsdoc
+
     const handleClickOutside = (event) => {
       if (popoverRef.current && !popoverRef.current.contains(event.target)) {
         setIsOpen(false);

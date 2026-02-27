@@ -1,17 +1,10 @@
 import styles from './Badge.module.css';
 import { Trophy, Check } from 'lucide-react';
-
-/**
- * Badge Component
- * Displays a badge with icon to indicate recipe status
- *
- * @param {boolean} isOfficial - If true, displays "Official" badge
- * @param {boolean} isSponsored - If true, displays "Sponsored" badge
- * @returns {JSX.Element|null} Badge with icon or null if no status
- *
- * @example
- * <Badge isOfficial={true} isSponsored={false} />
- * <Badge isOfficial={false} isSponsored={true} />
+/*
+ * @param {object} props
+ * @param {boolean} props.isOfficial - If true, displays "Official" badge
+ * @param {boolean} props.isSponsored - If true, displays "Sponsored" badge
+ * @param {'small'|'large'} [props.size='small']
  */
 const Badge = ({ isOfficial, isSponsored, size = 'small' }) => {
   const iconMap = {

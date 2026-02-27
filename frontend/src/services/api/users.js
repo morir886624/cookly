@@ -13,7 +13,6 @@ export const fetchAllUsers = async () => {
   return data;
 };
 
-// eslint-disable-next-line jsdoc/require-jsdoc
 export const updateUserRole = async (userId, role) => {
   const data = await fetchWithAuth(`${API_URL}/users/${userId}/role`, {
     method: 'PATCH',
@@ -31,7 +30,6 @@ export const updateUserRole = async (userId, role) => {
  * @returns {Promise<number[]>} Array of recipe IDs
  */
 
-// eslint-disable-next-line jsdoc/require-jsdoc
 export const getFavorites = async (userId) => {
   const data = await fetchWithAuth(`${API_URL}/users/${userId}/favorites`, {
     method: 'GET',
@@ -40,7 +38,6 @@ export const getFavorites = async (userId) => {
   return Array.isArray(data.recipes) ? data.recipes : [];
 };
 
-// eslint-disable-next-line jsdoc/require-jsdoc
 export const addFavorite = async (userId, recipeId) => {
   try {
     await fetchWithAuth(`${API_URL}/users/${userId}/favorites`, {
@@ -56,7 +53,6 @@ export const addFavorite = async (userId, recipeId) => {
   }
 };
 
-// eslint-disable-next-line jsdoc/require-jsdoc
 export const removeFavorite = async (userId, recipeId) => {
   try {
     await fetchWithAuth(`${API_URL}/users/${userId}/favorites/${recipeId}`, {
@@ -75,7 +71,6 @@ export const removeFavorite = async (userId, recipeId) => {
 /*                       PROFILE CHANGES                         */
 /* ------------------------------------------------------------- */
 
-// eslint-disable-next-line jsdoc/require-jsdoc
 export const updateUserProfile = async (userId, { pseudonyme, email }) => {
   try {
     const data = await fetchWithAuth(`${API_URL}/users/${userId}`, {
@@ -94,7 +89,6 @@ export const updateUserProfile = async (userId, { pseudonyme, email }) => {
   }
 };
 
-// eslint-disable-next-line jsdoc/require-jsdoc
 export const updateUserPassword = async (userId, { oldPassword, newPassword }) => {
   try {
     const data = await fetchWithAuth(`${API_URL}/users/${userId}/password`, {
@@ -113,7 +107,6 @@ export const updateUserPassword = async (userId, { oldPassword, newPassword }) =
   }
 };
 
-// eslint-disable-next-line jsdoc/require-jsdoc
 export const uploadUserAvatar = async (userId, file) => {
   try {
     const formData = new FormData();
@@ -137,7 +130,6 @@ export const uploadUserAvatar = async (userId, file) => {
 /*                         DELETE ACCOUNT                        */
 /* ------------------------------------------------------------- */
 
-// eslint-disable-next-line jsdoc/require-jsdoc
 export const deleteAccount = async (userId, confirmPassword) => {
   try {
     await fetchWithAuth(`${API_URL}/users/${userId}`, {

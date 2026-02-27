@@ -144,7 +144,7 @@ const useSessionStore = create(
     })),
     {
       name: 'session-storage',
-      // eslint-disable-next-line jsdoc/require-jsdoc
+
       partialize: (state) => ({
         sessionRecipes: state.sessionRecipes,
         isFinalized: state.isFinalized,

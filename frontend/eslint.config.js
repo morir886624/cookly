@@ -57,10 +57,6 @@ export default [
       'jsdoc/require-jsdoc': [
         'warn',
         {
-          require: {
-            ArrowFunctionExpression: true,
-            FunctionExpression: true,
-          },
           contexts: [
             // Composants React exportés (majuscule)
             'ExportNamedDeclaration > VariableDeclaration > VariableDeclarator[id.name=/^[A-Z]/] > ArrowFunctionExpression',

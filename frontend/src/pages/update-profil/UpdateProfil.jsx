@@ -32,8 +32,7 @@ const UpdateProfil = () => {
   const validationSchema = {
     pseudonyme: [required('Pseudonyme requis'), maxLength(100, '100 caractères maximum')],
     email: [required('Email requis'), emailCheck()],
-    // TODO: activate for prod
-    // newPassword: [passwordStrength()],
+    newPassword: [passwordStrength()],
   };
 
   // Set up custom useFormControl for main form
@@ -85,7 +84,7 @@ const UpdateProfil = () => {
   };
 
   // Check which section has changes
-  // eslint-disable-next-line jsdoc/require-jsdoc
+
   const getModifiedSections = () => {
     return {
       identity: dirtyFields.pseudonyme || dirtyFields.email,
@@ -98,7 +97,7 @@ const UpdateProfil = () => {
   const sections = getModifiedSections();
 
   // File upload handler
-  // eslint-disable-next-line jsdoc/require-jsdoc
+
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;

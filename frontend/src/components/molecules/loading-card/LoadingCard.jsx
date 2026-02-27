@@ -6,7 +6,6 @@ import styles from './LoadingCard.module.css';
  * Displays a placeholder while content is loading with an animated shimmer effect
  *
  * @param {object} props
- * @param {number} [props.height=180] - Height in pixels
  * @param {number} [props.count=3] - Number of skeleton cards to display
  *
  * @returns {JSX.Element} LoadingCard card container

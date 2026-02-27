@@ -1,8 +1,6 @@
 import {
   createCommentReport,
   findReviewById,
-  findUserReviewForRecipe,
-  createReview,
   updateReview,
   deleteReview,
 } from '../repositories/reviews.repository.js';

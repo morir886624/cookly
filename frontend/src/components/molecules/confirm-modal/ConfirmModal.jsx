@@ -31,7 +31,6 @@ const ConfirmModal = forwardRef(function ConfirmModal(
   },
   ref
 ) {
-  // eslint-disable-next-line jsdoc/require-jsdoc
   const handleBackdropClick = (e) => {
     if (e.target === ref?.current && e.button === 0) {
       handleCancel();

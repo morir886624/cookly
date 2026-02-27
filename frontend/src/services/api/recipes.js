@@ -28,7 +28,6 @@ export const fetchPublishedRecipes = async () => {
   }
 };
 
-// eslint-disable-next-line jsdoc/require-jsdoc
 export const fetchRecipeById = async (recipeId) => {
   try {
     const response = await fetch(`${API_URL}/recipes/${recipeId}`, {
@@ -78,7 +77,7 @@ export const updateRecipeStatus = async (recipeId, status) => {
 
 /**
  *
- * @param {Object} recipeData - The recipe data to submit
+ * @param {object} recipeData - The recipe data to submit
  * @returns {Promise<object>} The response from the API
  */
 export const submitRecipe = async (recipeData) => {

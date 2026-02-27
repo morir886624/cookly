@@ -1,7 +1,6 @@
 import Button from '@/components/atoms/button/Button';
 import styles from './IngredientsTagsManagement.module.css';
 import CollapsibleSection from '@/components/molecules/collapsible-section/CollapsibleSection';
-import Filter from '@/components/molecules/filter/Filter';
 import IngredientsCards from '@/components/molecules/ingredients-cards/IngredientsCards';
 import TagsCards from '@/components/molecules/tags-cards/TagsCards';
 import SimpleSearchFilter from '@/components/molecules/simple-search-filter/SimpleSearchFilter';

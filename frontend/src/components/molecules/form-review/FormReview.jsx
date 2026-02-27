@@ -9,7 +9,6 @@ import DifficultyHats from '@/components/atoms/difficulty-hats/DifficultyHats';
 
 import { maxLength } from '@/utils/validators';
 import useFormControl from '@/hooks/useFormControl';
-import { toast } from 'react-toastify';
 import useReviewActions from '@/hooks/useReviewActions';
 
 /**

@@ -18,7 +18,6 @@ const useRecipeActions = (context, { onBadgeAction } = {}) => {
   // const deleteRecipe = useRecipeStore((state) => state.deleteRecipe);
   // const hideRecipe = useRecipeStore((state) => state.hideRecipe);
 
-  // eslint-disable-next-line jsdoc/require-jsdoc
   const handleRecipeAction = (actionLabel, recipeId) => {
     if (context === 'myRecipes') {
       switch (actionLabel) {

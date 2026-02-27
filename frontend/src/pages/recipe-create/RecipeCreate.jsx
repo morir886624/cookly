@@ -13,8 +13,9 @@ import { useCreateRecipeStore } from '@/stores/useCreateRecipeStore';
 
 /**
  * RecipeCreate page
- * @returns
- * TODO points d'étapes
+ *
+ * @returns {JSX.Element}
+ * @todo points d'étapes
  */
 const RecipeCreate = () => {
   const [step, setStep] = useState(1);

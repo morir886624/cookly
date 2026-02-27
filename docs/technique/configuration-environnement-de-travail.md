@@ -119,7 +119,7 @@ Exemple :
 ```javascript
 /**
  * Affiche une carte de recette cliquable
- * @param {Object} props
+ * @param {object} props
  * @param {Recipe} props.recipe - La recette à afficher
  * @returns {JSX.Element}
  */
@@ -501,6 +501,7 @@ docker compose -f docker-compose.dev.yml up -d
 ```
 
 Services disponibles:
+
 - Frontend: http://localhost:5173
 - Backend: http://localhost:5000
 - PostgreSQL: localhost:5432
@@ -517,6 +518,7 @@ Cela crée le dossier `prisma/generated/` avec le client Prisma (auto-généré 
 ### 10.4 Développement
 
 **Backend:**
+
 ```bash
 npm run dev        # nodemon
 npm run lint
@@ -524,12 +526,14 @@ npm test
 ```
 
 **Frontend:**
+
 ```bash
 npm run dev
 npm run lint
 ```
 
 **Database:**
+
 ```bash
 npx prisma studio    # Interface web
 psql postgresql://user:password@localhost:5432/cookly

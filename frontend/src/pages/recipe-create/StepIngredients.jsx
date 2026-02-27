@@ -12,7 +12,10 @@ import FormError from '@/components/atoms/form-error/FormError';
 //import IngredientRow from '@/components/molecules/ingredient-row/IngredientRow';
 
 /**
- * Composant pour la gestion des ingrédients dans la création de recette.
+ * Step 2 — ingredient management for recipe creation
+ *
+ * @param {object} props
+ * @param {function} props.setStep - Navigate to a different step
  * @returns {JSX.Element}
  */
 const StepIngredients = ({ setStep }) => {
@@ -52,7 +55,7 @@ const StepIngredients = ({ setStep }) => {
     validationSchema
   );
 
-  console.log('recipe ingredients : ', recipe.ingredients);
+  if (import.meta.env.DEV) console.warn('recipe ingredients : ', recipe.ingredients);
   useEffect(() => {
     fetchIngredients();
   }, [fetchIngredients]);

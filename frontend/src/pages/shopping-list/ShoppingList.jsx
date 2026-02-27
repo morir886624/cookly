@@ -58,7 +58,7 @@ const ShoppingList = () => {
   const deleteWarningModalRef = useRef(null);
 
   // Form control set up for save modal
-  const { values, errors, touched, handleChange, handleBlur, handleSubmit, reset } = useFormControl(
+  const { values, errors, touched, handleChange, handleBlur, reset } = useFormControl(
     { listName: '' },
     {
       listName: [
@@ -221,6 +221,7 @@ const ShoppingList = () => {
     };
     loadSavedLists();
     hydrateFromServer();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated]);
 
   return (

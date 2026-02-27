@@ -15,8 +15,6 @@ import Button from '@/components/atoms/button/Button';
  * DATA & CALLBACKS
  * @param {Array} [props.tags=[]] - Available tags to filter by: [{ id: number, label: string }, ...]
  * @param {object} [props.selectedFilters] - Current filter state
- * @param {Array} [props.selectedFilters.tagIds=[]] - Currently selected tag IDs
- * @param {string} [props.selectedFilters.searchText=''] - Current search query text
  * @param {Function} props.onFilterChange - Callback fired on any filter change
  *   Called with: { tagIds: number[], searchText: string }
  *
@@ -55,7 +53,6 @@ const Filter = ({
 
   const hasActiveFilters = selectedTagIds.length > 0 || searchText.length > 0;
 
-  // eslint-disable-next-line jsdoc/require-jsdoc
   const handleTagClick = (tagId) => {
     const newTagIds = selectedTagIds.includes(tagId)
       ? selectedTagIds.filter((id) => id !== tagId)
@@ -65,7 +62,6 @@ const Filter = ({
     onFilterChange({ tagIds: newTagIds, searchText });
   };
 
-  // eslint-disable-next-line jsdoc/require-jsdoc
   const handleSearchChange = (e) => {
     const newSearchText = e.target.value;
     setSearchText(newSearchText);

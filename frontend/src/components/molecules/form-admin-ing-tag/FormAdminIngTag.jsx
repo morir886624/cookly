@@ -37,7 +37,6 @@ const FormAdminIngTag = forwardRef(function FormAdminIngEntity(
         setFieldValue('label', entity.label);
       } else {
         setFieldValue('name', entity.name);
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         setSelectedCategoryId(entity.categoryId);
         setSelectedUnitIds(entity?.units?.map((u) => u.id));
       }
@@ -46,17 +45,17 @@ const FormAdminIngTag = forwardRef(function FormAdminIngEntity(
       setSelectedCategoryId(null);
       setSelectedUnitIds([]);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, entity, type]);
 
   // Toggle a unit ID in the selectedUnitIds array
-  // eslint-disable-next-line jsdoc/require-jsdoc
+
   const toggleUnit = (unitId) => {
     setSelectedUnitIds((prev) =>
       prev.includes(unitId) ? prev.filter((id) => id !== unitId) : [...prev, unitId]
     );
   };
 
-  // eslint-disable-next-line jsdoc/require-jsdoc
   const handleBackdropClick = (e) => {
     if (e.target === ref?.current && e.button === 0) {
       handleCancel();

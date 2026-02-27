@@ -11,45 +11,9 @@ import RecipeList from '@/components/organisms/recipe-list/RecipeList';
 import filterRecipes from '@/utils/filterRecipes';
 
 /**
- * SessionRecipeCard — UI Molecule for managing recipes inside
- * a shopping/planning session.
+ * MyFavorites page — displays user's favorited recipes with filtering
  *
- * Displays the recipe thumbnail, title, portion counter, and a remove button.
- * Supports a slide‑left animation when the recipe is removed.
- *
- * All business logic (removal, undo via toast, updating portions) is
- * delegated to the parent component through callbacks.
- *
- * @component
- *
- * @param {object} props - Component properties
- *
- * @param {object} props.recipe - Recipe data
- * @param {number|string} props.recipe.id - Unique recipe identifier
- * @param {string} props.recipe.title - Recipe title
- * @param {string} [props.recipe.photoUrl] - Optional URL to the recipe image
- * @param {number} props.recipe.defaultServings - Default number of servings
- *
- * @param {number} props.portions - Current portions used in the session
- *
- * @param {Function} props.onPortionChange
- * Callback triggered when the user increases or decreases the portions.
- * Receives `newPortions: number` as its only argument.
- *
- * @param {Function} props.onRemove
- * Callback fired when the user clicks the remove button.
- * The parent component is responsible for removing the recipe
- * and handling undo/toasts.
- *
- * @returns {JSX.Element} A fully interactive recipe card for session usage
- *
- * @example
- * <SessionRecipeCard
- *   recipe={recipe}
- *   portions={8}
- *   onPortionChange={(p) => updateSessionRecipePortions(recipe.id, p)}
- *   onRemove={() => handleRemoveRecipe(recipe.id)}
- * />
+ * @returns {JSX.Element}
  */
 const MyFavorites = () => {
   const navigate = useNavigate();

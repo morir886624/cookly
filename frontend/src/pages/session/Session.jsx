@@ -29,12 +29,11 @@ const Session = () => {
   const finalizeSession = useSessionStore((s) => s.finalizeSession);
   const addRecipeToSession = useSessionStore((s) => s.addRecipeToSession);
   const clearSession = useSessionStore((s) => s.clearSession);
-  // eslint-disable-next-line jsdoc/require-jsdoc
+
   const handlePortionChange = (recipeId, newPortion) => {
     updateSessionRecipePortions(recipeId, newPortion);
   };
 
-  // eslint-disable-next-line jsdoc/require-jsdoc
   const handleRemoveRecipe = (recipeId) => {
     const removedRecipe = sessionRecipes.find((item) => item.recipeId === recipeId);
     removeRecipeFromSession(recipeId);

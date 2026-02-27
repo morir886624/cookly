@@ -56,7 +56,7 @@ const VerifyEmail = () => {
     return () => {
       if (timer) clearTimeout(timer);
     };
-  }, [token, setAuthToken, navigate]);
+  }, [token, setAuthToken, navigate, setUser]);
 
   if (error) {
     if (import.meta.env.DEV) console.error(error);

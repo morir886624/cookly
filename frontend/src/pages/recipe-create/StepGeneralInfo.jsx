@@ -11,10 +11,14 @@ import useFormControl from '@/hooks/useFormControl';
 import { minLength, required } from '@/utils/validators';
 import Button from '@/components/atoms/button/Button';
 import FormError from '@/components/atoms/form-error/FormError';
+
 /**
- * composant pour la gestion des infos générales de la recette : titre, description, photo, tags, temps, portions, difficulté
+ * Step 1 — general recipe info: title, description, photo, tags, time, portions, difficulty
+ *
+ * @param {object} props
+ * @param {function} props.setStep - Navigate to a different step
  * @returns {JSX.Element}
- * TODO : validation des champs, gestion des erreurs, upload de photo
+ * @todo validation des champs, gestion des erreurs, upload de photo
  */
 const StepGeneralInfo = ({ setStep }) => {
   const { recipe, setRecipeFields, addTag, removeTag } = useCreateRecipeStore();
@@ -34,7 +38,7 @@ const StepGeneralInfo = ({ setStep }) => {
     defaultServings: [required('Portions par défaut requis')],
     declaredDifficulty: [required('Difficulté requis')],
   };
-  const { values, errors, touched, handleChange, setFieldValue, handleBlur, handleSubmit, reset } =
+  const { values, errors, touched, handleChange, setFieldValue, handleBlur, handleSubmit } =
     useFormControl(
       {
         title: recipe.title || '',
@@ -87,8 +91,8 @@ const StepGeneralInfo = ({ setStep }) => {
     setIsSubmitting(true);
     try {
       setRecipeFields(formValues);
-      console.log('Step 1 validé :', formValues);
-      console.log(recipe);
+      if (import.meta.env.DEV) console.warn('Step 1 validé :', formValues);
+      if (import.meta.env.DEV) console.warn(recipe);
       setStep(2);
     } catch (error) {
       // Error handling is done in the store (toast notifications)

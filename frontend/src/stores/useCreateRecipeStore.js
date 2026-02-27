@@ -32,7 +32,7 @@ const initialRecipe = {
 
 export const useCreateRecipeStore = create(
   persist(
-    devtools((set, get) => ({
+    devtools((set, _get) => ({
       recipe: initialRecipe,
       loading: false,
       error: null,

@@ -25,6 +25,8 @@ import styles from './ReviewCard.module.css';
  * @param {number} props.rating - Quality rating (1-5)
  * @param {number} props.difficulty - Perceived difficulty (1-3)
  * @param {string} props.comment - Review comment
+ *
+ * @returns {JSX.Element}
  */
 const ReviewCard = ({ reviewId, recipeId, author, createdAt, rating, difficulty, comment }) => {
   const reviewSignalerRef = useRef(null);

@@ -50,7 +50,6 @@ const FormSignaler = forwardRef(function FormSignaler({ type, targetId, authorId
   const { values, errors, touched, handleChange, setFieldValue, handleBlur, handleSubmit, reset } =
     useFormControl({ reason: '', details: '' }, validationSchema);
 
-  // eslint-disable-next-line jsdoc/require-jsdoc
   const onSubmit = async (formValues) => {
     setIsSubmitting(true);
 
@@ -67,7 +66,6 @@ const FormSignaler = forwardRef(function FormSignaler({ type, targetId, authorId
     onClose();
   };
 
-  // eslint-disable-next-line jsdoc/require-jsdoc
   const handleBackdropClick = (e) => {
     if (e.target === ref?.current && e.button === 0) {
       handleClose();

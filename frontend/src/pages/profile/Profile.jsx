@@ -35,6 +35,8 @@ const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
   const { user, logoutUser } = useLoginStore();
   const [pendingReportsCount, setPendingReportsCount] = useState(0);
   const [hiddenRecipesCount, setHiddenRecipesCount] = useState(0);
+  // TODO: setup default servings and wire to actual user preferences
+  // eslint-disable-next-line no-unused-vars
   const [usersDefaultServings, setUsersDefaultServings] = useState(defaultServings);
   const navigate = useNavigate();
   const { markAllRead } = useNotificationsStore();

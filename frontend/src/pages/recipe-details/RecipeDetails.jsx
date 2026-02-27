@@ -154,17 +154,16 @@ const RecipeDetails = () => {
     }
   }, [recipe?.defaultServings, numericId, recipe, getRecipePortions]);
 
-  // eslint-disable-next-line jsdoc/require-jsdoc
   const handleGoback = () => navigate(-1);
   // Modified by thomas 10/02 for potions management
-  // eslint-disable-next-line jsdoc/require-jsdoc
+
   const handleInc = () =>
     setPortions((p) => {
       const next = p + 1;
       setRecipePortions(numericId, next);
       return next;
     });
-  // eslint-disable-next-line jsdoc/require-jsdoc
+
   const handleDec = () =>
     setPortions((p) => {
       const next = p > 1 ? p - 1 : 1;
@@ -172,12 +171,10 @@ const RecipeDetails = () => {
       return next;
     });
 
-  // eslint-disable-next-line jsdoc/require-jsdoc
   const formatMinutes = (m) => `${Number(m ?? 0)} min`;
 
   const preparationTimeStr = formatMinutes(recipe.preparationTime);
 
-  // eslint-disable-next-line jsdoc/require-jsdoc
   const handleTabChange = (tab) => setActiveTab(tab);
 
   // Added by thomas 10/02

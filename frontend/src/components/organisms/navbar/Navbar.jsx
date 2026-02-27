@@ -12,6 +12,7 @@ const Navbar = () => {
     if (isAuthenticated && user) {
       fetchUnreadCount(user.userId);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, user]);
 
   const closeAdminPopover = () => {

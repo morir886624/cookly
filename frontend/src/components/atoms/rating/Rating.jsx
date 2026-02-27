@@ -5,8 +5,9 @@ import styles from './Rating.module.css';
  * Rating Component
  * Displays average recipe rating with number of reviews
  *
- * @param {number} rating - Average rating (e.g. 4.5)
- * @param {number} totalReviews - Total number of reviews
+ * @param {object} props
+ * @param {number} props.rating - Average rating (e.g. 4.5)
+ * @param {number} props.totalReviews - Total number of reviews
  * @returns {JSX.Element}
  *
  * @todo Replace hardcoded values with store props

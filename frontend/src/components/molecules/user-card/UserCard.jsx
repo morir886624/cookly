@@ -5,12 +5,18 @@ import styles from './UserCard.module.css';
 import { DateTime } from 'luxon';
 
 /**
- *
- */
+   * UserCard component — expandable card showing user info and admin actions
+   *
+   * @param {object} props
+   * @param {object} props.user - User data object
+   * @param {string[]} props.actions - Array of action labels
+   * @param {function} props.onAction - Callback when action clicked: onAction(actionLabel,
+  userId)
+   * @returns {JSX.Element}
+   */
 const UserCard = ({ user, actions, onAction }) => {
   const {
     pseudonyme,
-    name,
     email,
     avatar,
     role,
@@ -25,7 +31,7 @@ const UserCard = ({ user, actions, onAction }) => {
     anonymized,
   } = user;
   // Format ban end date
-  // eslint-disable-next-line jsdoc/require-jsdoc
+
   const formatBanDate = (dateStr) => {
     if (!dateStr) return '';
     const dt = DateTime.fromISO(dateStr);

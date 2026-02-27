@@ -9,7 +9,6 @@ import filterRecipes from '../../utils/filterRecipes';
 import LoadingCard from '@/components/molecules/loading-card/LoadingCard';
 import useRecipeActions from '@/hooks/useRecipeActions';
 import { updateRecipeBadge } from '@/services/api';
-import { Cpu } from 'lucide-react';
 import ConfirmModal from '@/components/molecules/confirm-modal/ConfirmModal';
 
 const HomePage = () => {
@@ -56,7 +55,6 @@ const HomePage = () => {
     }
   }, [fetchPublishedRecipes, fetchTags, fetchFavorites, userId]);
 
-  // eslint-disable-next-line jsdoc/require-jsdoc
   const handleFilterChange = (filters) => {
     setSelectedFilters(filters);
   };

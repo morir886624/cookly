@@ -92,6 +92,9 @@ export const useRecipeStore = create(
 
       /**
        * Store user's portion adjustment for a recipe (persists across page navigation)
+       *
+       * @param {number} recipeId
+       * @param {number} portions
        */
       setRecipePortions: (recipeId, portions) => {
         if (portions <= 0) return;

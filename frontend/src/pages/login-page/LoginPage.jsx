@@ -64,12 +64,10 @@ const LoginPage = () => {
     }
   }, [error, clearErrors]);
 
-  // eslint-disable-next-line jsdoc/require-jsdoc
   const handleLoginSubmit = (formValues) => {
     login(formValues);
   };
 
-  // eslint-disable-next-line jsdoc/require-jsdoc
   const handleRegisterSubmit = async (formValues) => {
     await register(formValues);
   };

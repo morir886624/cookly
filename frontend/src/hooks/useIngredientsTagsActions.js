@@ -48,7 +48,7 @@ const useIngredientsTagsActions = () => {
   const closeDeleteModal = () => {
     setDeleteModal(null);
   };
-  // eslint-disable-next-line jsdoc/require-jsdoc
+
   const handleEntityActions = (actionLabel, _entityId, entity, entityType) => {
     switch (actionLabel) {
       case 'Modifier':
@@ -61,7 +61,7 @@ const useIngredientsTagsActions = () => {
         break;
     }
   };
-  // eslint-disable-next-line jsdoc/require-jsdoc
+
   const handleFormSubmit = async (formData, storeActions) => {
     const { mode, type, entity } = formModal;
     const { label, name, categoryId, unitIds } = formData;
@@ -85,7 +85,7 @@ const useIngredientsTagsActions = () => {
     }
     closeFormModal();
   };
-  // eslint-disable-next-line jsdoc/require-jsdoc
+
   const handleDeleteConfirm = async (storeActions) => {
     const { type, entity } = deleteModal;
 

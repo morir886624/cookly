@@ -15,7 +15,6 @@ import {
   verifyEmailToken,
 } from '../utils/jwt.js';
 import { sendValidationCreateUserEmail } from './mail.service.js';
-import { log } from 'node:console';
 
 /**
  * Login user with email and password

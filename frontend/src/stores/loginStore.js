@@ -18,7 +18,7 @@ const useLoginStore = create(
       hasHydrated: false,
 
       // Action : Login
-      // eslint-disable-next-line jsdoc/require-jsdoc
+
       login: async ({ email, password }) => {
         set({ loading: true, error: null });
         try {
@@ -43,14 +43,13 @@ const useLoginStore = create(
       },
 
       // Fills store with user data from /auth/me after email login
-      // eslint-disable-next-line jsdoc/require-jsdoc
+
       setUser: (userData) => {
         set({
           user: userData,
         });
       },
 
-      // eslint-disable-next-line jsdoc/require-jsdoc
       setAuthToken: ({ accessToken, refreshToken }) => {
         set({
           token: accessToken,
@@ -80,14 +79,14 @@ const useLoginStore = create(
     })),
     {
       name: 'auth-store',
-      // eslint-disable-next-line jsdoc/require-jsdoc
+
       partialize: (state) => ({
         user: state.user,
         token: state.token,
         isAuthenticated: state.isAuthenticated,
         error: state.error,
       }),
-      onRehydrateStorage: () => (state, error) => {
+      onRehydrateStorage: () => (state, _error) => {
         state.hasHydrated = true;
       },
     }

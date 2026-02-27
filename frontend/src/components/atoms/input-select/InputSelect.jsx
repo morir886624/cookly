@@ -19,7 +19,7 @@ import { useState, useRef, useEffect } from 'react';
  *   disabled={false}
  * />
  *
- * @param {Object} props
+ * @param {object} props
  * @param {string} props.value - Currently selected value.
  * @param {(option: string) => void} props.onChange - Callback triggered when an option is selected.
  * @param {string[]} props.options - List of selectable options.

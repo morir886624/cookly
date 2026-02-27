@@ -42,7 +42,7 @@ export const createTag = async (label) => {
 
 export const updateTag = async (tagId, label) => {
   try {
-    const response = await fetchWithAuth(`${url}/${tagId}`, {
+    await fetchWithAuth(`${url}/${tagId}`, {
       method: 'PATCH',
       body: JSON.stringify({ label }),
     });
@@ -55,7 +55,7 @@ export const updateTag = async (tagId, label) => {
 
 export const deleteTag = async (tagId) => {
   try {
-    const response = await fetchWithAuth(`${url}/${tagId}`, {
+    await fetchWithAuth(`${url}/${tagId}`, {
       method: 'DELETE',
     });
     toast.success('Tag supprimé');

@@ -3,7 +3,7 @@ import { useCreateRecipeStore } from '@/stores/useCreateRecipeStore';
 import { toast } from 'react-toastify';
 
 const useCreateRecipeActions = () => {
-  const { recipe, swapIngredients, removeIngredient, swapSteps, removeStep, setRecipeField } =
+  const { recipe, swapIngredients, removeIngredient, swapSteps, removeStep } =
     useCreateRecipeStore();
 
   const handleCreateRecipeActions = (context, actionLabel, elementId) => {
@@ -12,15 +12,15 @@ const useCreateRecipeActions = () => {
         switch (actionLabel) {
           case 'Monter':
             swapIngredients(elementId, elementId - 1);
-            // console.log('Monter ingredient ' + elementId);
+            // if (import.meta.env.DEV) console.warn('Monter ingredient ' + elementId);
             break;
           case 'Descendre':
             swapIngredients(elementId, elementId + 1);
-            // console.log('Descendre ingredient ' + elementId);
+            // if (import.meta.env.DEV) console.warn('Descendre ingredient ' + elementId);
             break;
           case 'Supprimer':
             removeIngredient(elementId);
-            // console.log('Supprimer ingredient ' + elementId);
+            // if (import.meta.env.DEV) console.warn('Supprimer ingredient ' + elementId);
             break;
           default:
             console.warn(`Action ${actionLabel} not implemented`);
@@ -31,15 +31,15 @@ const useCreateRecipeActions = () => {
         switch (actionLabel) {
           case 'Monter':
             swapSteps(elementId, elementId - 1);
-            // console.log('Monter étape ' + elementId);
+            // if (import.meta.env.DEV) console.warn('Monter étape ' + elementId);
             break;
           case 'Descendre':
             swapSteps(elementId, elementId + 1);
-            // console.log('Descendre étape ' + elementId);
+            // if (import.meta.env.DEV) console.warn('Descendre étape ' + elementId);
             break;
           case 'Supprimer':
             removeStep(elementId);
-            // console.log('Supprimer étape ' + elementId);
+            // if (import.meta.env.DEV) console.warn('Supprimer étape ' + elementId);
             break;
           default:
             console.warn(`Action ${actionLabel} not implemented`);
@@ -53,7 +53,7 @@ const useCreateRecipeActions = () => {
   };
 
   const handleSubmitRecipe = (context) => {
-    console.log('Submitting recipe with context : ', recipe, context);
+    if (import.meta.env.DEV) console.warn('Submitting recipe with context : ', recipe, context);
     switch (context) {
       case 'submit':
         submitRecipe({ ...recipe, statusId: 2 }) // 2 = pending

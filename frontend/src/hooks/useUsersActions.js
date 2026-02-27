@@ -2,10 +2,14 @@ import { useState } from 'react';
 import { banUser, restoreAccount, unbanUser, updateUserRole } from '../services/api';
 
 /**
-   * Hook for handling user management actions
-   * @param {string} context - Context (e.g., 'users')
-   * @param {Function} onRoleUpdate - Callback(userId, newRole) after API success
-   * @returns {object} { handleUsersActions, banModal, openBanModal, closeBanModal,
+  * Hook for handling user management actions
+  * @param {string} context - Context (e.g., 'users')
+  * @param {Function} onRoleUpdate - Callback(userId, newRole) after API success
+  * 
+  *  @param {Function} onBanUpdate - Callback after ban/unban action
+  * @param {Function} onDeletionUpdate - Callback after account deletion action
+  *
+  * @returns {object} { handleUsersActions, banModal, openBanModal, closeBanModal,
   handleBanSubmit }
    */
 const useUsersActions = (context, onRoleUpdate, onBanUpdate, onDeletionUpdate) => {

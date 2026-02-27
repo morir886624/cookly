@@ -5,10 +5,11 @@ import styles from './DifficultyHats.module.css';
  * DifficultyHats Component
  * Displays or selects recipe difficulty with chef hats
  *
- * @param {Object} props
+ * @param {object} props
  * @param {number} [props.difficulty=1] - Difficulty level (read-only mode)
  * @param {number} [props.value] - Selected difficulty (interactive mode)
  * @param {(value: number) => void} [props.onChange] - Change handler
+ * @param {string} [props.variant='']
  *
  * @returns {JSX.Element}
  */

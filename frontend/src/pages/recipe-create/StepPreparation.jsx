@@ -10,8 +10,11 @@ import useFormControl from '@/hooks/useFormControl';
 import FormError from '@/components/atoms/form-error/FormError';
 
 /**
- * composant pour la gestion des étapes de préparation de la recette : description de chaque étape, ordre des étapes
- * @returns
+ * Step 3 — preparation steps management for recipe creation
+ *
+ * @param {object} props
+ * @param {function} props.setStep - Navigate to a different step
+ * @returns {JSX.Element}
  */
 const StepPreparation = ({ setStep }) => {
   const { recipe, addStep, updateStep } = useCreateRecipeStore();
@@ -42,7 +45,6 @@ const StepPreparation = ({ setStep }) => {
   const handleStep3Submit = async () => {
     setIsSubmitting(true);
     try {
-      console.log(recipe);
       if (setStep) {
         setStep(4);
       }

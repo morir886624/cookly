@@ -292,6 +292,7 @@ const useShoppingListStore = create(
 
       /**
        * Helper : Get summary text for UI
+       * @returns {string}
        */
       getSummaryText: () => {
         const state = get();
@@ -304,7 +305,6 @@ const useShoppingListStore = create(
     })),
     {
       name: 'shopping-list',
-      // eslint-disable-next-line jsdoc/require-jsdoc
       partialize: (state) => ({
         items: state.items,
         categories: state.categories,

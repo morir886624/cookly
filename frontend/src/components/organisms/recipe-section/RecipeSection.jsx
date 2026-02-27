@@ -1,5 +1,4 @@
 import CollapsibleSection from '@/components/molecules/collapsible-section/CollapsibleSection';
-import styles from './RecipeSection.module.css';
 import RecipeCard from '@/components/molecules/recipe-card/RecipeCard';
 
 /**

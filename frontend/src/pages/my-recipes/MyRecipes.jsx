@@ -45,6 +45,8 @@ const MyRecipes = () => {
     setSelectedFilters(filters);
   };
 
+  // TODO: Allow filtering the futur
+  // eslint-disable-next-line no-unused-vars
   const filteredRecipes = useMemo(() => {
     if (!myRecipes || myRecipes.length === 0) {
       return [];

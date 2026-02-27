@@ -3,7 +3,6 @@ import { toast } from 'react-toastify';
 import fetchWithAuth from './apiClient';
 import { API_URL } from './config';
 
-// eslint-disable-next-line jsdoc/require-jsdoc
 export const loginUser = async ({ email, password }) => {
   // TODO: add taosts here rather than in LoginPage.jsx
   try {
@@ -31,7 +30,6 @@ export const loginUser = async ({ email, password }) => {
   }
 };
 
-// eslint-disable-next-line jsdoc/require-jsdoc
 export const getMe = async (token) => {
   const data = await fetchWithAuth(
     `${API_URL}/auth/me`,
@@ -46,6 +44,11 @@ export const getMe = async (token) => {
 
 /**
  * Création de compte - Envoie un email de vérification
+ *
+ * @param {object} root0
+ * @param {string} root0.email
+ * @param {string} root0.password
+ * @returns {Promise<void>}
  */
 export const register = async ({ email, password }) => {
   try {
@@ -83,7 +86,6 @@ export const register = async ({ email, password }) => {
   }
 };
 
-// eslint-disable-next-line jsdoc/require-jsdoc
 export const verifyEmailToken = async (token) => {
   try {
     const response = await fetch(`${API_URL}/auth/verify-email?token=${token}`, {

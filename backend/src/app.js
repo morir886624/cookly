@@ -38,7 +38,7 @@ app.get('/', (req, res) => {
   });
 });
 
-app.use((req, res, next) => {
+app.use((req, _res, _next) => {
   throw new NotFoundError(`Route ${req.method} ${req.path} n'existe pas`);
 });
 

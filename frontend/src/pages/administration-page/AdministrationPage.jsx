@@ -17,11 +17,10 @@ const AdministrationPage = () => {
     updateStatus
   );
 
-  // eslint-disable-next-line jsdoc/require-jsdoc
   const getRecipePendingActions = () => ADMINISTRATION_ACTIONS.recipePending;
-  // eslint-disable-next-line jsdoc/require-jsdoc
+
   const getRecipeHiddenActions = () => ADMINISTRATION_ACTIONS.recipeHidden;
-  // eslint-disable-next-line jsdoc/require-jsdoc
+
   const getReviewActions = () => ADMINISTRATION_ACTIONS.review;
 
   if (loading) return <div>Chargement...</div>;

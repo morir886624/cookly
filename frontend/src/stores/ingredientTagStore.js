@@ -41,33 +41,32 @@ const useIngredientTagStore = create(
         set({ error: err.message || 'Erreur lors du chargement des données', loading: false });
       }
     },
-    // eslint-disable-next-line jsdoc/require-jsdoc
+
     addTag: async (label) => {
       await createTag(label);
       await get().fetchAllData();
     },
-    // eslint-disable-next-line jsdoc/require-jsdoc
+
     editTag: async (tagId, label) => {
       await updateTag(tagId, label);
       await get().fetchAllData();
     },
-    // eslint-disable-next-line jsdoc/require-jsdoc
+
     removeTag: async (tagId) => {
       await deleteTag(tagId);
       await get().fetchAllData();
     },
-    // eslint-disable-next-line jsdoc/require-jsdoc
+
     addIngredient: async (name, categoryId, unitIds) => {
       await createIngredient(name, categoryId, unitIds);
       await get().fetchAllData();
     },
-    // eslint-disable-next-line jsdoc/require-jsdoc
+
     editIngredient: async (ingredientId, name, categoryId, unitIds) => {
       await updateIngredient(ingredientId, name, categoryId, unitIds);
       await get().fetchAllData();
     },
 
-    // eslint-disable-next-line jsdoc/require-jsdoc
     removeIngredient: async (ingredientId) => {
       await deleteIngredient(ingredientId);
       await get().fetchAllData();
