@@ -87,7 +87,7 @@ const HomePage = () => {
     setBadgeTarget(null);
   };
 
-  if (error) return <p>Erreur : {error}</p>;
+  if (error) return <p>Erreur lors du chargement des recettes.</p>;
 
   return (
     <>
