@@ -18,7 +18,7 @@ const UserCard = ({ user, actions, onAction }) => {
   const {
     pseudonyme,
     email,
-    avatar,
+    avatarUrl,
     role,
     recipesCreated,
     reviewsWritten,
@@ -39,7 +39,7 @@ const UserCard = ({ user, actions, onAction }) => {
     if (dt.year >= 2099) return 'définitivement';
     return `jusqu'au ${dt.toLocaleString(DateTime.DATE_FULL)}`;
   };
-
+  console.log(user);
   const creationDate = DateTime.fromISO(createdAt).toLocaleString(DateTime.DATE_FULL);
 
   return (
@@ -48,7 +48,9 @@ const UserCard = ({ user, actions, onAction }) => {
         <summary>
           <div className={styles.photo}>
             <img
-              src={avatar || 'https://upload.wikimedia.org/wikipedia/commons/9/9e/Male_Avatar.jpg'}
+              src={
+                avatarUrl || 'https://upload.wikimedia.org/wikipedia/commons/9/9e/Male_Avatar.jpg'
+              }
               alt={`Photo de ${pseudonyme}`}
             />
           </div>

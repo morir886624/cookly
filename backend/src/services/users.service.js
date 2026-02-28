@@ -22,37 +22,13 @@ import {
 } from '../utils/errors.js';
 import cloudinary from '../config/cloudinary.js';
 import bcrypt from 'bcrypt';
+import { snakeToCamel } from '../utils/formatKeys.js';
 
 /* ---------------------- USERS ---------------------- */
 
 const findAllUsers = async () => {
   const users = await fetchAll();
-  return users.map(
-    ({
-      user_id,
-      is_active,
-      created_at,
-      updated_at,
-      roles,
-      banned_at,
-      ban_until,
-      ban_reason,
-      marked_for_deletion_at,
-      ...rest
-    }) => ({
-      id: user_id,
-      role: roles.label,
-      isActive: is_active,
-      createdAt: created_at,
-      updatedAt: updated_at,
-      bannedAt: banned_at,
-      banUntil: ban_until,
-      banReason: ban_reason,
-      isBanned: ban_until ? new Date(ban_until) > new Date() : false,
-      markedForDeletionAt: marked_for_deletion_at,
-      ...rest,
-    })
-  );
+  return snakeToCamel(users);
 };
 
 const updateUserRole = async (userId, newRoleLabel) => {

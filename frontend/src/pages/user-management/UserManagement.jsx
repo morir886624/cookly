@@ -35,7 +35,7 @@ const UserManagement = () => {
       <div className={styles.userList}>
         {users.map((user) => (
           <UserCard
-            key={user.id}
+            key={user.userId}
             user={user}
             actions={
               user.isBanned
