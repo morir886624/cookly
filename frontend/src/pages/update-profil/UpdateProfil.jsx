@@ -123,6 +123,9 @@ const UpdateProfil = () => {
       });
       if (result?.user) {
         setUser({ ...user, ...result.user });
+        if (result.user.emailChangeRequested) {
+          toast.info('Un email de confirmation a été envoyé à votre nouvelle adresse');
+        }
       }
     }
 

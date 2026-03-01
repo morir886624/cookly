@@ -12,17 +12,23 @@ import {
   restoreAccount,
   updateProfile,
   updateAvatar,
+  updatePendingEmail,
 } from '../repositories/users.repository.js';
-import { findByIdWithPassword } from '../repositories/auth.repository.js';
+import {
+  findByIdWithPassword,
+  updateEmailVerificationToken,
+} from '../repositories/auth.repository.js';
 import {
   ValidationError,
   NotFoundError,
   ForbiddenError,
   UnauthorizedError,
 } from '../utils/errors.js';
+import { generateEmailVerificationToken } from '../utils/jwt.js';
 import cloudinary from '../config/cloudinary.js';
 import bcrypt from 'bcrypt';
 import { snakeToCamel } from '../utils/formatKeys.js';
+import { sendEmailChangeVerification } from './mail.service.js';
 
 /* ---------------------- USERS ---------------------- */
 
@@ -215,15 +221,31 @@ const updateUserProfileService = async (userId, data) => {
 
   const updateData = {};
   if (data.pseudonyme) updateData.pseudonyme = data.pseudonyme;
-  if (data.email) updateData.email = data.email;
 
-  const updated = await updateProfile(userId, updateData);
+  let emailChangeRequested = false;
+
+  if (data.email && data.email !== user.email) {
+    emailChangeRequested = true;
+    await updatePendingEmail(userId, data.email);
+
+    const token = generateEmailVerificationToken(userId, data.email);
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+    await updateEmailVerificationToken(userId, token, expiresAt);
+
+    await sendEmailChangeVerification(data.email, token);
+  }
+
+  let updated = user;
+  if (Object.keys(updateData).length > 0) {
+    updated = await updateProfile(userId, updateData);
+  }
 
   return {
     id: updated.user_id,
     pseudonyme: updated.pseudonyme,
     email: updated.email,
     avatarUrl: updated.avatar_url,
+    emailChangeRequested,
   };
 };
 

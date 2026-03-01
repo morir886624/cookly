@@ -73,6 +73,7 @@ CREATE TABLE Users(
    email_verified BOOLEAN DEFAULT FALSE,
    email_verify_token VARCHAR(255),
    email_verify_expires TIMESTAMP,
+   pending_email VARCHAR(50),
    PRIMARY KEY(user_id),
    UNIQUE(pseudonyme),
    UNIQUE(email),

@@ -11,7 +11,6 @@ const __dirname = path.dirname(__filename);
 // Construct path relative to src/services/mail.service.js → src/templates/emails
 const TEMPLATES_DIR = path.resolve(__dirname, '..', 'templates', 'emails');
 
-// Création du mail transporter
 const transporter = nodemailer.createTransport({
   host: env.MAIL_HOST,
   port: env.MAIL_PORT,
@@ -42,10 +41,7 @@ const renderTemplate = (templateName, variables) => {
   return html;
 };
 
-/**
- * Send verification email
- */
-async function sendValidationCreateUserEmail(to, token) {
+const sendValidationCreateUserEmail = async (to, token) => {
   const verifyLink = `${env.FRONTEND_URL}/verify-email?token=${token}`;
 
   const html = renderTemplate('verify-email', {
@@ -58,12 +54,9 @@ async function sendValidationCreateUserEmail(to, token) {
     subject: 'Confirmez votre email - Cookly',
     html,
   });
-}
+};
 
-/**
- * Send password reset email
- */
-async function sendResetPasswordEmail(to, token) {
+const sendResetPasswordEmail = async (to, token) => {
   const resetLink = `${env.FRONTEND_URL}/reset-password?token=${token}`;
 
   const html = renderTemplate('reset-password', {
@@ -76,7 +69,21 @@ async function sendResetPasswordEmail(to, token) {
     subject: 'Réinitialisez votre mot de passe - Cookly',
     html,
   });
-}
+};
 
-// Export des fonctions
-export { sendResetPasswordEmail, sendValidationCreateUserEmail };
+const sendEmailChangeVerification = async (to, token) => {
+  const verifyLink = `${env.FRONTEND_URL}/verify-email?token=${token}`;
+
+  const html = renderTemplate('verify-email-change', {
+    VERIFY_LINK: verifyLink,
+  });
+
+  await transporter.sendMail({
+    from: `Cookly <${env.MAIL_FROM}>`,
+    to,
+    subject: 'Confirmez votre nouvelle adresse email - Cookly',
+    html,
+  });
+};
+
+export { sendResetPasswordEmail, sendValidationCreateUserEmail, sendEmailChangeVerification };

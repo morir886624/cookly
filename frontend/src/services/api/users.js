@@ -80,7 +80,9 @@ export const updateUserProfile = async (userId, { pseudonyme, email }) => {
         ...(email && { email }),
       }),
     });
-    toast.success('Profil mis à jour');
+    if (!data.user.emailChangeRequested) {
+      toast.success('Profil mis à jour');
+    }
     return data;
   } catch (error) {
     if (!error.isAuthError || !error.status) {

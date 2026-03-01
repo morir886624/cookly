@@ -19,3 +19,6 @@ Thumbs.db
 
 # Git aplly experimentations
 *.patch
+
+# Automated DB backups from prod
+backups

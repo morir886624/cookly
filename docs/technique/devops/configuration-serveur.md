@@ -12,7 +12,7 @@ footer: Configuration Serveur - Projet CDA - Page ${pageNo} / ${totalPages}
 ---
 
 **Date de création :** 12/02/2026 - T. KARCHER
-**Date de modification :** 16/02/2026 - T. KARCHER
+**Date de modification :** 28/02/2026 - T. KARCHER
 **Matière :** Documentation
 
 ---
@@ -547,17 +547,110 @@ sudo certbot renew --dry-run
 
 Certbot modifie automatiquement la configuration nginx pour ajouter les directives SSL. Les certificats sont stockés dans `/etc/letsencrypt/live/cookly.karcherthomas.com/`.
 
-## 10. Récapitulatif des fichiers
+## 10. Sauvegardes automatiques PostgreSQL
 
-| Fichier                                                    | Rôle                                            |
-| ---------------------------------------------------------- | ----------------------------------------------- |
-| `/etc/ssh/sshd_config.d/maconfig.conf`                     | Configuration SSH personnalisée                 |
-| `/etc/ssh/sshd_config.d/50-cloud-init.conf`                | Override OVH (PasswordAuthentication)           |
-| `/etc/fail2ban/jail.d/maconfig.local`                      | Configuration Fail2ban personnalisée            |
-| `/etc/nginx/nginx.conf`                                    | Config Nginx principale (include sites-enabled) |
-| `/etc/nginx/sites-available/cookly.karcherthomas.com.conf` | Config Nginx du site Cookly                     |
-| `/etc/letsencrypt/live/cookly.karcherthomas.com/`          | Certificats SSL (Certbot)                       |
-| `/var/www/html/maintenance/index.html`                     | Page de maintenance                             |
+Mise en place d'une stratégie de sauvegarde automatique de la base de données avec rotation et copie locale.
+
+### 10.1 Utilisateur système dédié
+
+Un utilisateur système `cookly-backup` est créé uniquement pour posséder les fichiers de sauvegarde.
+ Il ne peut pas se connecter au serveur de manière interactive (`nologin`).
+
+```bash
+sudo useradd \
+  --system \
+  --no-create-home \
+  --shell /usr/sbin/nologin \
+  --home-dir /var/backups/cookly \
+  cookly-backup
+```
+
+### 10.2 Répertoire de sauvegarde
+
+```bash
+sudo mkdir -p /var/backups/cookly
+sudo chown cookly-backup:cookly-backup /var/backups/cookly
+sudo chmod 750 /var/backups/cookly
+
+# Ajouter l'utilisateur courant au groupe pour accès en lecture
+sudo usermod -aG cookly-backup thomas
+```
+
+Permissions résultantes : le propriétaire peut lire/écrire, le groupe peut lire, les autres n'ont aucun accès.
+
+### 10.3 Service de sauvegarde automatique
+
+Le service prodrigestivill/postgres-backup-local est ajouté à docker-compose.prod.yml. Il se
+connecte à PostgreSQL via le réseau Docker interne (aucun port exposé), effectue un pg_dump compressé quotidiennement et gère la rotation automatique.
+
+```yaml
+postgres-backup:
+  image: prodrigestivill/postgres-backup-local:17-alpine
+  restart: unless-stopped
+  user: "997:986"   # UID:GID de cookly-backup
+  volumes:
+    - /var/backups/cookly:/backups
+  environment:
+    POSTGRES_HOST: postgres
+    POSTGRES_DB: ${POSTGRES_DB}
+    POSTGRES_USER: ${POSTGRES_USER}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    POSTGRES_EXTRA_OPTS: -Z1 --schema=public --blobs
+    SCHEDULE: "@daily"
+    BACKUP_KEEP_DAYS: 7
+    BACKUP_KEEP_WEEKS: 2
+    BACKUP_KEEP_MONTHS: 1
+    TZ: Europe/Paris
+  networks:
+    - cookly-network
+  depends_on:
+    postgres:
+      condition: service_healthy
+```
+
+Structure générée dans /var/backups/cookly/ :
+
+daily/      → 1 fichier par jour, conservés 7 jours
+last/       → horodatage à la minute (récupération précise)
+monthly/    → 1 fichier par mois, conservé 1 mois
+weekly/     → 1 fichier par semaine, conservés 2 semaines
+
+Chaque dossier contient un lien symbolique *-latest.sql.gz pointant vers le fichier le plus récent.
+
+Pour déclencher une sauvegarde manuellement :
+
+```bash
+docker exec cookly-prod-postgres-backup-1 /backup.sh
+```
+
+### 10.4 Récupération sur la machine locale
+
+Un cron job sur la machine de développement récupère quotidiennement la dernière sauvegarde via SCP, en utilisant l'accès SSH existant (vps-ovh).
+
+```bash
+# Sur la machine locale — éditer le crontab
+EDITOR=nano crontab -e
+
+# Ligne à ajouter (exécution à 9h chaque jour)
+0 9 * * * scp vps-ovh:/var/backups/cookly/daily/cookly_admin-latest.sql.gz /Users/thomas/Documents/projects/projet-cda/backups/cookly-$(date +\%Y\%m\%d).sql.gz
+```
+
+Le dossier backups/ est créé à la racine du projet et ajouté au .gitignore.
+
+## 11. Récapitulatif des fichiers
+
+| Fichier                                                    | Rôle                                                         |
+| ---------------------------------------------------------- | ------------------------------------------------------------ |
+| `/etc/ssh/sshd_config.d/maconfig.conf`                     | Configuration SSH personnalisée                              |
+| `/etc/ssh/sshd_config.d/50-cloud-init.conf`                | Override OVH (PasswordAuthentication)                        |
+| `/etc/fail2ban/jail.d/maconfig.local`                      | Configuration Fail2ban personnalisée                         |
+| `/etc/nginx/nginx.conf`                                    | Config Nginx principale (include sites-enabled)              |
+| `/etc/nginx/sites-available/cookly.karcherthomas.com.conf` | Config Nginx du site Cookly                                  |
+| `/etc/letsencrypt/live/cookly.karcherthomas.com/`          | Certificats SSL (Certbot)                                    |
+| `/var/www/html/maintenance/index.html`                     | Page de maintenance                                          |
+| `/var/backups/cookly/`                                     | Répertoire des sauvegardes PostgreSQL (propriétaire : cookie-backup) |
+| `backups/` (racine projet, local)                          | Copies locales des sauvegardes (gitignorées)                 |
+
 
 ---
 

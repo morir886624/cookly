@@ -197,6 +197,18 @@ const updateAvatar = async (userId, avatarUrl) => {
   });
 };
 
+// Used to store updated email from profile, pending verification
+const updatePendingEmail = async (userId, pendingEmail) => {
+  return prisma.users.update({
+    where: { user_id: userId },
+    data: {
+      pending_email: pendingEmail,
+      updated_at: new Date(),
+    },
+    omit: { password_hash: true },
+  });
+};
+
 export {
   fetchAll,
   updateRole,
@@ -210,4 +222,5 @@ export {
   unbanUser,
   updateProfile,
   updateAvatar,
+  updatePendingEmail,
 };

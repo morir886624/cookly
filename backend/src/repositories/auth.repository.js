@@ -17,8 +17,8 @@ const createUser = async (data) =>
     include: { roles: true },
   });
 
-const updateEmailVerificationToken = async (userId, token, expiresAt) =>
-  prisma.users.update({
+const updateEmailVerificationToken = async (userId, token, expiresAt) => {
+  return prisma.users.update({
     where: { user_id: userId },
     data: {
       email_verify_token: token,
@@ -26,9 +26,9 @@ const updateEmailVerificationToken = async (userId, token, expiresAt) =>
     },
     include: { roles: true },
   });
-
-const verifyEmailByToken = async (userId) =>
-  prisma.users.update({
+};
+const verifyEmailByToken = async (userId) => {
+  return prisma.users.update({
     where: { user_id: userId },
     data: {
       email_verified: true,
@@ -37,6 +37,19 @@ const verifyEmailByToken = async (userId) =>
     },
     include: { roles: true },
   });
+};
+const verifyEmailChange = async (userId, newEmail) => {
+  return prisma.users.update({
+    where: { user_id: userId },
+    data: {
+      email: newEmail,
+      pending_email: null,
+      email_verify_token: null,
+      email_verify_expires: null,
+    },
+    include: { roles: true },
+  });
+};
 
 export {
   findByEmail,
@@ -44,4 +57,5 @@ export {
   createUser,
   updateEmailVerificationToken,
   verifyEmailByToken,
+  verifyEmailChange,
 };

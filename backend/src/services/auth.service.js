@@ -4,6 +4,7 @@ import {
   createUser,
   updateEmailVerificationToken,
   verifyEmailByToken,
+  verifyEmailChange,
 } from '../repositories/auth.repository.js';
 import { AppError, ConflictError, UnauthorizedError, ValidationError } from '../utils/errors.js';
 import bcrypt from 'bcrypt';
@@ -193,11 +194,19 @@ const verifyEmailService = async (verificationToken) => {
     throw new UnauthorizedError('Token de vérification expiré');
   }
 
-  // Verify email in database - mark email as verified
-  const verifiedUser = await verifyEmailByToken(user.user_id, user.email);
+  // Email change verification
+  if (user.pending_email) {
+    if (user.pending_email !== decoded.email) {
+      throw new UnauthorizedError('Token de vérification invalide');
+    }
+    await verifyEmailChange(user.user_id, user.pending_email);
+  } else {
+    // New account verification if no pending email
+    await verifyEmailByToken(user.user_id);
+  }
 
-  const accessToken = generateAccessToken(verifiedUser.user_id);
-  const refreshToken = generateRefreshToken(verifiedUser.user_id);
+  const accessToken = generateAccessToken(user.user_id);
+  const refreshToken = generateRefreshToken(user.user_id);
   return {
     accessToken,
     refreshToken,

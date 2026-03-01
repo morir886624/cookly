@@ -26,8 +26,8 @@ describe('users.service', () => {
 
     const result = await findAllUsers();
 
-    expect(result[0].id).toBe(1);
-    expect(result[0].role).toBe('admin');
+    expect(result[0].userId).toBe(1);
+    expect(result[0].roles.label).toBe('admin');
     expect(result[0].isActive).toBe(true);
   });
 

@@ -39,7 +39,6 @@ const UserCard = ({ user, actions, onAction }) => {
     if (dt.year >= 2099) return 'définitivement';
     return `jusqu'au ${dt.toLocaleString(DateTime.DATE_FULL)}`;
   };
-  console.log(user);
   const creationDate = DateTime.fromISO(createdAt).toLocaleString(DateTime.DATE_FULL);
 
   return (

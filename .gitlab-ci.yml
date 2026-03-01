@@ -17,7 +17,6 @@ lint-build-frontend:
   allow_failure: true
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"'
-    - if: '$CI_COMMIT_BRANCH == "develop"'
 
 lint-test-backend:
   stage: ci
@@ -40,7 +39,6 @@ lint-test-backend:
   allow_failure: true
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"'
-    - if: '$CI_COMMIT_BRANCH == "develop"'
 
 # ──────────────────────────────────────────────
 # BUILD
