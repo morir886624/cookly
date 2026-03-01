@@ -1,6 +1,7 @@
 stages:
   - ci
   - build
+  - smoke
   - deploy
 
 variables:
@@ -68,6 +69,65 @@ build-backend:
     - docker build -f backend/Dockerfile.prod -t $BACKEND_IMAGE:latest -t $BACKEND_IMAGE:$CI_COMMIT_SHORT_SHA backend/
     - docker push $BACKEND_IMAGE:latest
     - docker push $BACKEND_IMAGE:$CI_COMMIT_SHORT_SHA
+  only:
+    - main
+
+# ──────────────────────────────────────────────
+# SMOKE TEST
+# ──────────────────────────────────────────────
+
+smoke-test:
+  stage: smoke
+  image: docker:24
+  services:
+    - docker:24-dind
+  script:
+    # Mirror server directory structure
+    - mkdir -p /tmp/cookly/database
+    - cp infra/docker-compose.prod.yml /tmp/cookly/docker-compose.yml
+    - cp backend/database/database_schema.sql /tmp/cookly/database/
+    - cp backend/database/database_seed.sql /tmp/cookly/database/
+
+    # Generate .env from actual CI variables
+    - |
+      cat > /tmp/cookly/.env << EOF
+      POSTGRES_USER=${POSTGRES_USER}
+      POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      POSTGRES_DB=${POSTGRES_DB}
+      JWT_SECRET=${JWT_SECRET}
+      JWT_EXPIRE=${JWT_EXPIRE}
+      REFRESH_TOKEN_EXPIRE=${REFRESH_TOKEN_EXPIRE}
+      MAIL_HOST=${MAIL_HOST}
+      MAIL_PORT=${MAIL_PORT}
+      MAIL_APP_USER=${MAIL_APP_USER}
+      MAIL_APP_PASSWORD=${MAIL_APP_PASSWORD}
+      MAIL_FROM=${MAIL_FROM}
+      CLOUDINARY_CLOUD_NAME=${CLOUDINARY_CLOUD_NAME}
+      CLOUDINARY_API_KEY=${CLOUDINARY_API_KEY}
+      CLOUDINARY_API_SECRET=${CLOUDINARY_API_SECRET}
+      EOF
+
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - cd /tmp/cookly && docker compose pull postgres backend
+    - docker compose up -d postgres backend
+
+    # Poll /api/health from inside the container (avoids dind networking issues)
+    - |
+      for i in $(seq 1 20); do
+        if docker compose exec -T backend node -e \
+          "fetch('http://localhost:5000/api/health').then(r=>r.ok?process.exit(0):process.exit(1)).catch(()=>process.exit(1))" \
+          2>/dev/null; then
+          echo "Backend healthy"
+          exit 0
+        fi
+        echo "Attempt $i/20..."
+        sleep 5
+      done
+      docker compose logs backend
+      exit 1
+
+  after_script:
+    - cd /tmp/cookly && docker compose down -v
   only:
     - main
 
