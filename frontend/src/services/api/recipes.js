@@ -1,3 +1,4 @@
+import { toast } from 'react-toastify';
 import fetchWithAuth from './apiClient';
 import { API_URL } from './config';
 
@@ -89,9 +90,30 @@ export const submitRecipe = async (recipeData) => {
 };
 
 export const updateRecipeBadge = async (recipeId, badge) => {
-  const data = await fetchWithAuth(`${API_URL}/recipes/${recipeId}/badge`, {
-    method: 'PATCH',
-    body: JSON.stringify({ badge }),
-  });
-  return data;
+  try {
+    const data = await fetchWithAuth(`${API_URL}/recipes/${recipeId}/badge`, {
+      method: 'PATCH',
+      body: JSON.stringify({ badge }),
+    });
+    toast.success('Badge mis à jour');
+    return data;
+  } catch (err) {
+    toast.error(err.message || 'Erreur lors de la mise à jour du badge');
+    if (import.meta.env.DEV) console.error('updateRecipeBadge:', err);
+  }
+};
+
+export const uploadRecipePhoto = async (file) => {
+  try {
+    const formData = new FormData();
+    formData.append('photo', file);
+    const data = await fetchWithAuth(`${API_URL}/recipes/photo`, {
+      method: 'POST',
+      body: formData,
+    });
+    return data;
+  } catch (error) {
+    toast.error(error.message || "Erreur lors de l'upload de la photo");
+    if (import.meta.env.DEV) console.error('uploadRecipePhoto:', error);
+  }
 };

@@ -25,6 +25,8 @@ import { fetchRecipeById } from '@/services/api';
 import FormSignaler from '@/components/molecules/form-signaler/FormSignaler';
 import FormReview from '@/components/molecules/form-review/FormReview';
 import { ADMINISTRATION_ACTIONS } from '@/utils/actionsConfig';
+import { getRecipePlaceholder } from '@/utils/recipePlaceholders';
+import { cloudinarySrcset, cloudinaryUrl } from '@/utils/cloudinaryUrl';
 
 /**
  * RecipeDetails Page Component
@@ -215,15 +217,21 @@ const RecipeDetails = () => {
   if (!recipe) return <p>Recette non trouvée</p>;
 
   const getReviewActions = () => ADMINISTRATION_ACTIONS.review;
+
+  const photoSrc = recipe.photoUrl || getRecipePlaceholder(recipe.tagIds || []);
+
   // ---------------------- Render ----------------------
   return (
     <div className={styles.recipeDetails}>
       <title>Détails | Cookly</title>
       {/* Hero image */}
       <div className={styles.imageHero}>
-        {(recipe.photoUrl || recipe.image) && (
-          <img src={recipe.photoUrl ?? recipe.image} alt={recipe.title} />
-        )}
+        <img
+          src={cloudinaryUrl(photoSrc, { width: 680 })}
+          srcSet={cloudinarySrcset(photoSrc, [400, 680, 1360])}
+          sizes="(min-width: 768px) 680px, 100vw"
+          alt={recipe.title}
+        />
       </div>
 
       {/* Header section */}

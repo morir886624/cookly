@@ -3,6 +3,7 @@ import ActionsPopover from '../actions-popover/ActionsPopover';
 import { roleTranslate } from '@/utils/translation';
 import styles from './UserCard.module.css';
 import { DateTime } from 'luxon';
+import { cloudinaryUrl } from '@/utils/cloudinaryUrl';
 
 /**
    * UserCard component — expandable card showing user info and admin actions
@@ -48,7 +49,8 @@ const UserCard = ({ user, actions, onAction }) => {
           <div className={styles.photo}>
             <img
               src={
-                avatarUrl || 'https://upload.wikimedia.org/wikipedia/commons/9/9e/Male_Avatar.jpg'
+                cloudinaryUrl(avatarUrl, { width: 80, height: 80 }) ||
+                'https://upload.wikimedia.org/wikipedia/commons/9/9e/Male_Avatar.jpg'
               }
               alt={`Photo de ${pseudonyme}`}
             />

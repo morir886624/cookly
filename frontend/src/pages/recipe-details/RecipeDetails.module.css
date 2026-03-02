@@ -157,8 +157,8 @@
 
   .imageHero {
     position: relative;
-
     overflow: hidden;
+    max-height: 60vh;
   }
 
   .imageHero img {

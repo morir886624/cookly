@@ -18,4 +18,10 @@ const uploadAvatar = multer({
   fileFilter,
 });
 
-export { uploadAvatar };
+const uploadRecipePhoto = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter,
+});
+
+export { uploadAvatar, uploadRecipePhoto };

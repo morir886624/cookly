@@ -9,6 +9,7 @@ import useLoginStore from '@/stores/loginStore';
 import useNotificationsStore from '@/stores/notificationsStore';
 import { getMyRecipes, getReports } from '@/services/api';
 import { roleTranslate } from '@/utils/translation';
+import { cloudinaryUrl } from '@/utils/cloudinaryUrl';
 
 /**
  * User profile page - displays profile information, statistics, and preferences
@@ -150,7 +151,7 @@ const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
           <div className={styles.avatar}>
             <img
               src={
-                user?.avatarUrl ||
+                cloudinaryUrl(user?.avatarUrl, { width: 80, height: 80 }) ||
                 'https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png'
               }
               alt={`Photo de ${user?.pseudonyme}`}

@@ -6,6 +6,8 @@ import FavoriteHeart from '@/components/atoms/favorite-heart/FavoriteHeart';
 import Badge from '@/components/atoms/badge/Badge';
 import { useNavigate } from 'react-router-dom';
 import ActionsPopover from '../actions-popover/ActionsPopover';
+import { getRecipePlaceholder } from '@/utils/recipePlaceholders';
+import { cloudinarySrcset, cloudinaryUrl } from '@/utils/cloudinaryUrl';
 //TODO: Check logic for choosibng declared vs perceived difficulty
 
 /**
@@ -39,11 +41,17 @@ const RecipeCard = ({
   const handleClick = () => {
     navigate(`/recipes/${recipe.id}`);
   };
+  const photoSrc = recipe?.photoUrl || getRecipePlaceholder(recipe?.tagIds || []);
 
   return (
     <div className={styles.recipecard}>
       <div className={styles.photo}>
-        <img src={recipe?.photoUrl} alt={recipe?.title || 'Pas de photo à afficher'}></img>
+        <img
+          src={cloudinaryUrl(photoSrc, { width: 400, height: 200 })}
+          srcSet={cloudinarySrcset(photoSrc, [200, 400], { height: 200 })}
+          sizes="(min-width: 768px) 30vw, 20vw"
+          alt={recipe?.title || 'Photo de la recette courante'}
+        ></img>
       </div>
       <div className={styles.core}>
         <div className={styles.description}>

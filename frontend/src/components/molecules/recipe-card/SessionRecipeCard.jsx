@@ -2,6 +2,8 @@ import PortionsCounter from '@/components/atoms/portions-counter/PortionsCounter
 import styles from './SessionRecipeCard.module.css';
 import { X } from 'lucide-react';
 import { useState } from 'react';
+import { getRecipePlaceholder } from '@/utils/recipePlaceholders';
+import { cloudinarySrcset, cloudinaryUrl } from '@/utils/cloudinaryUrl';
 
 /**
  * SessionRecipeCard Molecule - Recipe management for shopping session
@@ -47,10 +49,16 @@ const SessionRecipeCard = ({ recipe, portions, onPortionChange, onRemove }) => {
     }
   };
 
+  const photoSrc = recipe?.photoUrl || getRecipePlaceholder(recipe?.tagsId || []);
   return (
     <div className={`${styles.sessionRecipeCard} ${isRemoving ? styles.removing : ''}`}>
       <div className={styles.photo}>
-        <img src={recipe?.photoUrl} alt={recipe?.title || 'Pas de photo à afficher'}></img>
+        <img
+          src={cloudinaryUrl(photoSrc, { width: 400, height: 200 })}
+          srcSet={cloudinarySrcset(photoSrc, [200, 400], { height: 200 })}
+          sizes="(min-width: 768px) 30vw, 20vw"
+          alt={recipe?.title || 'Pas de photo à afficher'}
+        ></img>
       </div>
       <div className={styles.core}>
         <div className={styles.description}>

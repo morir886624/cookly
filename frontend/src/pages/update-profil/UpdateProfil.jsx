@@ -14,6 +14,7 @@ import {
   uploadUserAvatar,
 } from '@/services/api';
 import ConfirmModal from '@/components/molecules/confirm-modal/ConfirmModal';
+import { cloudinaryUrl } from '@/utils/cloudinaryUrl';
 
 const UpdateProfil = () => {
   const navigate = useNavigate();
@@ -181,7 +182,8 @@ const UpdateProfil = () => {
             <div className={styles.imageWrapper}>
               <img
                 src={
-                  avatarUrl || 'https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png'
+                  cloudinaryUrl(avatarUrl, { width: 80, height: 80 }) ||
+                  'https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png'
                 }
                 alt={`Photo de profil de ${pseudonyme || 'non trouvé'}`}
               />

@@ -8,6 +8,7 @@ import {
   submitReview,
   updateRecipeBadge,
   submitRecipe,
+  uploadRecipePhotoService,
 } from '../services/recipes.service.js';
 import { ForbiddenError, ValidationError } from '../utils/errors.js';
 
@@ -221,6 +222,12 @@ const postRecipe = async (req, res) => {
   res.status(201).json(result);
 };
 
+const uploadPhotoHandler = async (req, res) => {
+  if (!req.file) throw new ValidationError('Aucun fichier reçu');
+  const result = await uploadRecipePhotoService(req.file);
+  return res.status(200).json(result);
+};
+
 /**
  * POST /api/recipes/:id/reviews
  * Submit a review for a recipe
@@ -301,4 +308,5 @@ export {
   postReview,
   updateRecipeBadgeHandler,
   postRecipe,
+  uploadPhotoHandler,
 };

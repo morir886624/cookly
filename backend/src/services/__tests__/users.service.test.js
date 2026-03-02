@@ -3,6 +3,7 @@ import { findAllUsers } from '../users.service.js';
 import { fetchAll } from '../../repositories/users.repository.js';
 
 jest.mock('../../repositories/users.repository.js');
+jest.mock('../mail.service.js');
 
 describe('users.service', () => {
   beforeEach(() => {

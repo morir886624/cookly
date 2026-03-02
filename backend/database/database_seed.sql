@@ -335,7 +335,7 @@ VALUES
     1,
     3,
     TRUE,
-    'https://i0.wp.com/jamdownfoodie.com/wp-content/uploads/2021/05/42-4.jpg?resize=720%2C960'
+    'https://res.cloudinary.com/dtwiatdge/image/upload/v1772393433/dahl-lentilles-coco_xlqnr8.webp'
   );
 
 INSERT INTO
@@ -418,7 +418,7 @@ VALUES
     1,
     3,
     TRUE,
-    'https://c.pxhere.com/images/d5/c1/812730c6f4e05e04062450894f88-1581115.jpg!d'
+    'https://res.cloudinary.com/dtwiatdge/image/upload/v1772393433/curry-poulet-coco_qehu79.jpg'
   );
 
 INSERT INTO
@@ -495,7 +495,7 @@ VALUES
     2,
     3,
     FALSE,
-    'https://images.pexels.com/photos/6046493/pexels-photo-6046493.jpeg'
+    'https://res.cloudinary.com/dtwiatdge/image/upload/v1772393434/lasagnes-bolo_io4dsq.jpg'
   );
 
 INSERT INTO
@@ -578,7 +578,7 @@ VALUES
     3,
     3,
     FALSE,
-    'https://img.ccnull.de/1100000/preview/1100661_2ae46a213e0a472712b96c191b47b17d.jpg'
+    'https://res.cloudinary.com/dtwiatdge/image/upload/v1772393434/moussaka-vege_phvxdt.jpg'
   );
 
 INSERT INTO
@@ -666,7 +666,8 @@ VALUES
     5,
     2,
     FALSE,
-'https://assets.tmecosys.com/image/upload/t_web_rdp_recipe_584x480_1_5x/img/recipe/ras/Assets/7c4bfc48-6734-49e3-9beb-c5864f971b2d/Derivates/6d67d145-ab3e-42d0-9f4a-32152d6ef7ed.jpg'  );
+    'https://res.cloudinary.com/dtwiatdge/image/upload/v1772393431/chili-sin-carne_kafvhy.avif'
+  );
 
 INSERT INTO
   Recipe_ingredients (recipe_id, ingredient_id, quantity, unit_id)
@@ -757,7 +758,7 @@ VALUES
     2,
     3,
     FALSE,
-    'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=800'
+    'https://res.cloudinary.com/dtwiatdge/image/upload/v1772466103/couscous_pa8vpi.png'
   );
 
 INSERT INTO
@@ -844,7 +845,7 @@ VALUES
     3,
     3,
     FALSE,
-    'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Chanamasala.jpg/701px-Chanamasala.jpg?20150610123820'
+    'https://res.cloudinary.com/dtwiatdge/image/upload/v1772393432/curry-pois-chiches-epinards_oblfzn.jpg'
   );
 
 INSERT INTO
@@ -933,7 +934,7 @@ VALUES
     4,
     1,
     FALSE,
-    'https://images.unsplash.com/photo-1432139555190-58524dae6a55?w=800'
+    'https://res.cloudinary.com/dtwiatdge/image/upload/v1772393431/boeuf-bourguignona_n9hqtn.jpg'
   );
 
 INSERT INTO

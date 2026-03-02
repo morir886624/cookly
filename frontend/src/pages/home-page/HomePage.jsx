@@ -75,12 +75,8 @@ const HomePage = () => {
 
   const handleBadgeConfirm = async () => {
     if (!badgeTarget) return;
-    try {
-      await updateRecipeBadge(badgeTarget.id, 'sponsored');
-      toggleRecipeBadge(badgeTarget.id, 'isSponsored');
-    } catch (err) {
-      if (import.meta.env.DEV) console.error('Erreur badge : ', err);
-    }
+    const result = await updateRecipeBadge(badgeTarget.id, 'sponsored');
+    if (result) toggleRecipeBadge(badgeTarget.id, 'isSponsored');
   };
 
   const handleBadgeCancel = () => {

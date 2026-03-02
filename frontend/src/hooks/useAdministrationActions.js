@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import { updateRecipeStatus } from '../services/api';
 /**
  * Hook for Administration management
@@ -6,6 +7,7 @@ import { updateRecipeStatus } from '../services/api';
  * @returns {object} {handleAdminActions}
  */
 const useAdministrationActions = (context, onStatusUpdate) => {
+  const navigate = useNavigate();
   /**
    * @param {string} actionLabel - Action name from UI
    * @param {number} cardId - ID to act on
@@ -14,6 +16,7 @@ const useAdministrationActions = (context, onStatusUpdate) => {
     if (context === 'pending') {
       switch (actionLabel) {
         case 'Voir la recette':
+          navigate(`/recipe/${cardId}`);
           if (import.meta.env.DEV) console.warn('Voir la recette ' + cardId);
           break;
         case 'Valider':

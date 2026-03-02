@@ -56,7 +56,7 @@ const errorHandler = (err, req, res, _next) => {
     return res.status(400).json({
       error: {
         code: 'VALIDATION_ERROR',
-        message: 'Lefchier dépasse la taille limite maximale de 2 Mo',
+        message: 'Le fichier est trop volumineux',
       },
     });
   }

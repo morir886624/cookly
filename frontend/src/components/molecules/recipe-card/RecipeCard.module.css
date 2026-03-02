@@ -10,7 +10,7 @@
 
 .photo {
   width: max(var(--recipe-card-mobile-min-width), 20%);
-  height: 100%;
+  align-self: stretch;
   border-radius: var(--radius-sm);
   overflow: hidden;
 }

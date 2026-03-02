@@ -21,7 +21,7 @@ footer: Configuration Serveur - Projet CDA - Page ${pageNo} / ${totalPages}
 
 > [TOC]
 
-<div style="page-break-after:always"></div>
+<div style="page-break-after:auto"></div>
 
 ## 1. Présentation du serveur
 

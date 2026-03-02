@@ -15,6 +15,7 @@ import { getAuthorName } from '../utils/userDisplay.js';
 import { createNotificationService } from '../services/notifications.service.js';
 import { createNotification } from '../repositories/notifications.repository.js';
 import { updateReportStatus } from '../repositories/reports.repository.js';
+import cloudinary from '../config/cloudinary.js';
 
 /**
  * Fetch all recipes and transform to API format
@@ -297,6 +298,20 @@ const submitRecipe = async (data) => {
   };
 };
 
+const uploadRecipePhotoService = async (file) => {
+  const uploadResult = await new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      { folder: 'cookly/recipes' },
+      (error, result) => {
+        if (error) reject(error);
+        else resolve(result);
+      }
+    );
+    stream.end(file.buffer);
+  });
+  return { photoUrl: uploadResult.secure_url };
+};
+
 /**
  * Fetch all reviews for a recipe
  * @param {number} recipeId - Recipe ID
@@ -493,6 +508,7 @@ export {
   fetchRecipeById,
   fetchReviewsByRecipeId,
   submitRecipeReport,
+  uploadRecipePhotoService,
   updateRecipeStatus,
   submitReview,
   updateRecipeBadge,

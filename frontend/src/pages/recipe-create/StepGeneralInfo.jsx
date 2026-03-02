@@ -11,6 +11,8 @@ import useFormControl from '@/hooks/useFormControl';
 import { minLength, required } from '@/utils/validators';
 import Button from '@/components/atoms/button/Button';
 import FormError from '@/components/atoms/form-error/FormError';
+import InputPhoto from '@/components/atoms/input-photo/InputPhoto';
+import { uploadRecipePhoto } from '@/services/api';
 
 /**
  * Step 1 — general recipe info: title, description, photo, tags, time, portions, difficulty
@@ -58,6 +60,7 @@ const StepGeneralInfo = ({ setStep }) => {
   }, [recipe.tagIds, setFieldValue]);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [photoFile, setPhotoFile] = useState(null);
 
   const handleTagClick = (tagId) => {
     const currentTagIds = values.tagIds || [];
@@ -74,7 +77,7 @@ const StepGeneralInfo = ({ setStep }) => {
     }
   };
 
-  // // Portions
+  // Portions
   const handleIncrement = () => {
     if (values.defaultServings < 999) {
       setFieldValue('defaultServings', values.defaultServings + 1);
@@ -90,7 +93,13 @@ const StepGeneralInfo = ({ setStep }) => {
   const handleStep1Submit = async (formValues) => {
     setIsSubmitting(true);
     try {
-      setRecipeFields(formValues);
+      let photoUrl = recipe.photoUrl || '';
+      if (photoFile) {
+        const result = await uploadRecipePhoto(photoFile);
+        if (!result) return;
+        photoUrl = result.photoUrl;
+      }
+      setRecipeFields({ ...formValues, photoUrl });
       if (import.meta.env.DEV) console.warn('Step 1 validé :', formValues);
       if (import.meta.env.DEV) console.warn(recipe);
       setStep(2);
@@ -123,16 +132,18 @@ const StepGeneralInfo = ({ setStep }) => {
         onChange={handleChange}
         onBlur={handleBlur}
       />
-      <FormGroup
-        id="photoUrl"
-        label="Photo"
-        // type='file'
-        placeholder="Glissez une photo"
-        value={values.photoUrl}
-        onChange={handleChange}
-        onBlur={handleBlur}
-        helper="Formats acceptés : JPG, PNG, WEBP. Taille maximale : 5 Mo"
-      />
+      <div className={styles.photoWrapper}>
+        <label htmlFor="" className={styles.fieldLabel}>
+          Photo
+        </label>
+        <InputPhoto
+          id="photoUrl"
+          onChange={(file) => setPhotoFile(file)}
+          initialUrl={recipe.photoUrl || null}
+          maxSize={5 * 1024 * 1024}
+          helper="Formats acceptés : JPG, PNG, WEBP. Taille maximale : 5 Mo"
+        />
+      </div>
 
       {/* Liste des Tags */}
       <div className={styles.tags}>
