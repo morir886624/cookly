@@ -8,6 +8,8 @@ import {
   updateBadge,
   findRecipesByAuthor,
   createRecipe,
+  softDeleteRecipeById,
+  findRecipesByIds,
 } from '../repositories/recipes.repository.js';
 import { findUserReviewForRecipe, createReview } from '../repositories/reviews.repository.js';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../utils/errors.js';
@@ -502,6 +504,70 @@ const fetchMyRecipes = async (user, statusQuery) => {
   });
 };
 
+const softDeleteRecipeService = async (recipeId) => {
+  const recipe = await findRecipeById(recipeId);
+  if (!recipe) throw new NotFoundError('Recette introuvable');
+  await softDeleteRecipeById(recipeId);
+};
+
+// Used to check shoppin-lists integrity
+const validateRecipeRefs = async (refs) => {
+  const recipeIds = refs.map((r) => r.recipeId);
+  const foundRecipes = await findRecipesByIds(recipeIds);
+
+  const recipeMap = new Map(foundRecipes.map((r) => [r.recipe_id, r]));
+
+  const result = { valid: [], deleted: [], modified: [] };
+
+  for (const ref of refs) {
+    const recipe = recipeMap.get(ref.recipeId);
+    if (!recipe || recipe.deleted_at) {
+      result.deleted.push(ref.recipeId);
+    } else if (recipe.updated_at > new Date(ref.snapshotUpdatedAt)) {
+      result.modified.push(ref.recipeId);
+    } else {
+      result.valid.push(ref.recipeId);
+    }
+  }
+
+  return result;
+};
+
+// // Imagine refs (what the frontend sends) looks like this:
+// const refs = [
+//   { recipeId: 7, snapshotUpdatedAt: '2026-01-10' },
+//   { recipeId: 12, snapshotUpdatedAt: '2026-01-10' },
+//   { recipeId: 99, snapshotUpdatedAt: '2026-01-10' },
+// ];
+
+// // And foundRecipes (what the DB returns) looks like this:
+// const foundRecipes = [
+//   { recipe_id: 7,  deleted_at: null, updated_at: new Date('2026-01-01') },
+//   { recipe_id: 12, deleted_at: null, updated_at: new Date('2026-03-01') },
+//   // recipe 99 is missing — deleted from DB
+// ];
+
+// // WITHOUT a Map, to check if recipe 7 is in foundRecipes you'd do:
+// foundRecipes.find((r) => r.recipe_id === 7) // scans the whole array every time
+// // For 3 refs × 3 items = 9 comparisons. For 20 refs × 20 items = 400 comparisons.
+
+// // WITH a Map, you build a lookup table once:
+// const recipeMap = new Map(foundRecipes.map((r) => [r.recipe_id, r]));
+// // recipeMap now looks like a dictionary:
+// // {
+// //   7  → { recipe_id: 7,  deleted_at: null, updated_at: Jan 1  }
+// //   12 → { recipe_id: 12, deleted_at: null, updated_at: Mar 1  }
+// // }
+// // recipe 99 is simply absent from the map
+
+// // Then for each ref, lookup is instant — no scanning:
+// recipeMap.get(7)   // → { recipe_id: 7, deleted_at: null, ... }  → valid
+// recipeMap.get(12)  // → { recipe_id: 12, deleted_at: null, ... } → modified (Mar 1 > Jan 10)
+// recipeMap.get(99)  // → undefined (not in map)                   → deleted
+
+// The key insight: Map.get() is always one operation regardless of size. array.find() scans from the start every time. For a shopping list with 15 recipes,
+// it's not dramatic — but it's also a better habit that scales.
+
 export {
   fetchPublishedRecipes,
   fetchRecipesByStatus,
@@ -514,4 +580,6 @@ export {
   updateRecipeBadge,
   fetchMyRecipes,
   submitRecipe,
+  softDeleteRecipeService,
+  validateRecipeRefs,
 };

@@ -11,7 +11,19 @@ const findAllShoppingListsByUser = async (userId) => {
 const findShoppingListsById = async (shoppingListId) => {
   return prisma.shopping_lists.findUnique({
     where: { list_id: shoppingListId },
-    include: { shopping_lists_recipes: true },
+    include: {
+      shopping_lists_recipes: {
+        include: {
+          recipes: {
+            select: {
+              title: true,
+              deleted_at: true,
+              updated_at: true,
+            },
+          },
+        },
+      },
+    },
   });
 };
 

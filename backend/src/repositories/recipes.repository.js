@@ -50,6 +50,7 @@ const findRecipesByStatus = async (statuses) => {
   });
 };
 
+// Used to display reicpe details
 const findRecipeById = async (recipeId) => {
   return prisma.recipes.findUnique({
     where: { recipe_id: Number(recipeId) },
@@ -79,6 +80,20 @@ const findRecipeById = async (recipeId) => {
           marked_for_deletion_at: true,
         },
       },
+    },
+  });
+};
+
+// Used for checking shopping-lists integrity
+const findRecipesByIds = async (recipeIds) => {
+  return prisma.recipes.findMany({
+    where: {
+      recipe_id: { in: recipeIds },
+    },
+    select: {
+      recipe_id: true,
+      deleted_at: true,
+      updated_at: true,
     },
   });
 };
@@ -142,9 +157,9 @@ const createRecipe = async (data) => {
         connect: { status_id: statusId },
       },
       recipe_tags: {
-        create: tagIds.map(tagId => ({
-          tag_id: tagId
-        }))
+        create: tagIds.map((tagId) => ({
+          tag_id: tagId,
+        })),
       },
       recipe_ingredients: {
         create: ingredients.map((i) => ({
@@ -153,28 +168,28 @@ const createRecipe = async (data) => {
             connect: {
               ingredient_id_unit_id: {
                 ingredient_id: i.ingredientId,
-                unit_id: i.unitId
-              }
-            }
+                unit_id: i.unitId,
+              },
+            },
           },
           ingredients: {
             connect: {
-              ingredient_id: i.ingredientId
-            }
-          }
-        }))
+              ingredient_id: i.ingredientId,
+            },
+          },
+        })),
       },
       steps: {
         create: steps.map((s, index) => ({
           step_order: index + 1,
           description: s.description,
           photo_url: s.photoUrl ?? null,
-        }))
-      }
-    }
+        })),
+      },
+    },
   });
-  return recipe
-}
+  return recipe;
+};
 
 /**
    * Find all reviews for a recipe
@@ -260,9 +275,17 @@ const findRecipesByAuthor = async (userId, statuses) => {
   });
 };
 
+const softDeleteRecipeById = async (recipeId) => {
+  return prisma.recipes.update({
+    where: { recipe_id: recipeId },
+    data: { deleted_at: new Date() },
+  });
+};
+
 export {
   findPublishedRecipes,
   findRecipeById,
+  findRecipesByIds,
   findRecipesByStatus,
   findReviewsByRecipeId,
   createRecipeReport,
@@ -270,4 +293,5 @@ export {
   updateBadge,
   findRecipesByAuthor,
   createRecipe,
+  softDeleteRecipeById,
 };

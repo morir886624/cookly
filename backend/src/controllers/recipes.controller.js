@@ -9,6 +9,7 @@ import {
   updateRecipeBadge,
   submitRecipe,
   uploadRecipePhotoService,
+  validateRecipRefs,
 } from '../services/recipes.service.js';
 import { ForbiddenError, ValidationError } from '../utils/errors.js';
 
@@ -298,6 +299,17 @@ const updateRecipeBadgeHandler = async (req, res) => {
   });
 };
 
+const validateRefsHandler = async (req, res) => {
+  const refs = req.body;
+
+  if (!Array.isArray(refs || refs.length === 0)) {
+    throw new ValidationError('Un tableau de références est requis');
+  }
+
+  const result = await validateRecipRefs(refs);
+  res.status(200).json(result);
+};
+
 export {
   getPublishedRecipes,
   getAllRecipes,
@@ -309,4 +321,5 @@ export {
   updateRecipeBadgeHandler,
   postRecipe,
   uploadPhotoHandler,
+  validateRefsHandler,
 };

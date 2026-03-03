@@ -8,6 +8,7 @@ import {
   saveActiveShoppingList,
 } from '../repositories/shopping-lists.repository.js';
 import { ForbiddenError, NotFoundError, ValidationError } from '../utils/errors.js';
+import { snakeToCamel } from '../utils/formatKeys.js';
 
 // Transforms
 
@@ -21,16 +22,30 @@ const transformShoppingListSummary = (dbList) => {
 };
 
 const transformShoppingListDetails = (dbList) => {
+  const items = dbList.shopping_lists_recipes.map((sl) => {
+    let status = 'valid';
+    if (sl.recipes.deleted_at) {
+      status = 'deleted';
+    } else if (sl.recipes.updated_at > dbList.created_at) {
+      status = 'modified';
+    }
+
+    return {
+      recipeId: sl.recipe_id,
+      recipeTitle: sl.recipes.title,
+      servings: sl.servings,
+      status,
+    };
+  });
+
+  const hasStaleRefs = items.some((item) => item.status !== 'valid');
+
   return {
     shoppingListId: dbList.list_id,
     name: dbList.name,
     createdAt: dbList.created_at,
-    items: dbList.shopping_lists_recipes.map((sl) => {
-      return {
-        recipeId: sl.recipe_id,
-        servings: sl.servings,
-      };
-    }),
+    hasStaleRefs,
+    items,
   };
 };
 

@@ -10,6 +10,7 @@ import {
   updateRecipeBadgeHandler,
   postRecipe,
   uploadPhotoHandler,
+  validateRefsHandler,
 } from '../controllers/recipes.controller.js';
 import { authenticate, requireAdmin } from '../middleware/authenticate.js';
 import { uploadRecipePhoto } from '../middleware/multer.js';
@@ -24,6 +25,7 @@ router.post(
   uploadRecipePhoto.single('photo'),
   asyncHandler(uploadPhotoHandler)
 );
+router.post('/validate-refs', authenticate, asyncHandler(validateRefsHandler));
 router.get('/:id', asyncHandler(getRecipeById));
 router.get('/:id/reviews', asyncHandler(getReviewsByRecipeId));
 router.post('/:id/report', authenticate, asyncHandler(postRecipeReport));

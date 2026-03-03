@@ -12,7 +12,7 @@ footer: Scécifications API REST - Projet CDA - Page ${pageNo} / ${totalPages}
 ---
 
 **Date de création :** 04/01/2025 - T. KARCHER
-**Date de modification :** 18/02/2026 - T. KARCHER
+**Date de modification :** 03/03/2026 - T. KARCHER
 **Matière :** Documentation
 
 ---
@@ -215,9 +215,10 @@ Toutes les erreurs renvoient un objet JSON avec la structure suivante :
 | GET    | /recipes/:id        | -                                                                                                              | `{ recipeId, title, description, image, preparationTime, cookingTime, servings, difficulty, difficultySource, rating, ratingsCount, tags, badges, ingredients, steps, author, status, createdAt, updatedAt }` | 200, 404                | Détail complet d'une recette. Accessible à tous si published, ownership ou admin si autres statuts. |
 | POST   | /recipes            | `{ title, description, preparationTime, cookingTime, servings, declaredDifficulty, tags, ingredients, steps }` | `{ recipeId, title, status, message }`                                                                                                                                                                        | 201, 400, 401           | Création d'une nouvelle recette (statut "pending" par défaut). Auth requise.                        |
 | PATCH  | /recipes/:id        | `{ title, description, preparationTime, cookingTime, servings, declaredDifficulty, tags, ingredients, steps}`  | `{ message, status }`                                                                                                                                                                                         | 200, 400, 401, 403, 404 | Modification d'une recette (repasse en "pending" si published). Ownership ou admin requis.          |
-| DELETE | /recipes/:id        | -                                                                                                              | -                                                                                                                                                                                                             | 204, 401, 403, 404      | Suppression définitive d'une recette. Ownership ou admin requis.                                    |
+| DELETE | /recipes/:id        | -                                                                                                              | -                                                                                                                                                                                                             | 204, 401, 403, 404      | Archivage d'une recette (soft delete — `deleted_at` est défini, la ligne reste en base). Ownership ou admin requis.                            |
 | PUT    | /recipes/:id/image  | `{ image: file }`                                                                                              | `{ imageUrl }`                                                                                                                                                                                                | 200, 400, 401, 403, 404 | Upload/remplacement de la photo principale (max 5 Mo, JPG/PNG/WebP). Ownership ou admin requis.     |
 | POST   | /recipes/:id/report | `{ details: string, reason: string, authorId: number, userId: number }`                                        | `{ reportId: number, message: string }`                                                                                                                                                                       | 201, 400, 401, 409      | Signalement d'une recette problématique. Auth requise.                                              |
+| POST   | /recipes/validate-refs | `[{ recipeId: number, snapshotUpdatedAt: string }]`                                                         | `{ valid: number[], deleted: number[], modified: number[] }`                                                                                                                                                  | 200, 400, 401           | Vérifie l'état actuel d'une liste de références de recettes. Utilisé par le frontend pour détecter les références périmées dans la liste de courses active. Auth requise. |
 
 #### 4.3.1 Notes techniques
 
@@ -227,6 +228,17 @@ Toutes les erreurs renvoient un objet JSON avec la structure suivante :
 - `pending` : En attente de validation (visible par auteur + admins)
 - `published` : Publiée et visible par tous
 - `hidden` : Masquée suite à modération (visible par auteur + admins)
+
+**Archivage (soft delete) :**
+
+La suppression d'une recette ne retire pas la ligne de la base de données. Le champ `deleted_at` (timestamp, nullable) est défini sur la date de suppression. `null` = recette non archivée. Les recettes supprimées n'apparaissent plus dans les listings publics. Cette approche préserve l'intégrité des listes de courses sauvegardées qui référencent des recettes par ID.
+
+**Endpoint `POST /recipes/validate-refs` :**
+
+Prend un tableau de `{ recipeId, snapshotUpdatedAt }` — `snapshotUpdatedAt` est la date à laquelle la liste de courses a été générée. Retourne trois catégories :
+- `deleted` : recette supprimée (`deleted_at` défini) ou introuvable en base
+- `modified` : recette modifiée après `snapshotUpdatedAt` (ingrédients potentiellement différents)
+- `valid` : recette inchangée
 
 **Tri :**
 
