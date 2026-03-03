@@ -38,7 +38,7 @@ export const saveShoppingList = async (name, items) => {
       body: JSON.stringify({ name, items }),
     });
 
-    toast.success(`Liste ${name} sauvegardée`);
+    toast.success(`Liste "${name}" sauvegardée`, { toastId: 'shopping-list-action' });
     return data;
   } catch (err) {
     if (import.meta.env.DEV) console.error('saveShoppingList error:', err);
@@ -46,13 +46,13 @@ export const saveShoppingList = async (name, items) => {
   }
 };
 
-export const deleteShoppingList = async (id, name) => {
+export const deleteShoppingList = async (id, name, silent = false) => {
   try {
     await fetchWithAuth(`${endpoint}/${id}`, {
       method: 'DELETE',
     });
 
-    toast.warning(`Liste ${name} supprimée`);
+    if (!silent) toast.warning(`Liste "${name}" supprimée`);
   } catch (err) {
     if (import.meta.env.DEV) console.error('deleteShoppingList error:', err);
     toast.error('Erreur lors de la suppression');

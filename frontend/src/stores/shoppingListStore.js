@@ -6,6 +6,7 @@ import {
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 import useLoginStore from './loginStore';
+import { toBaseUnit } from '@/utils/unitConversion';
 
 /**
  * Zustand store for managing shopping list state.
@@ -87,12 +88,24 @@ const useShoppingListStore = create(
             // TODO: Fix duplicate key issue when same ingredient appears with different units
             // Currently itemId only uses name + categoryId, causing duplicates if units differ
             // Should include unit in ID generation: `${name}-${unit}-${categoryId}`gsw
-            const key = `${ingredient.name}|${ingredient.unit}|${ingredient.categoryId}`;
+            const key = `${ingredient.name}|${ingredient.categoryId}`;
 
             if (ingredientMap.has(key)) {
               // Add quantity to existing
               const existing = ingredientMap.get(key);
-              existing.totalQuantity += Number(ingredient.quantity);
+              const existingBase = toBaseUnit(existing.totalQuantity, existing.unit);
+              const incomingBase = toBaseUnit(Number(ingredient.quantity), ingredient.unit);
+
+              if (existing.unit === ingredient.unit) {
+                existing.totalQuantity += Number(ingredient.quantity);
+              } else if (
+                existingBase &&
+                incomingBase &&
+                existingBase.family === incomingBase.family
+              ) {
+                existing.totalQuantity = existingBase.value + incomingBase.value;
+                existing.unit = existingBase.baseUnit;
+              }
               existing.sources.push({
                 recipeId: ingredient.recipeId,
                 recipeName: ingredient.recipeName,

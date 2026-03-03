@@ -20,5 +20,7 @@
 
 .buttonWrapper {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--spacing-3);
+  margin-top: var(--spacing-2);
 }

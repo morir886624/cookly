@@ -8,7 +8,6 @@ import {
   saveActiveShoppingList,
 } from '../repositories/shopping-lists.repository.js';
 import { ForbiddenError, NotFoundError, ValidationError } from '../utils/errors.js';
-import { snakeToCamel } from '../utils/formatKeys.js';
 
 // Transforms
 

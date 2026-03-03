@@ -15,6 +15,7 @@ import {
   fetchShoppingListById,
   fetchUserShoppingLists,
   saveShoppingList,
+  validateRecipeRefs,
 } from '@/services/api';
 import useLoginStore from '@/stores/loginStore';
 import { useEffect, useOptimistic, useRef, useState } from 'react';
@@ -56,6 +57,14 @@ const ShoppingList = () => {
   const saveListModalRef = useRef(null);
   const loadWarningModalRef = useRef(null);
   const deleteWarningModalRef = useRef(null);
+  const staleRefsModalRef = useRef(null);
+
+  // Toast ref
+  const staleToastIdRef = useRef(null);
+
+  // Stale lists management
+  const [pendingStaleList, setPendingStaleList] = useState(null);
+  const [hasOrphanedRefs, setHasOrphanedRefs] = useState(false);
 
   // Form control set up for save modal
   const { values, errors, touched, handleChange, handleBlur, reset } = useFormControl(
@@ -163,7 +172,8 @@ const ShoppingList = () => {
     setSavedLists((prev) => prev.filter((l) => l.shoppingListId !== listId));
 
     let cancelled = false;
-    toast.warning(
+    let toastId;
+    toastId = toast.warning(
       <div className="custom-toast">
         <span>Liste supprimée</span>
         <Button
@@ -171,6 +181,7 @@ const ShoppingList = () => {
           onClick={() => {
             cancelled = true;
             setSavedLists((prev) => [...prev, removedList]);
+            toast.dismiss(toastId);
           }}
         >
           Annuler
@@ -187,40 +198,149 @@ const ShoppingList = () => {
     );
   };
 
+  const loadAndGenerate = async (items, listName) => {
+    // Get full recipes
+    const sessionRecipes = await Promise.all(
+      items.map(async (item) => {
+        const recipe = await fetchRecipeById(item.recipeId);
+        return { recipe, portions: item.servings };
+      })
+    );
+    // Get categories
+    const categoriesData = await fetchCategories();
+    // Regenerate
+    generateListFromSessionRecipes(sessionRecipes, categoriesData);
+    toast.success(`Liste "${listName}" chargée`, { toastId: 'shopping-list-action' });
+  };
+
   const handleLoadSavedList = async (listId) => {
     try {
       // Get shopping list details
       const list = await fetchShoppingListById(listId);
 
-      // Get full recipes
-      const sesssionRecipes = await Promise.all(
-        list.items.map(async (item) => {
-          const recipe = await fetchRecipeById(item.recipeId);
-          return { recipe, portions: item.servings };
-        })
-      );
-      // Get categories
-      const categories = await fetchCategories();
+      if (list.hasStaleRefs) {
+        const deletedItems = list.items.filter((i) => i.status === 'deleted');
+        const modifiedItems = list.items.filter((i) => i.status === 'modified');
+        const loadableItems = list.items.filter((i) => i.status !== 'deleted');
 
-      // Regenerate
-      generateListFromSessionRecipes(sesssionRecipes, categories);
-      toast.success(`Liste ${list.name} chargée`);
+        if (loadableItems.length === 0) {
+          toast.error(
+            <div className="custom-toast">
+              <span>Toutes les recettes de cette liste ont été supprimées.</span>
+              <Button variant="ghost" onClick={() => handleDeleteSavedList(listId, list.name)}>
+                Supprimer la liste
+              </Button>
+            </div>
+          );
+          return;
+        }
+
+        setPendingStaleList({
+          listId,
+          name: list.name,
+          deletedItems,
+          modifiedItems,
+          loadableItems,
+        });
+        staleRefsModalRef.current?.showModal();
+        return;
+      }
+      await loadAndGenerate(list.items, list.name);
     } catch {
       toast.error('Erreur lors du chargement de la liste');
     }
   };
 
+  const handleStaleLoadAndSave = async () => {
+    if (!pendingStaleList) return;
+    const { listId, name, loadableItems } = pendingStaleList;
+    try {
+      await loadAndGenerate(loadableItems, name);
+      await deleteShoppingList(listId, name, true);
+      const refs = loadableItems.map((i) => ({ recipeId: i.recipeId, servings: i.servings }));
+      const created = await saveShoppingList(name, refs);
+      if (created) {
+        setSavedLists((prev) => [created, ...prev.filter((l) => l.shoppingListId !== listId)]);
+      }
+      toast.update('shopping-list-action', {
+        render: `Liste ${name} "chargée" et mise à jour`,
+        autoClose: 5000,
+      });
+      // if (deletedItems.length > 0) {
+      //   toast.warning(
+      //     `Recette(s) retirée(s) : ${deletedItems.map((i) => i.recipeTitle).join(', ')}`,
+      //     { autoClose: 8000 }
+      //   );
+      // }
+      // if (modifiedItems.length > 0) {
+      //   toast.info(`${modifiedItems.length} recette(s) rechargée(s) avec les nouveaux ingrédients`);
+      // }
+    } catch {
+      toast.error('Erreur lors du chargement de la liste');
+    }
+    setPendingStaleList(null);
+  };
+
+  const handleStaleLoadOnly = async () => {
+    if (!pendingStaleList) return;
+    const { name, deletedItems, modifiedItems, loadableItems } = pendingStaleList;
+    try {
+      await loadAndGenerate(loadableItems, name);
+      if (deletedItems.length > 0 || modifiedItems.length > 0) {
+        toast.warning(
+          "Liste chargée sans modifications, la liste des recettes utilisées n'est plus à jour.",
+          { autoClose: 8000 }
+        );
+      }
+    } catch {
+      toast.error('Erreur lors du chargement de la liste');
+    }
+    setPendingStaleList(null);
+  };
+
+  const handleRecalculate = async (deletedIds) => {
+    toast.dismiss(staleToastIdRef.current);
+    const { recipeReferences: refs } = useShoppingListStore.getState();
+    const loadableRefs = refs.filter((r) => !deletedIds.includes(r.recipeId));
+    await loadAndGenerate(loadableRefs, 'active');
+    setHasOrphanedRefs(false);
+  };
+
   useEffect(() => {
     if (!isAuthenticated) return;
 
-    const loadSavedLists = async () => {
-      const data = await fetchUserShoppingLists();
-      if (data) {
-        setSavedLists(data);
+    const init = async () => {
+      const listData = await fetchUserShoppingLists();
+      if (listData) setSavedLists(listData);
+      // Get active list info and resolves conflicts
+      await hydrateFromServer();
+
+      const { recipeReferences: refs, summary: freshSummary } = useShoppingListStore.getState();
+      if (refs.length === 0 || !freshSummary.lastUpdated) return;
+
+      const result = await validateRecipeRefs(
+        refs.map((r) => ({ recipeId: r.recipeId, snapshotUpdatedAt: freshSummary.lastUpdated }))
+      );
+      if (!result) return;
+
+      if (result.deleted.length > 0 || result.modified.length > 0) {
+        setHasOrphanedRefs(true);
+        staleRefsModalRef.current = toast.warning(
+          <div className="custom-toast">
+            <span>
+              Liste active avec références obsolètes
+              {result.deleted.length > 0 && ` · ${result.deleted.length} supprimée(s)`}
+              {result.modified.length > 0 && ` · ${result.modified.length} modifiée(s)`}
+            </span>
+            <Button variant="ghost" onClick={() => handleRecalculate(result.deleted)}>
+              Recalculer
+            </Button>
+          </div>,
+          { autoClose: false, closeOnClick: false }
+        );
       }
     };
-    loadSavedLists();
-    hydrateFromServer();
+    init();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated]);
 
@@ -323,7 +443,16 @@ const ShoppingList = () => {
 
       {categories.length > 0 && (
         <div className={styles.actions}>
-          <Button onClick={openSaveModal}>Enregistrer la liste</Button>
+          <div className={styles.saveAction}>
+            <Button onClick={openSaveModal} disabled={hasOrphanedRefs}>
+              Enregistrer la liste
+            </Button>
+            {hasOrphanedRefs && (
+              <small className={styles.saveWarning}>
+                Recalculez la liste pour pouvoir la sauvegarder.
+              </small>
+            )}
+          </div>
           <Button variant="secondary">Exporter en PDF</Button>
           <Button variant="danger" onClick={requestClearList}>
             Supprimer la liste
@@ -372,7 +501,30 @@ const ShoppingList = () => {
         onCancel={() => {}}
         confirmText="Supprimer"
         variant="danger"
-      ></ConfirmModal>
+      />
+
+      {/* Stale refs */}
+      <ConfirmModal
+        ref={staleRefsModalRef}
+        title="Cette liste contient des références obsolètes"
+        onConfirm={handleStaleLoadAndSave}
+        onCancel={() => setPendingStaleList(null)}
+        confirmText="Charger et mettre à jour"
+        secondaryAction={{ text: 'Charger sans sauvegarder', onClick: handleStaleLoadOnly }}
+      >
+        {pendingStaleList?.deletedItems.length > 0 && (
+          <p>
+            Recettes supprimée(s) :{' '}
+            <strong>{pendingStaleList.deletedItems.map((i) => i.recipeTitle).join(', ')}</strong>
+          </p>
+        )}
+        {pendingStaleList?.modifiedItems.length > 0 && (
+          <p>
+            Recettes modifiée(s) :{' '}
+            <strong>{pendingStaleList.modifiedItems.map((i) => i.recipeTitle).join(', ')}</strong>
+          </p>
+        )}
+      </ConfirmModal>
     </div>
   );
 };

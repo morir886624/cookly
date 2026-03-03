@@ -117,3 +117,16 @@ export const uploadRecipePhoto = async (file) => {
     if (import.meta.env.DEV) console.error('uploadRecipePhoto:', error);
   }
 };
+
+export const validateRecipeRefs = async (refs) => {
+  try {
+    const data = await fetchWithAuth(`${API_URL}/recipes/validate-refs`, {
+      method: 'POST',
+      body: JSON.stringify(refs),
+    });
+    return data;
+  } catch (error) {
+    if (import.meta.env.DEV) console.error('validateRecipeRefs:', error);
+    return null;
+  }
+};
