@@ -1,4 +1,10 @@
 import styles from './DetailsSlider.module.css';
+
+const DEFAULT_TABS = [
+  { id: 'ingredients', label: 'Ingrédients' },
+  { id: 'etapes', label: 'Etapes' },
+  { id: 'avis', label: 'Avis' },
+];
 /**
  * TabSwitcher Molecule Component
  *
@@ -24,27 +30,20 @@ import styles from './DetailsSlider.module.css';
  * {activeTab === 'etapes' && <StepsList />}
  * {activeTab === 'avis' && <ReviewsList />}
  */
-const DetailsSlider = ({ onTabChange, activeTab }) => {
+const DetailsSlider = ({ onTabChange, activeTab, tabs = DEFAULT_TABS }) => {
+  console.log(tabs.map((t) => t.id));
+
   return (
     <div className={styles.detailsSlider}>
-      <button
-        className={`${styles.tab} ${activeTab === 'ingredients' ? styles.active : ''}`}
-        onClick={() => onTabChange('ingredients')}
-      >
-        Ingrédients
-      </button>
-      <button
-        className={`${styles.tab} ${activeTab === 'etapes' ? styles.active : ''}`}
-        onClick={() => onTabChange('etapes')}
-      >
-        Etapes
-      </button>
-      <button
-        className={`${styles.tab} ${activeTab === 'avis' ? styles.active : ''}`}
-        onClick={() => onTabChange('avis')}
-      >
-        Avis
-      </button>
+      {tabs.map((tab) => (
+        <button
+          key={tab.id}
+          className={`${styles.tab} ${activeTab === tab.id ? styles.active : ''}`}
+          onClick={() => onTabChange(tab.id)}
+        >
+          {tab.label}
+        </button>
+      ))}
     </div>
   );
 };

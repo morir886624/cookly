@@ -1,0 +1,116 @@
+ .recipePreview {
+   max-width: 768px;
+   margin: auto;
+ }
+
+ .imageHero {
+   max-height: 40dvh;
+   position: sticky;
+   top: 0;
+   z-index: 0;
+   overflow: hidden;
+ }
+
+ .sectionHero {
+   max-width: 768px;
+   position: relative;
+   margin-top: var(--spacing-negative-4);
+   padding-top: var(--spacing-8);
+   background-color: var(--color-neutral-050);
+   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+   gap: var(--spacing-5);
+   display: grid;
+ }
+
+ .heroRecette {
+   display: grid;
+   row-gap: var(--spacing-5);
+ }
+
+ .titles {
+   text-align: center;
+ }
+
+ .tags {
+   display: flex;
+   justify-content: center;
+   flex-wrap: wrap;
+   gap: var(--spacing-3);
+   margin-bottom: var(--spacing-1);
+ }
+
+ .diffRating {
+   display: flex;
+   justify-content: center;
+   gap: var(--spacing-5);
+ }
+
+ .detailsSlider {
+   display: flex;
+   flex-direction: column;
+   padding: var(--spacing-5) var(--spacing-4) var(--spacing-4);
+   gap: var(--spacing-3);
+   background-color: var(--color-neutral-100);
+   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+ }
+
+ .detailsSliderElements {
+   display: flex;
+   flex-direction: column;
+   justify-content: center;
+   align-items: center;
+   gap: var(--spacing-4);
+   max-width: fit-content;
+   margin: 0 auto;
+ }
+
+ .detailsSliderElements section {
+   width: 100%;
+ }
+
+ .ingredients,
+ .steps {
+   width: 100%;
+   padding: var(--spacing-3) 0;
+ }
+
+ .steps {
+   list-style: decimal;
+ }
+
+ .steps li {
+   margin: var(--spacing-2) var(--spacing-3);
+ }
+
+ .diffRating {
+   display: grid;
+   grid-template-columns: repeat(2, 1fr);
+   column-gap: var(--spacing-3);
+   row-gap: var(--spacing-3);
+   place-items: center;
+ }
+
+
+
+ @media screen and (min-width: 768px) {
+   .sectionHero {
+     margin-top: 0;
+     background-color: var(--color-neutral-100);
+   }
+
+   .imageHero {
+     position: relative;
+     overflow: hidden;
+     max-height: 60vh;
+   }
+
+   .imageHero img {
+     border-top-left-radius: var(--radius-lg);
+     border-top-right-radius: var(--radius-lg);
+     margin: auto;
+     max-width: 680px;
+     box-shadow: var(--shadow-card);
+     object-position: center;
+     object-fit: cover;
+   }
+ }

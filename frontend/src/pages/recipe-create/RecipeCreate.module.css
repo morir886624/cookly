@@ -4,7 +4,8 @@
 
 }
 
-.createRecipe form {
+.createRecipe form,
+.finalButtons {
   display: flex;
   margin: auto;
   flex-direction: column;

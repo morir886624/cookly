@@ -3,7 +3,7 @@ import { useCreateRecipeStore } from '@/stores/useCreateRecipeStore';
 import { toast } from 'react-toastify';
 
 const useCreateRecipeActions = () => {
-  const { recipe, swapIngredients, removeIngredient, swapSteps, removeStep } =
+  const { recipe, swapIngredients, removeIngredient, swapSteps, removeStep, resetRecipe } =
     useCreateRecipeStore();
 
   const handleCreateRecipeActions = (context, actionLabel, elementId) => {
@@ -59,6 +59,7 @@ const useCreateRecipeActions = () => {
         submitRecipe({ ...recipe, statusId: 2 }) // 2 = pending
           .then((response) => {
             toast.success(response.message);
+            resetRecipe();
           })
           .catch((error) => {
             toast.error(error.message || 'Erreur lors de la soumission de la recette');
@@ -69,6 +70,7 @@ const useCreateRecipeActions = () => {
         submitRecipe({ ...recipe, statusId: 1 }) // 1 = draft
           .then((response) => {
             toast.success(response.message);
+            resetRecipe();
           })
           .catch((error) => {
             toast.error(error.message || 'Erreur lors de la soumission de la recette');
