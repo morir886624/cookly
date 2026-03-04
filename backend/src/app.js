@@ -27,7 +27,13 @@ app.use(express.json());
 // Login dev TODO: à retirer un jour
 app.use(requestLogger);
 
-app.use(helmet());
+app.use(
+  helmet({
+    crossOriginResourcePolicy: false,
+    crossOriginOpenerPolicy: false,
+    crossOriginEmbedderPolicy: false,
+  })
+);
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
