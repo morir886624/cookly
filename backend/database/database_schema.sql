@@ -102,18 +102,18 @@ CREATE TABLE User_preferences(
    FOREIGN KEY(user_id) REFERENCES Users(user_id)
 );
 
-  CREATE OR REPLACE FUNCTION create_default_preferences()                                             
-  RETURNS TRIGGER AS $$                                                                             
-  BEGIN                                                                                               
-    INSERT INTO User_preferences (user_id) VALUES (NEW.user_id);                                    
-    RETURN NEW;                                                                                     
-  END;                                                                                              
-  $$ LANGUAGE plpgsql;
+CREATE OR REPLACE FUNCTION create_default_preferences()                                             
+RETURNS TRIGGER AS $$                                                                             
+BEGIN                                                                                               
+   INSERT INTO User_preferences (user_id) VALUES (NEW.user_id);                                    
+   RETURN NEW;                                                                                     
+END;                                                                                              
+$$ LANGUAGE plpgsql;
 
-  CREATE TRIGGER trg_create_user_preferences
-  AFTER INSERT ON Users
-  FOR EACH ROW
-  EXECUTE FUNCTION create_default_preferences();
+CREATE TRIGGER trg_create_user_preferences
+AFTER INSERT ON Users
+FOR EACH ROW
+EXECUTE FUNCTION create_default_preferences();
 
 CREATE TABLE Recipes(
    recipe_id SERIAL,
@@ -276,6 +276,17 @@ CREATE TABLE Notifications(
    FOREIGN KEY(user_id) REFERENCES Users(user_id)
 );
 
+CREATE TABLE Refresh_tokens(
+   id SERIAL,                                  
+   user_id INTEGER NOT NULL, 
+   token_hash VARCHAR(64) NOT NULL,
+   expires_at TIMESTAMP NOT NULL,                                                                         
+   revoked_at TIMESTAMP,
+   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,                                                        
+   PRIMARY KEY(id),                                                                                     
+   FOREIGN KEY(user_id) REFERENCES Users(user_id)                                                       
+);
+
 -- ============================================================================
 -- 2. INDEX POUR OPTIMISATION DES REQUÊTES
 -- ============================================================================
@@ -284,6 +295,10 @@ CREATE INDEX idx_recipes_status ON Recipes(status_id);
 CREATE INDEX idx_recipes_user ON Recipes(user_id);
 CREATE INDEX idx_reviews_recipe ON Reviews(recipe_id);
 CREATE INDEX idx_recipe_tags_tag ON Recipe_tags(tag_id);
+CREATE INDEX idx_refresh_tokens_hash ON Refresh_tokens(token_hash);
+CREATE INDEX idx_refresh_tokens_user ON Refresh_tokens(user_id);
+
+
 
 -- ============================================================================
 -- 3. TRIGGERS POUR MISE À JOUR AUTOMATIQUE DES MOYENNES
@@ -293,29 +308,29 @@ CREATE INDEX idx_recipe_tags_tag ON Recipe_tags(tag_id);
 CREATE OR REPLACE FUNCTION update_recipe_stats()
 RETURNS TRIGGER AS $$
 BEGIN
-    -- Mise à jour des moyennes et du compteur pour la recette concernée
-    UPDATE Recipes
-    SET 
-        average_quality = (
+   -- Mise à jour des moyennes et du compteur pour la recette concernée
+   UPDATE Recipes
+   SET 
+         average_quality = (
             SELECT AVG(quality_rating)
             FROM Reviews
             WHERE recipe_id = COALESCE(NEW.recipe_id, OLD.recipe_id)
             AND quality_rating IS NOT NULL
-        ),
-        average_difficulty = (
+         ),
+         average_difficulty = (
             SELECT AVG(perceived_difficulty)
             FROM Reviews
             WHERE recipe_id = COALESCE(NEW.recipe_id, OLD.recipe_id)
             AND perceived_difficulty IS NOT NULL
-        ),
-        review_count = (
+         ),
+         review_count = (
             SELECT COUNT(*)
             FROM Reviews
             WHERE recipe_id = COALESCE(NEW.recipe_id, OLD.recipe_id)
-        )
-    WHERE recipe_id = COALESCE(NEW.recipe_id, OLD.recipe_id);
-    
-    RETURN COALESCE(NEW, OLD);
+         )
+   WHERE recipe_id = COALESCE(NEW.recipe_id, OLD.recipe_id);
+   
+   RETURN COALESCE(NEW, OLD);
 END;
 $$ LANGUAGE plpgsql;
 

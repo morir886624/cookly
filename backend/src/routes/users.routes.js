@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import validate from '../middleware/validate.js';
+import { banUserSchema, updateRoleSchema, updateProfileSchema } from '../schemas/users.schema.js';
 import {
   getFavorites,
   addFavorite,
@@ -31,8 +33,20 @@ router.get('/:id/favorites', authenticate, asyncHandler(getFavorites));
 router.post('/:id/favorites', authenticate, asyncHandler(addFavorite));
 router.delete('/:id/favorites/:recipeId', authenticate, asyncHandler(removeFavorite));
 // User management for admin
-router.patch('/:id/role', authenticate, requireAdmin, asyncHandler(updateUserRoleHandler));
-router.patch('/:id/ban', authenticate, requireAdmin, asyncHandler(banUserHandler));
+router.patch(
+  '/:id/role',
+  authenticate,
+  requireAdmin,
+  validate(updateRoleSchema),
+  asyncHandler(updateUserRoleHandler)
+);
+router.patch(
+  '/:id/ban',
+  authenticate,
+  requireAdmin,
+  validate(banUserSchema),
+  asyncHandler(banUserHandler)
+);
 router.patch('/:id/unban', authenticate, requireAdmin, asyncHandler(unbanUserHandler));
 router.patch('/:id/restore', authenticate, requireAdmin, asyncHandler(restoreAccountHandler));
 // User's recipes
@@ -44,7 +58,12 @@ router.patch('/:id/notifications/read-all', authenticate, asyncHandler(markAllNo
 router.patch('/:id/notifications/:notifId', authenticate, asyncHandler(markNotificationsAsRead));
 router.delete('/:id/notifications/:notifId', authenticate, asyncHandler(deleteNotificationHandler));
 // Profile update
-router.patch('/:id', authenticate, asyncHandler(updateProfileHandler));
+router.patch(
+  '/:id',
+  authenticate,
+  validate(updateProfileSchema),
+  asyncHandler(updateProfileHandler)
+);
 router.put(
   '/:id/avatar',
   authenticate,

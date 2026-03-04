@@ -8,7 +8,7 @@ import DifficultyHats from '@/components/atoms/difficulty-hats/DifficultyHats';
 import { useCreateRecipeStore } from '@/stores/useCreateRecipeStore';
 
 import useFormControl from '@/hooks/useFormControl';
-import { minLength, required } from '@/utils/validators';
+import { minLength, required, maxLength } from '@/utils/validators';
 import Button from '@/components/atoms/button/Button';
 import FormError from '@/components/atoms/form-error/FormError';
 import InputPhoto from '@/components/atoms/input-photo/InputPhoto';
@@ -32,9 +32,9 @@ const StepGeneralInfo = ({ setStep }) => {
   // useFormControl
   const validationSchema = {
     title: [required('Titre requis')],
-    description: [],
+    description: [maxLength(2000, '2000 caractères maximum')],
     photoUrl: [],
-    tagIds: [minLength(1)],
+    tagIds: [(value) => (!Array.isArray(value) || value.length < 1 ? 'Au moins un tag est requis' : null)],
     preparationTime: [required('Temps de préparation requis')], // TODO : nombre positif uniquement
     cookingTime: [required('Temps de cuisson requis')],
     defaultServings: [required('Portions par défaut requis')],

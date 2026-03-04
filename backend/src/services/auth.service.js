@@ -5,17 +5,26 @@ import {
   updateEmailVerificationToken,
   verifyEmailByToken,
   verifyEmailChange,
+  storeRefreshToken,
+  findRefreshToken,
+  revokeRefreshToken,
+  revokeAllUserTokens,
 } from '../repositories/auth.repository.js';
 import { AppError, ConflictError, UnauthorizedError, ValidationError } from '../utils/errors.js';
 import bcrypt from 'bcrypt';
+import crypto from 'crypto';
 import {
   generateAccessToken,
   generateRefreshToken,
-  verifyToken,
   generateEmailVerificationToken,
   verifyEmailToken,
 } from '../utils/jwt.js';
 import { sendValidationCreateUserEmail } from './mail.service.js';
+
+// Refresh token hash utility
+const hashToken = (token) => {
+  return crypto.createHash('sha256').update(token).digest('hex');
+};
 
 /**
  * Login user with email and password
@@ -66,11 +75,15 @@ const loginService = async (email, password) => {
     throw new UnauthorizedError('Veuillez vérifier votre email avant de vous connecter');
   }
 
-  const token = generateAccessToken(user.user_id);
+  const accessToken = generateAccessToken(user.user_id);
   const refreshToken = generateRefreshToken(user.user_id);
 
+  // expiresAt for database
+  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); //7 days
+  await storeRefreshToken(user.user_id, hashToken(refreshToken), expiresAt);
+
   return {
-    token,
+    accessToken,
     refreshToken,
   };
 };
@@ -151,23 +164,33 @@ const registerService = async (email, password) => {
 };
 
 const refreshTokenService = async (refreshToken) => {
-  try {
-    const decoded = verifyToken(refreshToken);
-    const user = await findByIdWithPassword(decoded.userId);
-    if (!user) {
-      throw new UnauthorizedError('Utilisateur introuvable');
-    }
+  const hash = hashToken(refreshToken);
+  const stored = await findRefreshToken(hash);
 
-    const newToken = generateAccessToken(user.user_id, user.roles.label, user.email);
-    const newRefreshToken = generateRefreshToken(user.user_id);
-
-    return {
-      token: newToken,
-      refreshToken: newRefreshToken,
-    };
-  } catch {
-    throw new UnauthorizedError('Refresh toke invalide ou expiré');
+  if (!stored) {
+    throw new UnauthorizedError('Refresh token invalide');
   }
+
+  if (stored.revoked_at) {
+    await revokeAllUserTokens(stored.user_id);
+    throw new UnauthorizedError('Refresh token invalide');
+  }
+
+  if (stored.expires_at < new Date()) {
+    await revokeRefreshToken(hash);
+    throw new UnauthorizedError('Refresh token expiré');
+  }
+
+  const user = await findByIdWithPassword(stored.user_id);
+  if (!user) throw new UnauthorizedError('Utilisateur introuvable');
+
+  await revokeRefreshToken(hash);
+  const newAccessToken = generateAccessToken(user.user_id);
+  const newRefreshToken = generateRefreshToken(user.user_id);
+  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  await storeRefreshToken(user.user_id, hashToken(newRefreshToken), expiresAt);
+
+  return { accessToken: newAccessToken, refreshToken: newRefreshToken };
 };
 
 /**
@@ -207,6 +230,10 @@ const verifyEmailService = async (verificationToken) => {
 
   const accessToken = generateAccessToken(user.user_id);
   const refreshToken = generateRefreshToken(user.user_id);
+
+  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  await storeRefreshToken(user.user_id, hashToken(refreshToken), expiresAt);
+
   return {
     accessToken,
     refreshToken,

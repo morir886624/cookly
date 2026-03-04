@@ -1,3 +1,4 @@
+import { revokeAllUserTokens } from '../repositories/auth.repository.js';
 import {
   loginService,
   fetchMe,
@@ -6,14 +7,13 @@ import {
   verifyEmailService,
 } from '../services/auth.service.js';
 import { ValidationError } from '../utils/errors.js';
-import { verifyToken } from '../utils/jwt.js';
+import setAuthCookies from '../utils/setAuhCookies.js';
 
 /**
  * POST /api/auth/login
  * Login with email and password
  *
  * Request body: { email: string, password: string }
- * Response: { token, refreshToken }
  * Note: Call /auth/me to fetch user data
  */
 const login = async (req, res) => {
@@ -24,24 +24,18 @@ const login = async (req, res) => {
   }
 
   const result = await loginService(email, password);
-
-  res.status(200).json(result);
+  setAuthCookies(res, result.accessToken, result.refreshToken);
+  res.status(200).json({ success: true });
 };
 
 /**
  * GET /api/auth/me
  * Get current authenticated user data
  *
- * Headers: Authorization: Bearer <token>
  * Response: { userId, email, pseudonyme, role }
  */
 const getMe = async (req, res) => {
-  const authHeader = req.headers.authorization;
-
-  const token = authHeader.substring(7);
-  const decoded = verifyToken(token);
-
-  const result = await fetchMe(decoded.userId);
+  const result = await fetchMe(req.user.user_id);
   res.status(200).json(result);
 };
 
@@ -63,19 +57,18 @@ const register = async (req, res) => {
 
 /**
  * POST /api/auth/refresh
- * Get new access token using refresh token
+ * Get new accessToken using refreshToken
  *
  * Request body: { refreshToken: string }
- * Response: { token, refreshToken }
  */
 const refresh = async (req, res) => {
-  const { refreshToken } = req.body;
+  const refreshToken = req.cookies?.refresh_token;
   if (!refreshToken) {
     throw new ValidationError('Refresh token requis');
   }
   const result = await refreshTokenService(refreshToken);
-
-  res.status(200).json(result);
+  setAuthCookies(res, result.accessToken, result.refreshToken);
+  res.status(200).json({ success: true });
 };
 
 /**
@@ -83,7 +76,6 @@ const refresh = async (req, res) => {
  * Verify email with token from email link
  *
  * Query params: { token: string }
- * Response: { accessToken, refreshToken }
  */
 const verifyEmail = async (req, res) => {
   const { token } = req.query;
@@ -93,7 +85,13 @@ const verifyEmail = async (req, res) => {
   }
 
   const result = await verifyEmailService(token);
-  res.status(200).json(result);
+  setAuthCookies(res, result.accessToken, result.refreshToken);
+  res.status(200).json({ success: true });
 };
 
-export { login, getMe, register, refresh, verifyEmail };
+const logout = async (req, res) => {
+  await revokeAllUserTokens(req.user.user_id);
+  res.clearCookie('access_token').clearCookie('refresh_token').json({ success: true });
+};
+
+export { login, getMe, register, refresh, verifyEmail, logout };

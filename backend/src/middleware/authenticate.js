@@ -4,18 +4,13 @@ import { prisma } from '../config/database';
 
 const authenticate = async (req, res, next) => {
   try {
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      throw new UnauthorizedError('Token requis');
-    }
+    const accessToken = req.cookies?.access_token;
 
-    const token = authHeader.substring(7);
-
-    if (!token || token === 'undefined' || token === 'null') {
+    if (!accessToken) {
       throw new UnauthorizedError('Accès interdit.');
     }
 
-    const decoded = verifyToken(token);
+    const decoded = verifyToken(accessToken);
 
     const user = await prisma.users.findUnique({
       where: { user_id: decoded.userId },

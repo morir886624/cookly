@@ -31,7 +31,7 @@ const UpdateProfil = () => {
 
   // Validation schema for main form
   const validationSchema = {
-    pseudonyme: [required('Pseudonyme requis'), maxLength(100, '100 caractères maximum')],
+    pseudonyme: [required('Pseudonyme requis'), maxLength(50, '50 caractères maximum')],
     email: [required('Email requis'), emailCheck()],
     newPassword: [passwordStrength()],
   };

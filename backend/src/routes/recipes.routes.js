@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import validate from '../middleware/validate.js';
+import { postRecipeSchema, postReviewSchema } from '../schemas/recipes.schema.js';
 import {
   getRecipeById,
   getPublishedRecipes,
@@ -29,9 +31,9 @@ router.post('/validate-refs', authenticate, asyncHandler(validateRefsHandler));
 router.get('/:id', asyncHandler(getRecipeById));
 router.get('/:id/reviews', asyncHandler(getReviewsByRecipeId));
 router.post('/:id/report', authenticate, asyncHandler(postRecipeReport));
-router.post('/:id/reviews', authenticate, asyncHandler(postReview));
+router.post('/:id/reviews', authenticate, validate(postReviewSchema), asyncHandler(postReview));
 router.patch('/:id/status', asyncHandler(updateRecipeStatusHandler));
 router.patch('/:id/badge', authenticate, requireAdmin, asyncHandler(updateRecipeBadgeHandler));
-router.post('/', authenticate, asyncHandler(postRecipe));
+router.post('/', authenticate, validate(postRecipeSchema), asyncHandler(postRecipe));
 
 export default router;

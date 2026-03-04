@@ -19,7 +19,7 @@ const VerifyEmail = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const [isSuccess, setIsSuccess] = useState(false);
-  const { setAuthToken, setUser } = useLoginStore();
+  const { setUser } = useLoginStore();
   const token = searchParams.get('token');
 
   // Verify email on component mount
@@ -34,14 +34,11 @@ const VerifyEmail = () => {
       setIsLoading(true);
       setError(null);
       try {
-        const response = await verifyEmailToken(token);
-        setAuthToken(response);
-
-        const userData = await getMe(response.accessToken);
+        await verifyEmailToken(token);
+        const userData = await getMe();
         setUser(userData);
         setIsSuccess(true);
         toast.info('Redirection en cours...', { autoClose: 4000 });
-
         timer = setTimeout(() => {
           navigate('/');
         }, 5000);
@@ -56,7 +53,7 @@ const VerifyEmail = () => {
     return () => {
       if (timer) clearTimeout(timer);
     };
-  }, [token, setAuthToken, navigate, setUser]);
+  }, [token, navigate, setUser]);
 
   if (error) {
     if (import.meta.env.DEV) console.error(error);

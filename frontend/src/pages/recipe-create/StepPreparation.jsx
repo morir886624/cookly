@@ -28,6 +28,11 @@ const StepPreparation = ({ setStep }) => {
           Array.isArray(value) && value.some((step) => step?.description?.trim()?.length > 0);
         return hasAtLeastOneStepFilled ? null : 'Veuillez renseigner au moins une étape';
       },
+      (value) => {
+        const hasTooLongStep =
+          Array.isArray(value) && value.some((step) => (step?.description?.length ?? 0) > 500);
+        return hasTooLongStep ? 'Une étape ne peut pas dépasser 500 caractères' : null;
+      },
     ],
   };
 

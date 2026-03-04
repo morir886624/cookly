@@ -1,24 +1,26 @@
 import useLoginStore from '@/stores/loginStore';
+import { API_URL } from './config';
+
+const tryRefresh = async () => {
+  try {
+    const res = await fetch(`${API_URL}/auth/refresh`, {
+      method: 'POST',
+      credentials: 'include',
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+};
+
 /**
  * Authenticated fetch wrapper that automatically includes Bearer token
  *
  * @param {string} url - The API endpoint URL
  * @param {object} options - Fetch options (method, body, headers, etc.)
- * @param {boolean} requiresAuth - Whether this endpoint requires authentication
- * @param {string} tokenOverride - Optional token to use instead of store token
  * @returns {Promise<any>} - Response data
  */
-const fetchWithAuth = async (url, options = {}, requiresAuth = true, tokenOverride = null) => {
-  // Get token from store or use override (for login flow)
-  const token = tokenOverride || useLoginStore.getState().token;
-
-  // If auth required but no token, throw error
-  if (requiresAuth && !token) {
-    const error = new Error('Vous devez être connectés pour réaliser cette action');
-    error.isAuthError = true;
-    throw error;
-  }
-
+const fetchWithAuth = async (url, options = {}) => {
   // Prepare headers
   const headers = {
     Accept: 'application/json',
@@ -29,18 +31,30 @@ const fetchWithAuth = async (url, options = {}, requiresAuth = true, tokenOverri
     headers['Content-type'] = 'application/json';
   }
 
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
-  }
-
   try {
     const response = await fetch(url, {
       ...options,
       headers,
+      credentials: 'include',
     });
 
     // Handle 401 - Invalid/expired token
     if (response.status === 401) {
+      const refreshed = await tryRefresh();
+      if (refreshed) {
+        const retry = await fetch(url, { ...options, headers, credentials: 'include' });
+        if (retry.status === 204) return null;
+        if (!retry.ok) {
+          const errorData = await retry.json();
+          const error = new Error(errorData.error?.message || `Erreur ${retry.status}`);
+          error.status = retry.status;
+          error.isAuthError = false;
+          throw error;
+        }
+        return await retry.json();
+      }
+
+      //Refresh failed - Expire session
       const { logoutUser } = useLoginStore.getState();
       logoutUser();
 

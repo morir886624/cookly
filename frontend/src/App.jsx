@@ -22,6 +22,8 @@ import RecipeCreate from './pages/recipe-create/RecipeCreate';
 import MentionsLegales from './pages/mentions-legales/MentionsLegales';
 import Rgpd from './pages/rgpd/Rgpd';
 import Moderation from './pages/moderation/Moderation';
+import useLoginStore from './stores/loginStore';
+import { useEffect } from 'react';
 
 /**
  *Application starting point
@@ -29,6 +31,10 @@ import Moderation from './pages/moderation/Moderation';
  * @returns {JSX.element}
  */
 function App() {
+  const { initAuth } = useLoginStore();
+  useEffect(() => {
+    initAuth();
+  }, [initAuth]);
   return (
     <>
       <Routes>

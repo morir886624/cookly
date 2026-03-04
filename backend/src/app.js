@@ -1,9 +1,12 @@
 import express from 'express';
 import env from './config/env.js';
 import cors from 'cors';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
 import apiRouter from './routes/index.js';
 import requestLogger from './middleware/requestLogger.js';
 import errorHandler from './middleware/errorHandler.js';
+import cookieParser from 'cookie-parser';
 import { NotFoundError } from './utils/errors.js';
 const app = express();
 const PORT = env.PORT;
@@ -13,13 +16,27 @@ app.use(
     origin: env.ALLOWED_ORIGINS,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],
+    credentials: true,
   })
 );
+
+app.use(cookieParser());
 
 app.use(express.json());
 
 // Login dev TODO: à retirer un jour
 app.use(requestLogger);
+
+app.use(helmet());
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: { message: 'Trop de tentatives, réessayez dans 15 minutes' } },
+});
+app.use('/api/auth', authLimiter);
 
 app.use('/api', apiRouter);
 

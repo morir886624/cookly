@@ -9,6 +9,7 @@ export const loginUser = async ({ email, password }) => {
     const response = await fetch(`${API_URL}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
       body: JSON.stringify({ email, password }),
     });
 
@@ -16,13 +17,6 @@ export const loginUser = async ({ email, password }) => {
       const error = await response.json();
       throw new Error(error.error?.message || 'Erreur de la connexion');
     }
-
-    const data = await response.json();
-
-    return {
-      token: data.token,
-      refreshToken: data.refreshToken,
-    };
   } catch (err) {
     // Log for debugging and rethrow for UI handling
     if (import.meta.env.DEV) console.error('login error:', err);
@@ -30,15 +24,10 @@ export const loginUser = async ({ email, password }) => {
   }
 };
 
-export const getMe = async (token) => {
-  const data = await fetchWithAuth(
-    `${API_URL}/auth/me`,
-    {
-      method: 'GET',
-    },
-    true,
-    token
-  );
+export const getMe = async () => {
+  const data = await fetchWithAuth(`${API_URL}/auth/me`, {
+    method: 'GET',
+  });
   return data;
 };
 
@@ -90,19 +79,13 @@ export const verifyEmailToken = async (token) => {
   try {
     const response = await fetch(`${API_URL}/auth/verify-email?token=${token}`, {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      credentials: 'include',
     });
 
     if (!response.ok) {
       const errorData = await response.json();
       throw new Error(errorData.error?.message || "Erreur de vérification d'email");
     }
-
-    const data = await response.json();
-
-    return data;
   } catch (err) {
     console.error('verify email error:', err);
     throw err;

@@ -6,12 +6,12 @@ import { getMe, loginUser } from '../services/api';
 import { useFavoriteStore } from './favoriteStore';
 import { useRecipeStore } from './recipeStore';
 import useNotificationsStore from './notificationsStore';
+import { API_URL } from '@/services/api/config';
 
 const useLoginStore = create(
   persist(
     devtools((set) => ({
       user: null,
-      token: null,
       isAuthenticated: false,
       loading: false,
       error: null,
@@ -23,13 +23,10 @@ const useLoginStore = create(
         set({ loading: true, error: null });
         try {
           // First API call
-          const data = await loginUser({ email, password });
-
-          const userData = await getMe(data.token);
+          await loginUser({ email, password });
+          const userData = await getMe();
           set({
             user: userData,
-            token: data.token,
-            refreshToken: data.refreshToken,
             isAuthenticated: true,
             loading: false,
           });
@@ -42,27 +39,39 @@ const useLoginStore = create(
         }
       },
 
+      initAuth: async () => {
+        try {
+          const response = await fetch(`${API_URL}/auth/me`, {
+            credentials: 'include',
+          });
+          if (!response.ok) {
+            set({ user: null, isAuthenticated: false });
+            return;
+          }
+          const userData = await response.json();
+          set({ user: userData, isAuthenticated: true });
+        } catch {
+          set({ user: null, isAuthenticated: false });
+        }
+      },
+
       // Fills store with user data from /auth/me after email login
 
       setUser: (userData) => {
         set({
           user: userData,
-        });
-      },
-
-      setAuthToken: ({ accessToken, refreshToken }) => {
-        set({
-          token: accessToken,
-          refreshToken: refreshToken,
           isAuthenticated: true,
         });
       },
 
-      logoutUser: () => {
-        // Reset du store
+      logoutUser: async () => {
+        try {
+          await fetch(`${API_URL}/auth/logout`, { method: 'POST', credentials: 'include' });
+        } catch {
+          //ignore
+        }
         set({
           user: null,
-          token: null,
           isAuthenticated: false,
           loading: false,
           error: null,
@@ -82,7 +91,6 @@ const useLoginStore = create(
 
       partialize: (state) => ({
         user: state.user,
-        token: state.token,
         isAuthenticated: state.isAuthenticated,
         error: state.error,
       }),

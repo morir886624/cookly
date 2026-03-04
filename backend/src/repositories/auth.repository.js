@@ -51,6 +51,32 @@ const verifyEmailChange = async (userId, newEmail) => {
   });
 };
 
+const storeRefreshToken = async (userId, tokenHash, expiresAt) => {
+  return prisma.refresh_tokens.create({
+    data: { user_id: userId, token_hash: tokenHash, expires_at: expiresAt },
+  });
+};
+
+const findRefreshToken = async (tokenHash) => {
+  return prisma.refresh_tokens.findFirst({
+    where: { token_hash: tokenHash },
+  });
+};
+
+const revokeRefreshToken = async (tokenHash) => {
+  return prisma.refresh_tokens.updateMany({
+    where: { token_hash: tokenHash },
+    data: { revoked_at: new Date() },
+  });
+};
+
+const revokeAllUserTokens = async (userId) => {
+  return prisma.refresh_tokens.updateMany({
+    where: { user_id: userId, revoked_at: null },
+    data: { revoked_at: new Date() },
+  });
+};
+
 export {
   findByEmail,
   findByIdWithPassword,
@@ -58,4 +84,8 @@ export {
   updateEmailVerificationToken,
   verifyEmailByToken,
   verifyEmailChange,
+  storeRefreshToken,
+  findRefreshToken,
+  revokeAllUserTokens,
+  revokeRefreshToken,
 };
