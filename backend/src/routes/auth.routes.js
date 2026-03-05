@@ -2,6 +2,8 @@ import { Router } from 'express';
 import asyncHandler from '../middleware/asyncHandler.js';
 import validate from '../middleware/validate.js';
 import { loginSchema, registerSchema } from '../schemas/auth.schema.js';
+import rateLimit from 'express-rate-limit';
+
 import {
   login,
   register,
@@ -11,12 +13,21 @@ import {
   logout,
 } from '../controllers/auth.controller.js';
 import { authenticate } from '../middleware/authenticate.js';
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: { message: 'Trop de tentatives, réessayez dans 15 minutes' } },
+});
+
 const router = Router();
 
-router.post('/login', validate(loginSchema), asyncHandler(login));
+router.post('/login', authLimiter, validate(loginSchema), asyncHandler(login));
 router.get('/me', authenticate, asyncHandler(getMe));
-router.post('/register', validate(registerSchema), asyncHandler(register));
-router.post('/refresh', asyncHandler(refresh));
+router.post('/register', authLimiter, validate(registerSchema), asyncHandler(register));
+router.post('/refresh', authLimiter, asyncHandler(refresh));
 router.get('/verify-email', asyncHandler(verifyEmail));
 router.post('/logout', authenticate, asyncHandler(logout));
 

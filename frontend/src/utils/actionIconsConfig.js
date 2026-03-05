@@ -44,4 +44,5 @@ export const ACTION_ICONS = {
   'Annuler le signalement': { icon: X, color: 'var(--color-error-500)' },
   Refuser: { icon: Ban, color: 'var(--color-error-500)' },
   Rejeter: { icon: Ban, color: 'var(--color-error-500)' },
+  'Voir le commentaire': { icon: Eye, color: 'var(--color-neutral-700)', size: 24 },
 };

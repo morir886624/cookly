@@ -13,6 +13,7 @@ import Button from '@/components/atoms/button/Button';
 import FormError from '@/components/atoms/form-error/FormError';
 import InputPhoto from '@/components/atoms/input-photo/InputPhoto';
 import { uploadRecipePhoto } from '@/services/api';
+import { toast } from 'react-toastify';
 
 /**
  * Step 1 — general recipe info: title, description, photo, tags, time, portions, difficulty
@@ -34,7 +35,9 @@ const StepGeneralInfo = ({ setStep }) => {
     title: [required('Titre requis')],
     description: [maxLength(2000, '2000 caractères maximum')],
     photoUrl: [],
-    tagIds: [(value) => (!Array.isArray(value) || value.length < 1 ? 'Au moins un tag est requis' : null)],
+    tagIds: [
+      (value) => (!Array.isArray(value) || value.length < 1 ? 'Au moins un tag est requis' : null),
+    ],
     preparationTime: [required('Temps de préparation requis')], // TODO : nombre positif uniquement
     cookingTime: [required('Temps de cuisson requis')],
     defaultServings: [required('Portions par défaut requis')],
@@ -59,7 +62,6 @@ const StepGeneralInfo = ({ setStep }) => {
     setFieldValue('tagIds', recipe.tagIds || []);
   }, [recipe.tagIds, setFieldValue]);
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [photoFile, setPhotoFile] = useState(null);
 
   const handleTagClick = (tagId) => {
@@ -90,24 +92,23 @@ const StepGeneralInfo = ({ setStep }) => {
   };
 
   // sumit step 1
-  const handleStep1Submit = async (formValues) => {
-    setIsSubmitting(true);
-    try {
-      let photoUrl = recipe.photoUrl || '';
-      if (photoFile) {
-        const result = await uploadRecipePhoto(photoFile);
-        if (!result) return;
-        photoUrl = result.photoUrl;
-      }
-      setRecipeFields({ ...formValues, photoUrl });
-      if (import.meta.env.DEV) console.warn('Step 1 validé :', formValues);
-      if (import.meta.env.DEV) console.warn(recipe);
-      setStep(2);
-    } catch (error) {
-      // Error handling is done in the store (toast notifications)
-      console.error('Error Step 1 Recipe:', error);
-    } finally {
-      setIsSubmitting(false);
+  const handleStep1Submit = (formValues) => {
+    setRecipeFields({ ...formValues });
+    setStep(2);
+
+    if (photoFile) {
+      uploadRecipePhoto(photoFile).then((result) => {
+        if (result?.photoUrl) {
+          setRecipeFields({ photoUrl: result.photoUrl });
+        } else {
+          // uploadRecipePhoto already showed the error toast
+          toast.warning("La photo n'a pas pu être envoyée. Retournez à l'étape 1 pour réessayer.", {
+            autoClose: false,
+            onClick: () => setStep(1),
+            closeOnClick: true,
+          });
+        }
+      });
     }
   };
   return (
@@ -138,8 +139,12 @@ const StepGeneralInfo = ({ setStep }) => {
         </label>
         <InputPhoto
           id="photoUrl"
-          onChange={(file) => setPhotoFile(file)}
+          onChange={(file) => {
+            setPhotoFile(file);
+            setRecipeFields({ photoFileName: file?.name });
+          }}
           initialUrl={recipe.photoUrl || null}
+          initialFileName={recipe.photoFileName || null}
           maxSize={5 * 1024 * 1024}
           helper="Formats acceptés : JPG, PNG, WEBP. Taille maximale : 5 Mo"
         />
@@ -222,8 +227,8 @@ const StepGeneralInfo = ({ setStep }) => {
         <Button type="button" disabled={true}>
           Précédent
         </Button>
-        <Button variant="primary" type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Envoi...' : 'Suivant'}
+        <Button variant="primary" type="submit">
+          Suivant
         </Button>
       </div>
     </form>

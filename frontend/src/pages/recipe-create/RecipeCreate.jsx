@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import styles from './RecipeCreate.module.css';
 import Button from '@/components/atoms/button/Button';
 import PageHeader from '@/components/molecules/page-header/PageHeader';
@@ -10,6 +10,7 @@ import useCreateRecipeActions from '@/hooks/useCreateRecipeActions';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useCreateRecipeStore } from '@/stores/useCreateRecipeStore';
+import useLoginStore from '@/stores/loginStore';
 
 /**
  * RecipeCreate page
@@ -19,14 +20,26 @@ import { useCreateRecipeStore } from '@/stores/useCreateRecipeStore';
  */
 const RecipeCreate = () => {
   const [step, setStep] = useState(1);
-  const { resetRecipe } = useCreateRecipeStore();
+  const { recipe, setRecipeFields, resetRecipe } = useCreateRecipeStore();
+  const { user } = useLoginStore();
   const { handleSubmitRecipe } = useCreateRecipeActions();
+
   const navigate = useNavigate();
 
   const handleSaveDraft = async () => {
     // call fonction handleSubmitRecipe
     handleSubmitRecipe('draft');
   };
+
+  useEffect(() => {
+    if (!user?.userId) return;
+    if (recipe.authorId && recipe.authorId !== user?.userId) {
+      resetRecipe();
+    } else if (!recipe.authorId) {
+      setRecipeFields({ authorId: user?.userId });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.userId, recipe.authorId]);
 
   const getStepMessage = () => {
     switch (step) {

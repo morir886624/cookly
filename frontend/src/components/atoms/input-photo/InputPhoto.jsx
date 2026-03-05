@@ -7,6 +7,7 @@ const InputPhoto = ({
   disabled = false,
   id,
   initialUrl = null,
+  initialFileName = null,
   helper,
   maxSize = 5 * 1024 * 1024,
 }) => {
@@ -42,7 +43,9 @@ const InputPhoto = ({
 
   const isFilled = selectedFile !== null || currentUrl !== null;
 
-  const displayName = selectedFile ? selectedFile.name : currentUrl?.split('/').pop();
+  const displayName = selectedFile
+    ? selectedFile.name
+    : initialFileName || currentUrl?.split('/').pop();
 
   return (
     <div className={styles.photoField}>

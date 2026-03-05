@@ -2,7 +2,6 @@ import express from 'express';
 import env from './config/env.js';
 import cors from 'cors';
 import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
 import apiRouter from './routes/index.js';
 import requestLogger from './middleware/requestLogger.js';
 import errorHandler from './middleware/errorHandler.js';
@@ -34,15 +33,6 @@ app.use(
     crossOriginEmbedderPolicy: false,
   })
 );
-
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 20,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { error: { message: 'Trop de tentatives, réessayez dans 15 minutes' } },
-});
-app.use('/api/auth', authLimiter);
 
 app.use('/api', apiRouter);
 

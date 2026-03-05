@@ -7,6 +7,7 @@ import { useFavoriteStore } from './favoriteStore';
 import { useRecipeStore } from './recipeStore';
 import useNotificationsStore from './notificationsStore';
 import { API_URL } from '@/services/api/config';
+import { useCreateRecipeStore } from './useCreateRecipeStore';
 
 const useLoginStore = create(
   persist(
@@ -30,6 +31,11 @@ const useLoginStore = create(
             isAuthenticated: true,
             loading: false,
           });
+
+          const { recipe, resetRecipe } = useCreateRecipeStore.getState();
+          if (recipe.authorId && recipe.authorId !== userData.userId) {
+            resetRecipe();
+          }
         } catch (err) {
           set({
             error: err.message || 'Impossible de se connecter',

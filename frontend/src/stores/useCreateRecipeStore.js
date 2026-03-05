@@ -20,10 +20,12 @@ const initialRecipe = {
   title: '',
   preparationTime: '',
   cookingTime: '',
-  defaultServings: 0,
-  declaredDifficulty: 0,
+  defaultServings: 4,
+  declaredDifficulty: 1,
   description: '',
+  authorId: null,
   photoUrl: '',
+  photoFileName: '',
   statusId: 0,
   tagIds: [],
   ingredients: [{ ...initialIngredient }],
@@ -184,7 +186,7 @@ export const useCreateRecipeStore = create(
     })),
     {
       name: 'create-recipe-store',
-      version: 2,
+      version: 3,
       partialize: (state) => ({
         recipe: state.recipe,
       }),
