@@ -16,8 +16,6 @@ import styles from './Rating.module.css';
  * <Rating rating={4.5} totalReviews={23} />
  */
 const Rating = ({ rating, totalReviews }) => {
-  // TODO: remove hardcoded variable
-
   return (
     <div className={styles.rating}>
       <div className={styles.reviews}>

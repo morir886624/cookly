@@ -3,7 +3,9 @@ import {
   findReviewById,
   updateReview,
   deleteReview,
+  hideReview,
 } from '../repositories/reviews.repository.js';
+import { updateReportStatus } from '../repositories/reports.repository.js';
 import { ConflictError, ForbiddenError, NotFoundError } from '../utils/errors.js';
 
 /**
@@ -49,7 +51,14 @@ const fetchReviewById = async (reviewId) => {
 /**
  * Submit a report for a review
  */
-const submitReviewReport = async (reviewId, reporterId, reason, details, authorId) => {
+const submitReviewReport = async (
+  reviewId,
+  reporterId,
+  reporterRole,
+  reason,
+  details,
+  authorId
+) => {
   const review = await findReviewById(reviewId);
 
   if (!review) {
@@ -61,11 +70,23 @@ const submitReviewReport = async (reviewId, reporterId, reason, details, authorI
   }
 
   try {
-    await createCommentReport(reviewId, reporterId, reason, details);
+    const report = await createCommentReport(reviewId, reporterId, reason, details);
+
+    if (reporterRole === 'moderator' || reporterRole === 'admin') {
+      await hideReview(reviewId);
+      await updateReportStatus(report.report_id, 'review', {
+        status: 'hidden',
+        treatedBy: reporterId,
+        resolution: 'hidden',
+      });
+    }
 
     return {
       reportId: `${reviewId}-${reporterId}`,
-      message: "Avis signalé avec succès. Notre équipe de modération l'examinera.",
+      message:
+        reporterRole === 'moderator' || reporterRole === 'admin'
+          ? 'Avis signalé et masqué'
+          : "Avis signalé avec succès. Notre équipe de modération l'examinera.",
     };
   } catch (error) {
     if (error.code === 'P2002') {

@@ -136,6 +136,8 @@ model reviews {
   created_at           DateTime?         @default(now()) @db.Timestamp(6)
   updated_at           DateTime?         @default(now()) @db.Timestamp(6)
   is_edited            Boolean?          @default(false)
+  is_hidden            Boolean?          @default(false)
+  is_deleted           Boolean?          @default(false)
   recipe_id            Int
   user_id              Int
   comment_reports      comment_reports[]

@@ -10,13 +10,13 @@ import {
 import { ValidationError } from '../utils/errors.js';
 
 const getUserShoppingLists = async (req, res) => {
-  const userId = req.user.user_id;
+  const userId = req.user.userId;
   const shoppingLists = await fetchUserShoppingLists(userId);
   res.status(200).json({ shoppingLists });
 };
 
 const getShoppingListById = async (req, res) => {
-  const userId = req.user.user_id;
+  const userId = req.user.userId;
   const shoppingListId = parseInt(req.params.id);
   if (isNaN(shoppingListId)) {
     throw new ValidationError('ID de liste invalide');
@@ -26,14 +26,14 @@ const getShoppingListById = async (req, res) => {
 };
 
 const createShoppingListHandler = async (req, res) => {
-  const userId = req.user.user_id;
+  const userId = req.user.userId;
   const { name, items } = req.body;
   const created = await submitShoppingList(userId, name, items);
   res.status(201).json(created);
 };
 
 const deleteShoppingListHandler = async (req, res) => {
-  const userId = req.user.user_id;
+  const userId = req.user.userId;
   const shoppingListId = parseInt(req.params.id);
   if (isNaN(shoppingListId)) {
     throw new ValidationError('ID de liste invalide');
@@ -43,20 +43,20 @@ const deleteShoppingListHandler = async (req, res) => {
 };
 
 const getActiveShoppingList = async (req, res) => {
-  const userId = req.user.user_id;
+  const userId = req.user.userId;
   const activeShoppingList = await fetchActiveShoppingList(userId);
   res.status(200).json(activeShoppingList);
 };
 
 const saveActiveShoppingListHandler = async (req, res) => {
-  const userId = req.user.user_id;
+  const userId = req.user.userId;
   const data = req.body.data;
   const upserted = await submitActiveShoppingList(userId, data);
   res.status(200).json(upserted);
 };
 
 const deleteActiveShoppingListHandler = async (req, res) => {
-  const userId = req.user.user_id;
+  const userId = req.user.userId;
   await removeActiveShoppingList(userId);
   res.sendStatus(204);
 };

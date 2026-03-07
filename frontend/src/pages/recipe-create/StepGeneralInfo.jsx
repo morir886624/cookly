@@ -8,7 +8,7 @@ import DifficultyHats from '@/components/atoms/difficulty-hats/DifficultyHats';
 import { useCreateRecipeStore } from '@/stores/useCreateRecipeStore';
 
 import useFormControl from '@/hooks/useFormControl';
-import { minLength, required, maxLength } from '@/utils/validators';
+import { required, maxLength, minLength } from '@/utils/validators';
 import Button from '@/components/atoms/button/Button';
 import FormError from '@/components/atoms/form-error/FormError';
 import InputPhoto from '@/components/atoms/input-photo/InputPhoto';
@@ -32,7 +32,11 @@ const StepGeneralInfo = ({ setStep }) => {
 
   // useFormControl
   const validationSchema = {
-    title: [required('Titre requis')],
+    title: [
+      required('Titre requis'),
+      minLength(3, 'Titre trop court, 3 caractères minimum'),
+      maxLength(200, 'Titre trop long, 200 caractères maximum'),
+    ],
     description: [maxLength(2000, '2000 caractères maximum')],
     photoUrl: [],
     tagIds: [

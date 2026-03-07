@@ -128,6 +128,13 @@ export const uploadUserAvatar = async (userId, file) => {
   }
 };
 
+export const updatePreferences = async (userId, defaultServings) => {
+  await fetchWithAuth(`${API_URL}/users/${userId}/preferences`, {
+    method: 'PATCH',
+    body: JSON.stringify({ defaultServings }),
+  });
+};
+
 /* ------------------------------------------------------------- */
 /*                         DELETE ACCOUNT                        */
 /* ------------------------------------------------------------- */

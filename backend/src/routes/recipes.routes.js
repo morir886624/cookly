@@ -14,7 +14,7 @@ import {
   uploadPhotoHandler,
   validateRefsHandler,
 } from '../controllers/recipes.controller.js';
-import { authenticate, requireAdmin } from '../middleware/authenticate.js';
+import { authenticate, optionalAuthenticate, requireAdmin } from '../middleware/authenticate.js';
 import { uploadRecipePhoto } from '../middleware/multer.js';
 import asyncHandler from '../middleware/asyncHandler.js';
 const router = Router();
@@ -28,7 +28,7 @@ router.post(
   asyncHandler(uploadPhotoHandler)
 );
 router.post('/validate-refs', authenticate, asyncHandler(validateRefsHandler));
-router.get('/:id', asyncHandler(getRecipeById));
+router.get('/:id', optionalAuthenticate, asyncHandler(getRecipeById));
 router.get('/:id/reviews', asyncHandler(getReviewsByRecipeId));
 router.post('/:id/report', authenticate, asyncHandler(postRecipeReport));
 router.post('/:id/reviews', authenticate, validate(postReviewSchema), asyncHandler(postReview));

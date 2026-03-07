@@ -15,14 +15,15 @@ import ActionsPopover from '../actions-popover/ActionsPopover';
  * @returns {JSX.element}
  */
 const ReportCard = ({ group, actions, onAction }) => {
-  const { targetId, title, reportCount, motifs } = group;
-
+  const { targetId, title, reportCount, motifs, author } = group;
   return (
     <div className={styles.reportCard}>
       <details>
         <summary>
           <div className={styles.info}>
             <h3>{title || 'Contenu supprimé'}</h3>
+            {author && <p className={styles.author}>par {author}</p>}
+
             <div className={styles.reportCount}>
               <Flag size={16} />
               <span>

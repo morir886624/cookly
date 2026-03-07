@@ -7,9 +7,11 @@ import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import useLoginStore from '@/stores/loginStore';
 import useNotificationsStore from '@/stores/notificationsStore';
-import { getMyRecipes, getReports } from '@/services/api';
+import { fetchRecipesByStatus, getMyRecipes, getReports, updatePreferences } from '@/services/api';
 import { roleTranslate } from '@/utils/translation';
 import { cloudinaryUrl } from '@/utils/cloudinaryUrl';
+import { useFavoriteStore } from '@/stores/favoriteStore';
+import { DateTime } from 'luxon';
 
 /**
  * User profile page - displays profile information, statistics, and preferences
@@ -21,28 +23,30 @@ import { cloudinaryUrl } from '@/utils/cloudinaryUrl';
  * - Conditional moderation alert for moderators/admins with pending reports
  * - Links to edit profile, my recipes, my favorites, and moderation dashboard
  *
- * @param {object} props
- * @param {number} [props.recipes] - Number of recipes created by user
- * @param {string} [props.createdAt] - User account creation date
- * @param {number} [props.favorites] - Number of favorite recipes
- * @param {number} [props.defaultServings] - User's default serving size preference
- *
  * @returns {JSX.Element} User profile page with sections and action buttons
  *
  * @todo Build fetchPendingReports() in recipeStore - currently needs implementation
  * @todo Enable real user data from useLoginStore when auth is fully implemented
  */
-const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
+const Profile = () => {
   const { user, logoutUser } = useLoginStore();
+  const setUser = useLoginStore((s) => s.setUser);
   const [pendingReportsCount, setPendingReportsCount] = useState(0);
   const [hiddenRecipesCount, setHiddenRecipesCount] = useState(0);
-  // TODO: setup default servings and wire to actual user preferences
-  const [usersDefaultServings, setUsersDefaultServings] = useState(defaultServings);
+  const [createdRecipeCount, setCreatedRecipeCount] = useState(0);
+  const [usersDefaultServings, setUsersDefaultServings] = useState(user.defaultServings || '-');
   const navigate = useNavigate();
+
   const { markAllRead } = useNotificationsStore();
+  const { favorites } = useFavoriteStore();
+
   const isModerator = user?.role === 'moderator';
   const isAdmin = user?.role === 'admin';
 
+  const creationDate = user?.createdAt ? DateTime.fromISO(user.createdAt) : null;
+  const memberSince = creationDate?.toLocaleString() ?? '-';
+
+  // Moderation
   useEffect(() => {
     const fetchPendingCount = async () => {
       try {
@@ -51,16 +55,22 @@ const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
             reports.filter((r) => r.type === 'recipe').map((r) => r.recipeId)
           );
           const uniqueReviews = new Set(
-            reports.filter((r) => r.type === 'review').map((r) => r.reviews?.reviewId)
+            reports.filter((r) => r.type === 'review').map((r) => r.reviews?.reviewsId)
           );
           return uniqueRecipes.size + uniqueReviews.size;
         };
         if (isModerator) {
           const data = await getReports({ status: 'pending' });
+
           setPendingReportsCount(countUniqueTargets(data.reports));
         } else if (isAdmin) {
-          const data = await getReports({ status: 'hidden' });
-          setPendingReportsCount(countUniqueTargets(data.reports));
+          const [reportsData, pendingData] = await Promise.all([
+            getReports({ status: 'hidden' }),
+            fetchRecipesByStatus('pending'),
+          ]);
+          const reportCount = countUniqueTargets(reportsData.reports);
+          const pendingCount = pendingData.recipes.length;
+          setPendingReportsCount(reportCount + pendingCount);
         }
       } catch {
         setPendingReportsCount(0);
@@ -69,17 +79,32 @@ const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
     if (isModerator || isAdmin) fetchPendingCount();
   }, [isModerator, isAdmin]);
 
+  // User stats and hidden recipes warning
   useEffect(() => {
-    const fetchHiddenRecipesCount = async () => {
-      const data = await getMyRecipes(user.userId, 'hidden');
-      setHiddenRecipesCount(data.recipes.length);
+    const fetchRecipesCount = async () => {
+      const data = await getMyRecipes(user.userId);
+      setCreatedRecipeCount(data.recipes.length);
+      setHiddenRecipesCount(data.recipes.filter((r) => r.status === 'hidden').length);
     };
-    if (user) fetchHiddenRecipesCount();
+
+    if (user) fetchRecipesCount();
   }, [user]);
 
+  // Notifications
   useEffect(() => {
     if (user) markAllRead(user.userId);
   }, [markAllRead, user]);
+
+  // Preferences auto-synchronyze
+  useEffect(() => {
+    if (usersDefaultServings === (user?.defaultServings ?? '-')) return;
+    const timer = setTimeout(() => {
+      updatePreferences(user.userId, usersDefaultServings);
+      setUser({ ...user, defaultServings: usersDefaultServings });
+    }, 800);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [usersDefaultServings]);
 
   const showBanner = (isModerator || isAdmin) && pendingReportsCount > 0;
 
@@ -181,9 +206,9 @@ const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
           <h2>Statistiques :</h2>
         </header>
         <ul>
-          <li>{recipes || '3'} recettes créées</li>
-          <li>{favorites || '12'} favoris</li>
-          <li>Membre depuis {createdAt || "aujourd'hui"}</li>
+          <li>{createdRecipeCount} recettes créées</li>
+          <li>{favorites.length} favoris</li>
+          <li>Membre depuis le {memberSince}</li>
         </ul>
       </section>
 
@@ -200,7 +225,7 @@ const Profile = ({ recipes, createdAt, favorites, defaultServings }) => {
           </summary>
           <div className={styles.counter}>
             <PortionsCounter
-              portions={user.defaultServings}
+              portions={usersDefaultServings}
               onIncrement={() => setUsersDefaultServings((prev) => prev + 1)}
               onDecrement={() => setUsersDefaultServings((prev) => prev - 1)}
             />

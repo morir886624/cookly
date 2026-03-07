@@ -79,3 +79,18 @@
 .divider {
   margin: 0 var(--spacing-4);
 }
+
+.muted {
+  background: var(--color-neutral-100);
+  opacity: 0.7;
+}
+
+.muted .comment {
+  font-style: italic;
+  color: var(--color-neutral-500);
+}
+
+.edited {
+  font-size: var(--font-size-sm);
+  font-style: italic;
+}

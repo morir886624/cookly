@@ -99,6 +99,7 @@ const fetchMe = async (userId) => {
     avatarUrl: user.avatar_url,
     pseudonyme: user.pseudonyme,
     role: user.roles.label,
+    createdAt: user.created_at,
     defaultServings: user.user_preferences?.default_servings,
     anonymized: user.anonymized,
     markedForDeletionAt: user.marked_for_deletion_at,
@@ -115,8 +116,7 @@ const registerService = async (email, password) => {
   if (!trimmedEmail.includes('@')) {
     throw new ValidationError('Email invalide');
   }
-  //TODO: set to 12 for prod, this is using 1234 as password
-  if (password.length < 4) {
+  if (password.length < 12) {
     throw new ValidationError('Minimum 4 caractères');
   }
 
@@ -125,7 +125,7 @@ const registerService = async (email, password) => {
 
   const hashedPassword = await bcrypt.hash(password, 10);
   // Generate random pseudo from first part of email
-  // TODO: maybe find better, more unique algo
+
   const emailPrefix = trimmedEmail.split('@')[0];
   const pseudonyme = `${emailPrefix}${Date.now().toString().slice(-4)}`;
   const newUser = await createUser({

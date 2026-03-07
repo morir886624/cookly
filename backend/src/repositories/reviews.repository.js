@@ -105,6 +105,8 @@ const updateReview = async (reviewId, qualityRating, perceivedDifficulty, commen
       quality_rating: qualityRating,
       perceived_difficulty: perceivedDifficulty,
       comment_text: commentText,
+      is_edited: true,
+      updated_at: new Date(),
     },
     include: {
       users: {
@@ -119,13 +121,34 @@ const updateReview = async (reviewId, qualityRating, perceivedDifficulty, commen
 
 /**
  * Delete a review
+ * Remove content, keep the row for integrity, mark is_deleted = true
  *
  * @param {number} reviewId - Review ID
  * @returns {Promise<void>}
  */
 const deleteReview = async (reviewId) => {
-  await prisma.reviews.delete({
+  await prisma.reviews.update({
     where: { reviews_id: reviewId },
+    data: {
+      comment_text: '[Supprimé]',
+      quality_rating: null,
+      perceived_difficulty: null,
+      is_deleted: true,
+    },
+  });
+};
+
+const hideReview = async (reviewId) => {
+  return prisma.reviews.update({
+    where: { reviews_id: reviewId },
+    data: { is_hidden: true },
+  });
+};
+
+const restoreReview = async (reviewId) => {
+  return prisma.reviews.update({
+    where: { reviews_id: reviewId },
+    data: { is_hidden: false },
   });
 };
 
@@ -136,4 +159,6 @@ export {
   createReview,
   updateReview,
   deleteReview,
+  hideReview,
+  restoreReview,
 };

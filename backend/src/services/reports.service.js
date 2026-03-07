@@ -7,6 +7,7 @@ import {
 import { createNotification } from '../repositories/notifications.repository.js';
 import { NotFoundError, ValidationError } from '../utils/errors.js';
 import { snakeToCamel } from '../utils/formatKeys.js';
+import { deleteReview, hideReview, restoreReview } from '../repositories/reviews.repository.js';
 const VALID_TYPES = ['recipe', 'review'];
 const ADMIN_ACTIONS = ['restore', 'delete', 'dismiss'];
 
@@ -23,13 +24,15 @@ const getReports = async (user, { type, status, reporterId }) => {
       const reports = await findReports({
         type,
         status,
-        treatedBy: status !== 'pending' ? user.user_id : undefined,
+        treatedBy: status !== 'pending' ? user.userId : undefined,
       });
       return snakeToCamel(reports);
     }
     const pending = await findReports({ type, status: 'pending' });
-    const ownHidden = await findReports({ type, status: 'hidden', treatedBy: user.user_id });
-    const all = [...pending, ...ownHidden];
+    const ownHidden = await findReports({ type, status: 'hidden', treatedBy: user.userId });
+    const ownDismissed = await findReports({ type, status: 'dismissed', treatedBy: user.userId });
+    const ownResolved = await findReports({ type, status: 'resolved', treatedBy: user.userId });
+const all = [...pending, ...ownHidden, ...ownDismissed, ...ownResolved];
     all.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
     return snakeToCamel(all);
   }
@@ -74,8 +77,16 @@ const validateReport = async (reportId, type, action, moderatorId) => {
         });
       }
     }
-
-    // TODO: handle review hiding when implemented
+    if (type === 'review') {
+      await hideReview(report.reviewsId);
+      await createNotification({
+        userId: report.reviews.userId,
+        type: 'review-hidden',
+        message: 'Votre commentaire a été masqué suite à un signalement',
+        targetType: 'review',
+        targetId: report.reportId,
+      });
+    }
 
     return updateReportStatus(reportId, type, {
       status: 'hidden',
@@ -123,7 +134,7 @@ const resolveReport = async (reportId, type, action, adminId) => {
   const report = await getReportById(reportId, type);
 
   if (report.status === 'resolved') {
-    throw new ValidationError('Ce signalement est déjà résolu');
+    return snakeToCamel(report);
   }
 
   if (action === 'restore') {
@@ -137,19 +148,60 @@ const resolveReport = async (reportId, type, action, adminId) => {
         targetId: report.recipeId,
       });
     }
+    if (type === 'review') {
+      await restoreReview(report.reviewsId);
+    }
   }
 
   if (action === 'delete') {
-    // TODO: implement permanent recipe/review deletion
+    if (type === 'review') {
+      try {
+        await deleteReview(report.reviewsId);
+      } catch {
+        // Review may already be deleted by a previous report in the same group
+      }
+    }
+    // TODO: delete recipe (soft delete for now)
   }
 
   if (!ADMIN_ACTIONS.includes(action)) {
     throw new ValidationError(`Action invalide. Actions autorisées : ${ADMIN_ACTIONS.join(', ')}`);
   }
 
+  // Fan-out: resolve all other open reports for the same target
+  if (type === 'review') {
+    const pendingReports = await findReports({ type: 'review', status: 'pending' });
+    const hiddenReports = await findReports({ type: 'review', status: 'hidden' });
+    const related = [...pendingReports, ...hiddenReports].filter(
+      (r) => r.reviews_id === report.reviewsId && r.report_id !== Number(reportId)
+    );
+    for (const r of related) {
+      await updateReportStatus(r.report_id, 'review', {
+        status: 'resolved',
+        treatedBy: r.treated_by || adminId,
+        resolution: action,
+      });
+    }
+  }
+
+  if (type === 'recipe' && action === 'restore') {
+    const pendingReports = await findReports({ type: 'recipe', status: 'pending' });
+    const hiddenReports = await findReports({ type: 'recipe', status: 'hidden' });
+    const related = [...pendingReports, ...hiddenReports].filter(
+      (r) => r.recipe_id === report.recipeId && r.report_id !== Number(reportId)
+    );
+    for (const r of related) {
+      await updateReportStatus(r.report_id, 'recipe', {
+        status: 'resolved',
+        treatedBy: r.treated_by || adminId,
+        resolution: action,
+      });
+    }
+  }
+
   return updateReportStatus(reportId, type, {
     status: 'resolved',
-    treatedBy: adminId,
+    treatedBy: report.treatedBy || adminId,
     resolution: action,
   });
 };

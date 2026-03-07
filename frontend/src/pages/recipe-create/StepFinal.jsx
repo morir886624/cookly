@@ -5,7 +5,6 @@ import RecipePreview from './RecipePreview';
 import ConfirmModal from '@/components/molecules/confirm-modal/ConfirmModal';
 import { useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import useLoginStore from '@/stores/loginStore';
 
 /**
  * Step 4 — final submission step of recipe creation

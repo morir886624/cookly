@@ -3,11 +3,13 @@ import { House, ScrollText, Settings, ShoppingCart, User } from 'lucide-react';
 import styles from './NavBar.module.css';
 import useLoginStore from '../../../stores/loginStore';
 import useNotificationStore from '../../../stores/notificationsStore';
+import { useSessionStore } from '@/stores/sessionStore';
 import { useEffect } from 'react';
 
 const Navbar = () => {
   const { isAuthenticated, user } = useLoginStore();
   const { unreadCount, fetchUnreadCount } = useNotificationStore();
+  const sessionCount = useSessionStore((s) => s.sessionRecipes.length);
   useEffect(() => {
     if (isAuthenticated && user) {
       fetchUnreadCount(user.userId);
@@ -45,7 +47,10 @@ const Navbar = () => {
                 isActive ? `${styles['nav-link']} ${styles.active}` : `${styles['nav-link']}`
               }
             >
-              <ShoppingCart size={24} className={`${styles['nav-icon']} icon`} />
+              <div className={styles.profilWrapper}>
+                <ShoppingCart size={24} className={`${styles['nav-icon']} icon`} />
+                {sessionCount > 0 && <span className={styles.notifDot}>{sessionCount}</span>}
+              </div>{' '}
               <p className="caption">Session</p>
             </NavLink>
           </li>

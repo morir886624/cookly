@@ -32,6 +32,9 @@ const useModerationActions = (removeGroup, cancelPendingGroup) => {
       case 'Voir la recette':
         navigate(`/recipes/${group.targetId}`);
         break;
+      case 'Voir le contexte':
+        navigate(`/recipes/${group.recipeId}`);
+        break;
       case 'Masquer':
         for (const report of group.reports) {
           await validateReport(report.reportId, group.type, 'hide', { silencedToasts: true });

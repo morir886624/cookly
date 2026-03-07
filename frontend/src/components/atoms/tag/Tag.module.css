@@ -18,3 +18,8 @@
 .active p {
   color: var(--color-neutral-050);
 }
+
+.disabled {
+  pointer-events: none;
+  cursor: default;
+}

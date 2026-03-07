@@ -26,7 +26,6 @@ import cloudinary from '../config/cloudinary.js';
  * - Calculates average ratings from reviews
  * - Transforms author object
  *
- * TODO: Add isFavorite check when user auth is implemented
  */
 const fetchPublishedRecipes = async () => {
   const recipes = await findPublishedRecipes();
@@ -55,12 +54,10 @@ const fetchPublishedRecipes = async () => {
         pseudonyme: getAuthorName(recipe.users),
       },
       createdAt: recipe.created_at,
-      // TODO: isFavorite: false, // Will be true/false based on logged-in user + user_favorites join}
     };
   });
 };
 
-// TODO: add for admin / moderation / draft auth check
 const fetchRecipesByStatus = async (statuses) => {
   const recipes = await findRecipesByStatus(statuses);
   if (!recipes) {
@@ -222,7 +219,7 @@ const submitRecipe = async (data) => {
   if (!isPositiveNumber(declaredDifficulty)) {
     throw new ValidationError('La difficulté déclarée est requise');
   }
-  if (!user || user.user_id === undefined) {
+  if (!user || user.userId === undefined) {
     throw new ValidationError("L'auteur de la recette est requis");
   }
 
@@ -279,7 +276,7 @@ const submitRecipe = async (data) => {
     photoUrl,
     declaredDifficulty,
     isOfficial,
-    userId: user.user_id,
+    userId: user.userId,
     statusId,
     tagIds,
     ingredients,
@@ -290,6 +287,13 @@ const submitRecipe = async (data) => {
     throw new Error('Erreur lors de la création de la recette');
   }
 
+  if (userRole === 'admin') {
+    await updateStatus(recipe.recipe_id, 'published');
+    return {
+      message: 'Recette publiée avec succès',
+      recipeId: recipe.recipe_id,
+    };
+  }
   const messageByStatus = {
     1: 'Recette sauvegardée en brouillon',
     2: 'Recettte soumise avec succès, elle sera éxaminée prochainement',
@@ -324,16 +328,22 @@ const fetchReviewsByRecipeId = async (recipeId) => {
 
   const transformed = reviews.map((review) => ({
     id: review.reviews_id,
-    qualityRating: review.quality_rating,
-    perceivedDifficulty: review.perceived_difficulty,
-    comment: review.comment_text,
+    qualityRating: review.is_hidden || review.is_deleted ? null : review.quality_rating,
+    perceivedDifficulty: review.is_hidden || review.is_deleted ? null : review.perceived_difficulty,
+    comment: review.is_deleted
+      ? '[Commentaire supprimé]'
+      : review.is_hidden
+        ? '[Commentaire masqué]'
+        : review.comment_text,
+    isHidden: review.is_hidden ?? false,
+    isDeleted: review.is_deleted ?? false,
+    isEdited: review.is_edited,
     author: {
       authorId: review.users.user_id,
       pseudonyme: getAuthorName(review.users),
     },
     createdAt: review.created_at,
     updatedAt: review.updated_at,
-    isEdited: review.is_edited,
   }));
 
   return {
@@ -346,7 +356,7 @@ const submitRecipeReport = async (recipeId, user, reason, details, authorId) => 
   const isModerator = user.role === 'moderator';
   const isAdmin = user.role === 'admin';
 
-  const report = await createRecipeReport(recipeId, user.user_id, reason, details, authorId);
+  const report = await createRecipeReport(recipeId, user.userId, reason, details, authorId);
 
   if (isModerator || isAdmin) {
     await updateStatus(recipeId, 'hidden');
@@ -360,7 +370,7 @@ const submitRecipeReport = async (recipeId, user, reason, details, authorId) => 
     });
     await updateReportStatus(report.report_id, 'recipe', {
       status: 'hidden',
-      treatedBy: user.user_id,
+      treatedBy: user.userId,
       resolution: 'hidden',
     });
   }
@@ -471,7 +481,7 @@ const fetchMyRecipes = async (user, statusQuery) => {
   }
 
   // Step 2: fetch all recipes by author with optional status filter
-  const recipes = await findRecipesByAuthor(user.user_id, statuses);
+  const recipes = await findRecipesByAuthor(user.userId, statuses);
 
   // Step 3: transform to API format
   return recipes.map((recipe) => {

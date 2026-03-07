@@ -28,10 +28,25 @@ import styles from './ReviewCard.module.css';
  *
  * @returns {JSX.Element}
  */
-const ReviewCard = ({ reviewId, recipeId, author, createdAt, rating, difficulty, comment }) => {
+const ReviewCard = ({
+  reviewId,
+  recipeId,
+  author,
+  createdAt,
+  rating,
+  difficulty,
+  comment,
+  isHidden,
+  isDeleted,
+  isEdited,
+  updatedAt,
+}) => {
   const reviewSignalerRef = useRef(null);
   const editReviewRef = useRef(null);
   const confirmDeleteRef = useRef(null);
+  const [optimisticHidden, setOptimisticHidden] = useState(false);
+
+  const isMuted = isHidden || isDeleted || optimisticHidden;
 
   const user = useLoginStore((s) => s.user);
   const { deleteReview } = useReviewActions();
@@ -71,41 +86,49 @@ const ReviewCard = ({ reviewId, recipeId, author, createdAt, rating, difficulty,
 
   const formattedDate = formatDate(createdAt);
 
+  // Optimistic display for admin/modo hiding comments
+  const displayComment = optimisticHidden ? '[Commentaire masqué]' : comment;
+  const displayRating = optimisticHidden ? null : rating;
+  const displayDifficulty = optimisticHidden ? null : difficulty;
+
   return (
     <>
-      <article className={styles.card}>
+      <article className={`${styles.card} ${isMuted ? styles.muted : ''}`}>
         <section className={styles.header}>
           <div className={styles.author}>
             <User className={styles.userIcon} />
             <span>{pseudonyme || name || 'Utilisateur'}</span>
           </div>
-
-          {isOwner ? (
-            <ActionsPopover
-              actions={['Modifier', 'Supprimer']}
-              entityId={reviewId}
-              onAction={handleAction}
-            />
-          ) : (
-            <button className={styles.signaler} onClick={openSignalDialog}>
-              Signaler
-            </button>
-          )}
+          {!isMuted &&
+            (isOwner ? (
+              <ActionsPopover
+                actions={['Modifier', 'Supprimer']}
+                entityId={reviewId}
+                onAction={handleAction}
+              />
+            ) : (
+              <button className={styles.signaler} onClick={openSignalDialog}>
+                Signaler
+              </button>
+            ))}
         </section>
 
-        <div className={styles.date}>{formattedDate && <p>{formattedDate}</p>}</div>
+        <div className={styles.date}>
+          {formattedDate && <p>{formattedDate}</p>}
+          {isEdited && <p className={styles.edited}>Modifié le {formatDate(updatedAt)}</p>}
+        </div>
 
-        {rating ? (
+        {displayRating ? (
           <div className={styles.RatingDifficulty}>
-            <Stars rating={rating} totalReviews={0} />
+            <Stars rating={displayRating} totalReviews={0} />
           </div>
         ) : (
           ''
         )}
 
-        {difficulty ? (
+        {displayDifficulty ? (
           <div className={`${styles.RatingDifficulty} ${styles.paddingBottom}`}>
-            {Number.isFinite(difficulty) && <DifficultyHats difficulty={difficulty} />}
+            {Number.isFinite(displayDifficulty) && <DifficultyHats difficulty={difficulty} />}
           </div>
         ) : (
           ''
@@ -113,45 +136,54 @@ const ReviewCard = ({ reviewId, recipeId, author, createdAt, rating, difficulty,
 
         <section>
           <hr className={styles.divider} />
-          {comment && <p className={styles.comment}>{comment}</p>}
+          {displayComment && <p className={styles.comment}>{displayComment}</p>}
         </section>
       </article>
 
-      {/* Modal SIGNALER */}
-      <FormSignaler
-        ref={reviewSignalerRef}
-        type="review"
-        targetId={reviewId}
-        authorId={authorId}
-        onClose={() => reviewSignalerRef.current?.close()}
-      />
+      {!isMuted && (
+        <>
+          {/* Modal SIGNALER */}
+          <FormSignaler
+            ref={reviewSignalerRef}
+            type="review"
+            targetId={reviewId}
+            authorId={authorId}
+            onClose={() => reviewSignalerRef.current?.close()}
+            onSuccess={() => {
+              if (user?.role === 'admin' || user?.role === 'moderator') {
+                setOptimisticHidden(true);
+              }
+            }}
+          />
 
-      {/* Modal EDITION */}
-      {isEditing && (
-        <FormReview
-          ref={editReviewRef}
-          mode="edit"
-          recipeId={recipeId}
-          reviewId={reviewId}
-          initialData={{
-            rating,
-            difficultyRating: difficulty,
-            comment,
-          }}
-          onClose={() => setIsEditing(false)}
-        />
+          {/* Modal EDITION */}
+          {isEditing && (
+            <FormReview
+              ref={editReviewRef}
+              mode="edit"
+              recipeId={recipeId}
+              reviewId={reviewId}
+              initialData={{
+                rating,
+                difficultyRating: difficulty,
+                comment,
+              }}
+              onClose={() => setIsEditing(false)}
+            />
+          )}
+
+          {/* Modal CONFIRM DELETE */}
+          <ConfirmModal
+            ref={confirmDeleteRef}
+            title="Supprimer l’avis"
+            message="Êtes-vous sûr de vouloir supprimer cet avis ? Cette action est définitive."
+            confirmText="Supprimer"
+            variant="danger"
+            onConfirm={handleConfirmDelete}
+            onCancel={handleCancelDelete}
+          />
+        </>
       )}
-
-      {/* Modal CONFIRM DELETE */}
-      <ConfirmModal
-        ref={confirmDeleteRef}
-        title="Supprimer l’avis"
-        message="Êtes-vous sûr de vouloir supprimer cet avis ? Cette action est définitive."
-        confirmText="Supprimer"
-        variant="danger"
-        onConfirm={handleConfirmDelete}
-        onCancel={handleCancelDelete}
-      />
     </>
   );
 };

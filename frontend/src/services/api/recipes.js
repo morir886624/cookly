@@ -33,17 +33,13 @@ export const fetchRecipeById = async (recipeId) => {
   try {
     const response = await fetch(`${API_URL}/recipes/${recipeId}`, {
       method: 'GET',
-      headers: {
-        Accept: 'application/json',
-      },
+      credentials: 'include',
     });
-
     if (!response.ok) {
       const errorData = await response.json();
       throw new Error(errorData.error?.message || 'Erreur lors de la récupération de la recette');
     }
-    const data = await response.json();
-    return data;
+    return await response.json();
   } catch (err) {
     // Log for debugging and rethrow for UI handling
     if (import.meta.env.DEV) console.error('fetchById:', err);

@@ -5,6 +5,7 @@ import { Check, Hourglass, ShieldHalf } from 'lucide-react';
 import CollapsibleSection from '@/components/molecules/collapsible-section/CollapsibleSection';
 import { MODERATOR_ACTIONS } from '@/utils/actionsConfig';
 import ReportCard from '@/components/molecules/report-card/ReportCard';
+import { getResolutionLabel, getResolutionStyleVariant } from '@/utils/reportsResolutionLabels';
 
 /**
  * Moderation dashboard page — moderator/admin report management
@@ -115,19 +116,26 @@ const Moderation = () => {
               <p>Traités</p>
             </div>
             <div className={styles.list}>
-              {myResolvedReports.map((report) => (
-                <div key={report.reportId} className={styles.resolvedCard}>
-                  <h3>{report.type === 'recipe' ? 'Recette' : 'Commentaire'}</h3>
-                  <h4>
-                    Contexte :{' '}
-                    {report.type === 'recipe' ? report.recipes?.title : report.reviews?.commentText}
-                  </h4>
-                  Raison : {report.reason}
-                  <p
-                    className={`${styles.statusBadge} ${report.status === 'dismissed' ? styles.dismissed : styles.approved}`}
-                  >
-                    État : {report.status === 'dismissed' ? 'Rejeté' : 'Résolu'}
+              {myResolvedReports.map((group) => (
+                <div key={group.targetId} className={styles.resolvedCard}>
+                  <h3>Concerne : {group.type === 'recipe' ? 'Recette' : 'Commentaire'}</h3>
+                  <h4>&quot;{group.title}&quot;</h4>
+                  {group.author && <p>par {group.author}</p>}
+                  <p>
+                    {group.reportCount} signalement{group.reportCount > 1 ? 's' : ''}
                   </p>
+                  {group.reports[0]?.treatedByUser && (
+                    <p>Traité par : {group.reports[0].treatedByUser.pseudonyme}</p>
+                  )}{' '}
+                  {(() => {
+                    const resolution = group.reports?.[0]?.resolution ?? group.status;
+                    const variant = getResolutionStyleVariant(resolution);
+                    return (
+                      <p className={`${styles.statusBadge} ${styles[variant]}`}>
+                        {getResolutionLabel(resolution, group.style)}
+                      </p>
+                    );
+                  })()}
                 </div>
               ))}
             </div>

@@ -24,14 +24,14 @@ const getUnreadCount = async (req, res) => {
 const markNotificationsAsRead = async (req, res) => {
   const notifId = parseInt(req.params.notifId);
   if (isNaN(notifId)) throw new ValidationError('Identifiant invalide');
-  const userId = req.user.user_id;
+  const userId = req.user.userId;
   if (isNaN(userId)) throw new ValidationError('Identifiant invalide');
   const marked = await readNotification(notifId, userId);
   res.status(200).json(marked);
 };
 
 const markAllNotificationsAsRead = async (req, res) => {
-  const userId = req.user.user_id;
+  const userId = req.user.userId;
   if (isNaN(userId)) throw new ValidationError('Identifiant invalide');
   const marked = await readAllNotifications(userId);
   res.status(200).json(marked);
@@ -40,7 +40,7 @@ const markAllNotificationsAsRead = async (req, res) => {
 const deleteNotificationHandler = async (req, res) => {
   const notifId = parseInt(req.params.notifId);
   if (isNaN(notifId)) throw new ValidationError('Identifiant invalide');
-  const userId = req.user.user_id;
+  const userId = req.user.userId;
   if (isNaN(userId)) throw new ValidationError('Identifiant invalide');
   await removeNotification(notifId, userId);
   res.sendStatus(204);

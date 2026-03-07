@@ -27,7 +27,7 @@ const MyRecipes = () => {
   const user = useLoginStore((state) => state.user);
 
   const navigate = useNavigate();
-
+  console.log(myRecipes.length);
   useEffect(() => {
     fetchTags();
     if (!user?.userId) return;
@@ -40,7 +40,7 @@ const MyRecipes = () => {
   const pendingRecipes = myRecipes.filter((r) => r.statusId === 2);
   const hiddenRecipes = myRecipes.filter((r) => r.statusId === 4);
   const draftRecipes = myRecipes.filter((r) => r.statusId === 1);
-
+  const summaryText = `${recipesNumber} recettes crées`;
   const handleFilterChange = (filters) => {
     setSelectedFilters(filters);
   };
@@ -87,8 +87,7 @@ const MyRecipes = () => {
       <div className={styles.myRecipes}>
         <PageHeader
           title="Mes recettes"
-          subtitle="recettes crées"
-          count={recipesNumber}
+          subtitle={summaryText}
           actionButton={{
             text: 'Créer une recette',
             onClick: () => navigate('/recipes-creation'),

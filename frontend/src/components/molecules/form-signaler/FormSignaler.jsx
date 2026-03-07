@@ -22,11 +22,13 @@ import styles from './FormSignaler.module.css';
  * @param {ref} ref - Ref to the dialog element
  * @returns {JSX.element}
  */
-const FormSignaler = forwardRef(function FormSignaler({ type, targetId, authorId, onClose }, ref) {
+const FormSignaler = forwardRef(function FormSignaler(
+  { type, targetId, authorId, onClose, onSuccess },
+  ref
+) {
   const user = useLoginStore((s) => s.user);
   const [isSubmitting, setIsSubmitting] = useState(false);
   // Check for details required for anyone but users. not sure about admin, need to check
-  // TODO:
   const isModoOrAdmin = user?.role === 'moderator' || user?.role === 'admin';
 
   const options = [
@@ -54,6 +56,7 @@ const FormSignaler = forwardRef(function FormSignaler({ type, targetId, authorId
     setIsSubmitting(true);
 
     await submitReport(type, targetId, formValues, authorId);
+    onSuccess?.();
     reset();
     handleClose();
     setIsSubmitting(false);

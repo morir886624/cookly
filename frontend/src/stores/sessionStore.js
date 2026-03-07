@@ -4,9 +4,12 @@ import { devtools, persist } from 'zustand/middleware';
 const useSessionStore = create(
   persist(
     devtools((set, get) => ({
+      ownerId: null,
       sessionRecipes: [],
       isFinalized: false,
       error: null,
+
+      setOwner: (userId) => set({ ownerId: userId }),
 
       /**
        * Add recipe to session or update if exists
@@ -146,6 +149,7 @@ const useSessionStore = create(
       name: 'session-storage',
 
       partialize: (state) => ({
+        ownerId: state.ownerId,
         sessionRecipes: state.sessionRecipes,
         isFinalized: state.isFinalized,
       }),

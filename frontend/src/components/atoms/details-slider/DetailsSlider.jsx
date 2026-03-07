@@ -15,7 +15,7 @@ const DEFAULT_TABS = [
  * @param {object} props
  * @param {string} props.activeTab - Currently active tab: 'ingredients' | 'etapes' | 'avis'
  * @param {Function} props.onTabChange - Called when user clicks tab (receives tab id)
- *
+ * @param {Array} props.tabs - Customize tabs
  * @returns {JSX.Element} Tab switcher with three buttons
  *
  * @example
@@ -31,8 +31,6 @@ const DEFAULT_TABS = [
  * {activeTab === 'avis' && <ReviewsList />}
  */
 const DetailsSlider = ({ onTabChange, activeTab, tabs = DEFAULT_TABS }) => {
-  console.log(tabs.map((t) => t.id));
-
   return (
     <div className={styles.detailsSlider}>
       {tabs.map((tab) => (

@@ -10,7 +10,6 @@ import DifficultyHats from '@/components/atoms/difficulty-hats/DifficultyHats';
 import DetailsSlider from '@/components/atoms/details-slider/DetailsSlider';
 import IngredientListItem from '@/components/atoms/ingredient-list-item/IngredientListItem';
 import useLoginStore from '@/stores/loginStore';
-import FavoriteHeart from '@/components/atoms/favorite-heart/FavoriteHeart';
 import PortionsCounter from '@/components/atoms/portions-counter/PortionsCounter';
 
 const PREVIEW_TABS = [
@@ -43,7 +42,7 @@ const RecipePreview = () => {
         <div className={styles.heroRecette}>
           <div className={styles.tags}>
             {recipeTags.map((t) => (
-              <Tag key={t.id} label={t.label} />
+              <Tag key={t.id} disabled label={t.label} />
             ))}
           </div>
 

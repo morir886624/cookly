@@ -89,19 +89,19 @@ const validateReport = async (reportId, type, action, { silencedToasts = false }
   }
 };
 
-const resolveReport = async (reportId, type, action) => {
+const resolveReport = async (reportId, type, action, { silencedToasts = false } = {}) => {
   try {
     const data = await fetchWithAuth(`${API_URL}/reports/${reportId}/resolve?type=${type}`, {
       method: 'PATCH',
       body: JSON.stringify({ action }),
     });
-    toast.success('Signalement résolu');
+    if (!silencedToasts) toast.success('Signalement résolu');
     return data;
   } catch (error) {
     if (!error.isAuthError) {
       if (import.meta.env.DEV) console.error('resolveReport error:', error);
     }
-    toast.error(error.message || 'Erreur lors de la résolution');
+    if (!silencedToasts) toast.error(error.message || 'Erreur lors de la résolution');
     return null;
   }
 };

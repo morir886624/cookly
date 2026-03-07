@@ -10,18 +10,18 @@ import styles from './Tag.module.css';
  * @param {boolean} props.isActive - Whether the tag is currently selected
  * @param {function} props.onClick - Callback function when tag is clicked
  * @param {string} [props.type='button']
- *
+ * @param  {boolean} props.disabled
  * @returns {JSX.Element}
  *
  * @example
  * <Tag label="Vegan" isActive={false} onClick={() => handleTagClick(1)} />
  */
-const Tag = ({ label, isActive, onClick, type = 'button' }) => {
+const Tag = ({ label, isActive, onClick, type = 'button', disabled }) => {
   return (
     <button
       type={type}
       onClick={onClick}
-      className={`${styles.tag} ${isActive ? styles.active : styles.inactive}`}
+      className={`${styles.tag} ${disabled && styles.disabled} ${isActive ? styles.active : styles.inactive}`}
     >
       <p>{label}</p>
     </button>

@@ -266,15 +266,6 @@ const ShoppingList = () => {
         render: `Liste ${name} "chargée" et mise à jour`,
         autoClose: 5000,
       });
-      // if (deletedItems.length > 0) {
-      //   toast.warning(
-      //     `Recette(s) retirée(s) : ${deletedItems.map((i) => i.recipeTitle).join(', ')}`,
-      //     { autoClose: 8000 }
-      //   );
-      // }
-      // if (modifiedItems.length > 0) {
-      //   toast.info(`${modifiedItems.length} recette(s) rechargée(s) avec les nouveaux ingrédients`);
-      // }
     } catch {
       toast.error('Erreur lors du chargement de la liste');
     }
@@ -444,12 +435,17 @@ const ShoppingList = () => {
       {categories.length > 0 && (
         <div className={styles.actions}>
           <div className={styles.saveAction}>
-            <Button onClick={openSaveModal} disabled={hasOrphanedRefs}>
+            <Button onClick={openSaveModal} disabled={hasOrphanedRefs || !isAuthenticated}>
               Enregistrer la liste
             </Button>
             {hasOrphanedRefs && (
               <small className={styles.saveWarning}>
                 Recalculez la liste pour pouvoir la sauvegarder.
+              </small>
+            )}
+            {!isAuthenticated && (
+              <small className={styles.saveWarning}>
+                Connectez-vous ou créez un compte pour pouvoir enregistrer la liste{' '}
               </small>
             )}
           </div>

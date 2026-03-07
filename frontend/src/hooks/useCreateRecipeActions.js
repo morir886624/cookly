@@ -67,15 +67,27 @@ const useCreateRecipeActions = () => {
           });
         break;
       case 'draft':
-        submitRecipe({ ...recipe, statusId: 1 }) // 1 = draft
-          .then((response) => {
-            toast.success(response.message);
-            resetRecipe();
-          })
-          .catch((error) => {
-            toast.error(error.message || 'Erreur lors de la soumission de la recette');
-            console.error('Error submitting recipe:', error);
-          });
+        {
+          const draftPayload = {
+            ...recipe,
+            statusId: 1,
+            preparationTime: recipe.preparationTime || 0,
+            cookingTime: recipe.cookingTime || 0,
+            ingredients: recipe.ingredients
+              .filter((i) => i.ingredientId !== null)
+              .map((i) => ({ ...i, quantity: Number(i.quantity) || 0 })),
+            steps: recipe.steps.filter((s) => s.description.trim() !== ''),
+          };
+          submitRecipe(draftPayload)
+            .then((response) => {
+              toast.success(response.message);
+              resetRecipe();
+            })
+            .catch((error) => {
+              toast.error(error.message || 'Erreur lors de la soumission de la recette');
+              console.error('Error submitting recipe:', error);
+            });
+        }
         break;
       default:
         console.warn(`Context ${context} not implemented`);

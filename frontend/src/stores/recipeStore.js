@@ -106,12 +106,12 @@ export const useRecipeStore = create(
         }));
       },
 
-      getRecipePortions: (recipeId, recipe) => {
+      getRecipePortions: (recipeId, recipe, userDefaultServings) => {
         const state = get();
         if (state.recipePortions[recipeId]) {
           return state.recipePortions[recipeId];
         }
-        return recipe?.defaultServings || 4;
+        return userDefaultServings ?? recipe?.defaultServings ?? 4;
       },
 
       resetRecipePortions: (recipeId) => {

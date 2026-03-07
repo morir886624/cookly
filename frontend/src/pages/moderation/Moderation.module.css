@@ -52,6 +52,12 @@
   background-color: var(--color-success-100);
 }
 
+.deleted {
+  color: var(--color-error-500);
+  border-color: var(--color-error-500);
+  background-color: var(--color-error-100);
+}
+
 .myReports {
   padding: var(--spacing-4);
   background-color: var(--color-neutral-050);

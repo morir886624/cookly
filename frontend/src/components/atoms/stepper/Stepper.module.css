@@ -1,0 +1,65 @@
+.stepper {
+  display: flex;
+  justify-content: flex-start;
+  gap: var(--spacing-3);
+  align-items: center;
+  margin: var(--spacing-3) 0;
+  max-width: 300px;
+}
+
+.stepper button {
+  max-width: 100%;
+}
+
+.stepWrapper {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--color-primary-500);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.25s ease;
+  z-index: 2;
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.active {
+  background: var(--color-primary-500);
+  color: white;
+}
+
+.completed {
+  background: var(--color-primary-500);
+  color: white;
+}
+
+.line {
+  position: absolute;
+  top: 50%;
+  left: -100%;
+  width: 100%;
+  height: 4px;
+  background: transparent;
+  transform: translateY(-50%);
+  z-index: 1;
+}
+
+.lineActive {
+  background: var(--color-primary-500);
+}
+
+.disabled {
+  cursor: auto;
+  pointer-events: none;
+}

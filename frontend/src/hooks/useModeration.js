@@ -1,4 +1,6 @@
 import { getReports } from '@/services/api';
+import useLoginStore from '@/stores/loginStore';
+import groupReports from '@/utils/groupReports';
 import { useEffect, useState } from 'react';
 
 /**                             
@@ -43,6 +45,7 @@ const useModeration = () => {
   const [myResolvedReports, setMyResolvedReports] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const user = useLoginStore((s) => s.user);
 
   useEffect(() => {
     const loadReports = async () => {
@@ -63,7 +66,9 @@ const useModeration = () => {
         const hiddenReports = data.reports.filter((r) => r.status === 'hidden');
         setMyPendingReports(groupReports(hiddenReports));
         setMyResolvedReports(
-          data.reports.filter((r) => r.status === 'dismissed' || r.status === 'resolved')
+          groupReports(
+            data.reports.filter((r) => r.status === 'dismissed' || r.status === 'resolved')
+          )
         );
       } catch (error) {
         setError(error.message);
@@ -83,44 +88,22 @@ const useModeration = () => {
 
     setter((prev) => prev.filter((g) => g.targetId !== targetId));
 
-    setMyPendingReports((prev) => [
-      {
-        ...treatedGroup,
-        status: newStatus,
-      },
-      ...prev,
-    ]);
-  };
-
-  const groupReports = (reports) => {
-    const grouped = {};
-    reports.forEach((r) => {
-      const key = r.type === 'recipe' ? r.recipeId : r.reviews?.reviewsId;
-      if (!grouped[key]) {
-        grouped[key] = {
-          targetId: key,
-          type: r.type,
-          title: r.type === 'recipe' ? r.recipes?.title : r.reviews.commentText,
-          reportCount: 0,
-          reports: [],
-        };
-      }
-      grouped[key].reportCount++;
-      grouped[key].reports.push(r);
-    });
-
-    return Object.values(grouped).map((group) => {
-      const motifCounts = {};
-      group.reports.forEach((r) => {
-        motifCounts[r.reason] = (motifCounts[r.reason] || 0) + 1;
-      });
-
-      group.motifs = Object.entries(motifCounts).map(([reason, count]) => ({
-        reason,
-        count,
-      }));
-      return group;
-    });
+    if (newStatus === 'hidden') {
+      setMyPendingReports((prev) => [{ ...treatedGroup, status: newStatus }, ...prev]);
+    } else {
+      setMyResolvedReports((prev) => [
+        {
+          ...treatedGroup,
+          status: 'dismissed',
+          reports: treatedGroup.reports.map((r) => ({
+            ...r,
+            resolution: 'dismissed',
+            treatedByUser: { pseudonyme: user.pseudonyme },
+          })),
+        },
+        ...prev,
+      ]);
+    }
   };
 
   const cancelPendingGroup = (targetId) => {
@@ -130,7 +113,15 @@ const useModeration = () => {
     setMyPendingReports((prev) => prev.filter((g) => g.targetId !== targetId));
 
     setMyResolvedReports((prev) => [
-      ...group.reports.map((r) => ({ ...r, status: 'dismissed' })),
+      {
+        ...group,
+        status: 'dismissed',
+        reports: group.reports.map((r) => ({
+          ...r,
+          resolution: 'dismissed',
+          treatedByUser: { pseudonyme: user.pseudonyme },
+        })),
+      },
       ...prev,
     ]);
   };

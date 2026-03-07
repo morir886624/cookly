@@ -4,24 +4,48 @@ import useAdministration from '@/hooks/useAdministration';
 import { ADMINISTRATION_ACTIONS } from '@/utils/actionsConfig';
 import { Settings } from 'lucide-react';
 import useAdministrationActions from '@/hooks/useAdministrationActions';
+import { useRef, useState } from 'react';
+import FormSignaler from '@/components/molecules/form-signaler/FormSignaler';
+import CollapsibleSection from '@/components/molecules/collapsible-section/CollapsibleSection';
+import ReportCard from '@/components/molecules/report-card/ReportCard';
+import { getResolutionLabel, getResolutionStyleVariant } from '@/utils/reportsResolutionLabels';
 
 const AdministrationPage = () => {
-  // // // recettes
-  const { loading, error, pendingRecipes, hiddenRecipes, updateStatus } = useAdministration();
-  const { handleAdminActions: handlePendingActions } = useAdministrationActions(
-    'pending',
-    updateStatus
-  );
-  const { handleAdminActions: handleHiddenActions } = useAdministrationActions(
-    'hidden',
-    updateStatus
-  );
+  const refuseDialogRef = useRef(null);
+  const [refuseTarget, setRefuseTarget] = useState(null);
+
+  const {
+    loading,
+    error,
+    pendingRecipes,
+    hiddenRecipes,
+    updateStatus,
+    hiddenReviewReports,
+    hiddenRecipeReports,
+    resolvedReports,
+    removeReviewGroup,
+    removeHiddenRecipeGroup,
+  } = useAdministration();
 
   const getRecipePendingActions = () => ADMINISTRATION_ACTIONS.recipePending;
-
   const getRecipeHiddenActions = () => ADMINISTRATION_ACTIONS.recipeHidden;
 
-  const getReviewActions = () => ADMINISTRATION_ACTIONS.review;
+  const handleRefuse = (recipeId) => {
+    const recipe = pendingRecipes.find((r) => r.id === recipeId);
+    setRefuseTarget({ recipeId, authorId: recipe?.author?.id });
+    refuseDialogRef.current?.showModal();
+  };
+
+  const { handleAdminActions: handlePendingActions, handleAdminReviewAction } =
+    useAdministrationActions('pending', updateStatus, handleRefuse, removeReviewGroup);
+  const { handleAdminActions: handleHiddenActions } = useAdministrationActions(
+    'hidden',
+    updateStatus,
+    null,
+    null,
+    hiddenRecipeReports,
+    removeHiddenRecipeGroup
+  );
 
   if (loading) return <div>Chargement...</div>;
 
@@ -50,12 +74,60 @@ const AdministrationPage = () => {
         handleRecipeAction={handleHiddenActions}
         isAdmin={true}
       />
-      {/* commentaires */}
-      <RecipeSection
-        title="Commentaires"
-        recipes={[]}
-        getRecipeActions={getReviewActions}
-        isAdmin={true}
+
+      <CollapsibleSection title="Commentaires masqués" count={hiddenReviewReports.length}>
+        {hiddenReviewReports.length === 0 ? (
+          <p>Aucun commentaire signalé</p>
+        ) : (
+          hiddenReviewReports.map((group) => (
+            <ReportCard
+              key={group.targetId}
+              group={group}
+              actions={ADMINISTRATION_ACTIONS.review}
+              onAction={handleAdminReviewAction}
+            />
+          ))
+        )}
+      </CollapsibleSection>
+
+      <CollapsibleSection title="Historique des signalements" count={resolvedReports.length}>
+        {resolvedReports.length === 0 ? (
+          <p>Aucun signalement traité</p>
+        ) : (
+          <div className={styles.list}>
+            {resolvedReports.map((group) => (
+              <div key={group.targetId} className={styles.resolvedCard}>
+                <h3>Concerne : {group.type === 'recipe' ? 'Recette' : 'Commentaire'}</h3>
+                <h4>&quot;{group.title}&quot;</h4>
+                {group.author && <p>par {group.author}</p>}
+                <p>
+                  {group.reportCount} signalement{group.reportCount > 1 ? 's' : ''}
+                </p>
+                {group.reports?.[0]?.treatedByUser && (
+                  <p>Traité par : {group.reports[0].treatedByUser.pseudonyme}</p>
+                )}
+                {(() => {
+                  const resolution = group.reports?.[0]?.resolution ?? group.status;
+                  const variant = getResolutionStyleVariant(resolution);
+                  return (
+                    <p className={`${styles.statusBadge} ${styles[variant]}`}>
+                      {getResolutionLabel(resolution, group.style)}
+                    </p>
+                  );
+                })()}
+              </div>
+            ))}
+          </div>
+        )}
+      </CollapsibleSection>
+
+      <FormSignaler
+        ref={refuseDialogRef}
+        type="recipe"
+        targetId={refuseTarget?.recipeId}
+        authorId={refuseTarget?.authorId}
+        onSuccess={() => updateStatus(refuseTarget.recipeId, 'pending', 'hidden')}
+        onClose={() => refuseDialogRef.current?.close()}
       />
     </div>
   );

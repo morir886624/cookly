@@ -13,7 +13,9 @@ const findReports = async ({ type, status, reporterId, treatedBy }) => {
       where,
       include: {
         users: { select: { user_id: true, pseudonyme: true } },
-        recipes: { select: { recipe_id: true, title: true } },
+        recipes: {
+          select: { recipe_id: true, title: true, users: { select: { pseudonyme: true } } },
+        },
         treated_by_user: { select: { user_id: true, pseudonyme: true } },
       },
       orderBy: { created_at: 'desc' },
@@ -26,7 +28,14 @@ const findReports = async ({ type, status, reporterId, treatedBy }) => {
       where,
       include: {
         users: { select: { user_id: true, pseudonyme: true } },
-        reviews: { select: { reviews_id: true, comment_text: true, recipe_id: true } },
+        reviews: {
+          select: {
+            reviews_id: true,
+            comment_text: true,
+            recipe_id: true,
+            users: { select: { pseudonyme: true } },
+          },
+        },
         treated_by_user: { select: { user_id: true, pseudonyme: true } },
       },
       orderBy: { created_at: 'desc' },
@@ -87,4 +96,14 @@ const updateReportStatus = async (reportId, type, { status, treatedBy, resolutio
   }
 };
 
-export { findReports, findReportById, updateReportStatus };
+const findHiddenReasonForRecipe = async (recipeId) => {
+  const reports = await prisma.recipe_reports.findMany({
+    where: { recipe_id: recipeId, status: 'hidden' },
+    orderBy: { treated_at: 'desc' },
+    select: { reason: true },
+  });
+
+  return reports.map((r) => r.reason);
+};
+
+export { findReports, findReportById, updateReportStatus, findHiddenReasonForRecipe };

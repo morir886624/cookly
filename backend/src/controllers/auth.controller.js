@@ -35,7 +35,7 @@ const login = async (req, res) => {
  * Response: { userId, email, pseudonyme, role }
  */
 const getMe = async (req, res) => {
-  const result = await fetchMe(req.user.user_id);
+  const result = await fetchMe(req.user.userId);
   res.status(200).json(result);
 };
 
@@ -90,7 +90,7 @@ const verifyEmail = async (req, res) => {
 };
 
 const logout = async (req, res) => {
-  await revokeAllUserTokens(req.user.user_id);
+  await revokeAllUserTokens(req.user.userId);
   res.clearCookie('access_token').clearCookie('refresh_token').json({ success: true });
 };
 

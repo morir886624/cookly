@@ -209,6 +209,13 @@ const updatePendingEmail = async (userId, pendingEmail) => {
   });
 };
 
+const updateDefaultServings = async (userId, defaultServings) => {
+  return prisma.user_preferences.update({
+    where: { user_id: userId },
+    data: { default_servings: defaultServings, updated_at: new Date() },
+  });
+};
+
 export {
   fetchAll,
   updateRole,
@@ -223,4 +230,5 @@ export {
   updateProfile,
   updateAvatar,
   updatePendingEmail,
+  updateDefaultServings,
 };

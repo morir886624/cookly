@@ -13,6 +13,7 @@ import { ForbiddenError, ValidationError } from '../utils/errors.js';
 import { fetchUserFavorites, addFavorites, removeFavorites } from '../services/users.service.js';
 
 import { fetchMyRecipes } from '../services/recipes.service.js';
+import { updateDefaultServings } from '../repositories/users.repository.js';
 /**
  * GET /api/admin/users
  * List all users (admin only)
@@ -109,7 +110,7 @@ const removeFavorite = async (req, res) => {
 const deleteAccount = async (req, res) => {
   const userId = parseInt(req.params.id);
 
-  if (req.user.user_id !== userId && req.user.role !== 'admin')
+  if (req.user.userId !== userId && req.user.role !== 'admin')
     throw new ForbiddenError('Vous ne pouvez supprimer que votre propre compte');
   const { confirmPassword } = req.body;
   await deleteAccountService(userId, confirmPassword);
@@ -194,7 +195,7 @@ const updateProfileHandler = async (req, res) => {
   if (isNaN(userId)) {
     throw new ValidationError('ID utilisateur invalide');
   }
-  if (req.user.user_id !== userId && req.user.role !== 'admin') {
+  if (req.user.userId !== userId && req.user.role !== 'admin') {
     throw new ForbiddenError('Vous ne pouvez que modifier votre propre profil');
   }
 
@@ -216,7 +217,7 @@ const uploadUserAvatarHandler = async (req, res) => {
   if (isNaN(userId)) {
     throw new ValidationError('ID utilisateur invalide');
   }
-  if (req.user.user_id !== userId && req.user.role !== 'admin') {
+  if (req.user.userId !== userId && req.user.role !== 'admin') {
     throw new ForbiddenError('Vous ne pouvez que modifier votre propre profil');
   }
 
@@ -225,6 +226,21 @@ const uploadUserAvatarHandler = async (req, res) => {
     message: 'Photo de profil modifiée.',
     ...result,
   });
+};
+
+const updatePrefencesHandler = async (req, res) => {
+  const userId = Number(req.params.id);
+  if (req.user.userId !== userId && req.user.role !== 'admin') {
+    throw new ForbiddenError('Accès refusé');
+  }
+
+  const { defaultServings } = req.body;
+  if (!Number.isInteger(defaultServings) || defaultServings < 1) {
+    throw new ValidationError('Nombre de portions invalide');
+  }
+
+  await updateDefaultServings(userId, defaultServings);
+  res.status(200).json({ message: 'Préférences mises à jour' });
 };
 
 export {
@@ -240,4 +256,5 @@ export {
   getMyRecipes,
   updateProfileHandler,
   uploadUserAvatarHandler,
+  updatePrefencesHandler,
 };

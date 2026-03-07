@@ -35,7 +35,7 @@ const validateReportHandler = async (req, res) => {
   const { type } = req.query;
   // TODO: moderatorComment for audit trail
   const { action } = req.body;
-  await validateReport(reportId, type, action, req.user.user_id);
+  await validateReport(reportId, type, action, req.user.userId);
   res.status(200).json({ message: 'Signalement traité' });
 };
 
@@ -47,7 +47,7 @@ const resolveReportHandler = async (req, res) => {
   const { type } = req.query;
   const { action } = req.body;
   // TODO: adminComment for audit trail
-  await resolveReport(reportId, type, action, req.user.user_id);
+  await resolveReport(reportId, type, action, req.user.userId);
   res.status(200).json({ message: 'Signalement résolu' });
 };
 

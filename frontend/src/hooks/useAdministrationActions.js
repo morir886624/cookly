@@ -1,30 +1,37 @@
 import { useNavigate } from 'react-router-dom';
-import { updateRecipeStatus } from '../services/api';
+import { resolveReport, updateRecipeStatus } from '../services/api';
+import { toast } from 'react-toastify';
 /**
  * Hook for Administration management
  * @param {string} context - pendingRecipes, hiddenRecipes, reviews
  * @param {Function} onStatusUpdate
  * @returns {object} {handleAdminActions}
  */
-const useAdministrationActions = (context, onStatusUpdate) => {
+const useAdministrationActions = (
+  context,
+  onStatusUpdate,
+  onRefuse,
+  onGroupRemove,
+  hiddenRecipeReports,
+  onHiddenRecipeRemove
+) => {
   const navigate = useNavigate();
   /**
    * @param {string} actionLabel - Action name from UI
    * @param {number} cardId - ID to act on
    */
-  const handleAdminActions = (actionLabel, cardId) => {
+  const handleAdminActions = async (actionLabel, cardId) => {
     if (context === 'pending') {
       switch (actionLabel) {
         case 'Voir la recette':
-          navigate(`/recipe/${cardId}`);
-          if (import.meta.env.DEV) console.warn('Voir la recette ' + cardId);
+          navigate(`/recipes/${cardId}`);
           break;
         case 'Valider':
           updateRecipeStatus(cardId, 'published');
           if (onStatusUpdate) onStatusUpdate(cardId, context, 'published');
           break;
         case 'Refuser':
-          if (import.meta.env.DEV) console.warn('Refuser ' + cardId);
+          if (onRefuse) onRefuse(cardId);
           break;
         default:
           console.warn(`Action ${actionLabel} not implemented`);
@@ -34,12 +41,19 @@ const useAdministrationActions = (context, onStatusUpdate) => {
     if (context === 'hidden') {
       switch (actionLabel) {
         case 'Voir la recette':
-          if (import.meta.env.DEV) console.warn('Voir la recette ' + cardId);
+          navigate(`/recipes/${cardId}`);
           break;
-        case 'Rétablir':
-          updateRecipeStatus(cardId, 'published');
-          if (onStatusUpdate) onStatusUpdate(cardId, context, 'published');
+        case 'Rétablir': {
+          const reports = hiddenRecipeReports?.[cardId] ?? [];
+          for (const report of reports) {
+            await resolveReport(report.reportId, 'recipe', 'restore', { silencedToasts: true });
+          }
+          if (onHiddenRecipeRemove) onHiddenRecipeRemove(cardId);
+
+          toast.success('Recette rétablie');
           break;
+        }
+
         case 'Supprimer':
           if (import.meta.env.DEV) console.warn('Supprimer ' + cardId);
           break;
@@ -49,8 +63,35 @@ const useAdministrationActions = (context, onStatusUpdate) => {
       }
     }
   };
+
+  const handleAdminReviewAction = async (actionLabel, group) => {
+    switch (actionLabel) {
+      case 'Voir le contexte':
+        navigate(`/recipes/${group.recipeId}`);
+        break;
+      case 'Rétablir':
+        for (const report of group.reports) {
+          await resolveReport(report.reportId, 'review', 'restore', { silencedToasts: true });
+        }
+        if (onGroupRemove) onGroupRemove(group.targetId, 'restore');
+        toast.success('Commentaire rétabli');
+        break;
+      case 'Supprimer':
+        for (const report of group.reports) {
+          await resolveReport(report.reportId, 'review', 'delete', { silencedToasts: true });
+        }
+        if (onGroupRemove) onGroupRemove(group.targetId, 'delete');
+        toast.success('Commentaire supprimé');
+        break;
+      default:
+        console.warn(`Action ${actionLabel} not implemented`);
+        break;
+    }
+  };
+
   return {
     handleAdminActions,
+    handleAdminReviewAction,
   };
 };
 

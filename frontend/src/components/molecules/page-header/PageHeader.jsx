@@ -1,5 +1,6 @@
 import Button from '@/components/atoms/button/Button';
 import styles from './PageHeader.module.css';
+import { Children } from 'react';
 
 /**
  * Reusable page header component displayed at top of major pages
@@ -27,13 +28,14 @@ import styles from './PageHeader.module.css';
  *   }}
  * />
  */
-const PageHeader = ({ title, subtitle, actionButton }) => {
+const PageHeader = ({ title, subtitle, actionButton, children }) => {
   const { onClick, text, variant = 'primary', disabled } = actionButton || {};
 
   return (
     <div className={styles.pageHeader}>
       {/* EXAMPLE content - Replace with your actual component JSX */}
       <h1>{title}</h1>
+      {children}
       <p>{subtitle}</p>
       {actionButton && (
         <Button variant={variant} onClick={onClick} disabled={disabled}>

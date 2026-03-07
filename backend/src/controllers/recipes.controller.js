@@ -1,3 +1,4 @@
+import { findHiddenReasonForRecipe } from '../repositories/reports.repository.js';
 import {
   fetchPublishedRecipes,
   fetchRecipesByStatus,
@@ -81,12 +82,25 @@ const getRecipeById = async (req, res) => {
 
   const recipe = await fetchRecipeById(recipeId);
 
-  // TODO: check auth to allow owner/admin/modo to see different states
-  if (recipe.status && recipe.status !== 'published') {
-    throw new ForbiddenError('Accès refusé à cette recette');
+  if (recipe.status !== 'published') {
+    if (!req.user) {
+      throw new ForbiddenError('Accès refusé à cette recette');
+    }
+
+    const isOwner = req.user.userId === recipe.author.id;
+    const isModerator = req.user.role === 'moderator';
+    const isAdmin = req.user.role === 'admin';
+
+    if (!isOwner && !isModerator && !isAdmin) {
+      throw new ForbiddenError('Accès refusé à cette recette');
+    }
   }
 
-  res.status(200).json(recipe);
+  let moderationReasons = [];
+  if (recipe.status === 'hidden') {
+    moderationReasons = await findHiddenReasonForRecipe(recipeId);
+  }
+  res.status(200).json({ ...recipe, moderationReasons });
 };
 
 /**
@@ -247,7 +261,7 @@ const uploadPhotoHandler = async (req, res) => {
  */
 const postReview = async (req, res) => {
   const recipeId = Number(req.params.id);
-  const userId = req.user.user_id;
+  const userId = req.user.userId;
   const { qualityRating, perceivedDifficulty, comment } = req.body;
 
   // Validate recipe ID

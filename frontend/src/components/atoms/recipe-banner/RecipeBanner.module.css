@@ -1,0 +1,27 @@
+  .recipeBanner {
+    position: fixed;
+    top: var(--header-height-desktop);
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding: var(--spacing-3) var(--spacing-6);
+    text-align: center;
+    color: #fff;
+    backdrop-filter: blur(2px);
+  }
+
+  .pending {
+    background: rgba(180, 120, 0, 0.85);
+  }
+
+  .hidden {
+    background: rgba(180, 0, 0, 0.85);
+  }
+
+  .draft {
+    background: rgba(60, 60, 60, 0.65);
+  }
+
+  .recipeBanner p {
+    margin: 0;
+  }

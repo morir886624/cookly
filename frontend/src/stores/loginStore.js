@@ -8,6 +8,7 @@ import { useRecipeStore } from './recipeStore';
 import useNotificationsStore from './notificationsStore';
 import { API_URL } from '@/services/api/config';
 import { useCreateRecipeStore } from './useCreateRecipeStore';
+import { useSessionStore } from './sessionStore';
 
 const useLoginStore = create(
   persist(
@@ -36,6 +37,12 @@ const useLoginStore = create(
           if (recipe.authorId && recipe.authorId !== userData.userId) {
             resetRecipe();
           }
+          const { ownerId, clearSession, setOwner } = useSessionStore.getState();
+
+          if (ownerId !== null && ownerId !== userData.userId) {
+            clearSession();
+          }
+          setOwner(userData.userId);
         } catch (err) {
           set({
             error: err.message || 'Impossible de se connecter',
@@ -46,23 +53,38 @@ const useLoginStore = create(
       },
 
       initAuth: async () => {
+        const { setOwner } = useSessionStore.getState();
+
         try {
-          const response = await fetch(`${API_URL}/auth/me`, {
+          let response = await fetch(`${API_URL}/auth/me`, {
             credentials: 'include',
           });
+
+          if (response.status === 401) {
+            const refreshRes = await fetch(`${API_URL}/auth/refresh`, {
+              method: 'POST',
+              credentials: 'include',
+            });
+            if (!refreshRes.ok) {
+              set({ user: null, isAuthenticated: false });
+            }
+            response = await fetch(`${API_URL}/auth/me`, {
+              credentials: 'include',
+            });
+          }
           if (!response.ok) {
             set({ user: null, isAuthenticated: false });
             return;
           }
           const userData = await response.json();
           set({ user: userData, isAuthenticated: true });
+          setOwner(userData.userId);
         } catch {
           set({ user: null, isAuthenticated: false });
         }
       },
 
       // Fills store with user data from /auth/me after email login
-
       setUser: (userData) => {
         set({
           user: userData,

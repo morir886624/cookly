@@ -13,6 +13,7 @@ import {
   getMyRecipes,
   updateProfileHandler,
   uploadUserAvatarHandler,
+  updatePrefencesHandler,
 } from '../controllers/users.controller.js';
 import { uploadAvatar } from '../middleware/multer.js';
 import { authenticate, requireAdmin } from '../middleware/authenticate.js';
@@ -70,5 +71,6 @@ router.put(
   uploadAvatar.single('avatar'),
   asyncHandler(uploadUserAvatarHandler)
 );
+router.patch('/:id/preferences', authenticate, asyncHandler(updatePrefencesHandler));
 
 export default router;

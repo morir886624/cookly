@@ -993,6 +993,13 @@ VALUES
   (8, 10);
 
 -- Congelable
+
+-- ============================================================================
+-- CORRECTION AUTEURS : Recettes 3 et 6 → Lucas (user 6)
+-- Le modérateur ne doit pas posséder de recettes dans les flux de modération
+-- ============================================================================
+UPDATE Recipes SET user_id = 6 WHERE recipe_id IN (3, 6);
+
 -- ============================================================================
 -- AVIS (REVIEWS) - RESPECTANT LES CONTRAINTES MÉTIER
 -- ============================================================================
@@ -1200,6 +1207,42 @@ VALUES
 
 -- Avis sur la recette 8 : Bœuf bourguignon (Community - User 4 - DRAFT)
 -- Attendu : zéro avis (pas encore publiée, juste brouillon)
+
+-- ============================================================================
+-- AVIS SUPPLÉMENTAIRES — couverture et scénarios de modération
+-- ============================================================================
+
+-- Recette 2 (Curry poulet) : avis de Lucas (user 6) — avis normal
+INSERT INTO Reviews (recipe_id, user_id, quality_rating, perceived_difficulty, comment_text)
+VALUES (2, 6, 4, 2, 'Premier curry maison, vraiment réussi ! La sauce est onctueuse et bien parfumée.');
+
+-- Recette 3 (Lasagnes, maintenant de Lucas) : avis du modo (user 2) — avis normal
+INSERT INTO Reviews (recipe_id, user_id, quality_rating, perceived_difficulty, comment_text)
+VALUES (3, 2, 5, 3, 'Recette bien structurée, la béchamel maison est clairement expliquée. Résultat impeccable.');
+
+-- Recette 4 (Moussaka) : avis de Lucas (user 6) — avis normal
+INSERT INTO Reviews (recipe_id, user_id, quality_rating, perceived_difficulty, comment_text)
+VALUES (4, 6, 4, 3, 'Très bon plat végétarien. Les lentilles remplacent parfaitement la viande.');
+
+-- Recette 1 (Dhal) : avis de Lucas (user 6) — inséré directement comme supprimé
+-- Simule un avis supprimé par l''admin après signalement résolu
+-- CHECK constraint satisfait : comment_text IS NOT NULL
+INSERT INTO Reviews (recipe_id, user_id, quality_rating, perceived_difficulty, comment_text, is_deleted)
+VALUES (1, 6, NULL, NULL, '[supprimé]', TRUE);
+
+-- ============================================================================
+-- ÉTATS DES AVIS — is_hidden / is_edited
+-- ============================================================================
+
+-- Avis de Thomas (user 4) sur recette 3 → masqué par le modo (visible dans admin panel)
+UPDATE Reviews SET is_hidden = TRUE WHERE recipe_id = 3 AND user_id = 4;
+
+-- Avis de Sophie (user 5) sur recette 4 → modifié (affiche "Modifié le" dans ReviewCard)
+UPDATE Reviews
+SET is_edited = TRUE,
+    updated_at = created_at + INTERVAL '3 days'
+WHERE recipe_id = 4 AND user_id = 5;
+
 -- ============================================================================
 -- FAVORIS
 -- ============================================================================
@@ -1280,12 +1323,70 @@ VALUES
     (1, 4, 'Autre', 'Je ne suis pas sûr des proportions d''épices', 'dismissed', 2, CURRENT_TIMESTAMP,
   'dismissed');
 
-  -- 1 pending comment report on Review 1 (user 2's review of Recipe 1)
-  -- Tests comment reports section
-  INSERT INTO
-    Comment_reports (reviews_id, user_id, reason, details)
-  VALUES
-    (1, 5, 'Harcèlement ou intimidation', 'Ton condescendant envers les débutants');
+  -- ============================================================================
+  -- SIGNALEMENTS DE COMMENTAIRES
+  -- Utilise des sous-requêtes (recipe_id + user_id) pour éviter les IDs SERIAL codés en dur
+  -- ============================================================================
+
+  -- PENDING × 2 : avis de Marie (user 3) sur recette 2, signalé par Sophie ET Lucas
+  -- → teste le groupement (2 signaleurs, même avis) dans le panel modo
+  INSERT INTO Comment_reports (reviews_id, user_id, reason, details)
+  VALUES (
+    (SELECT reviews_id FROM Reviews WHERE recipe_id = 2 AND user_id = 3),
+    5,
+    'Contenu inapproprié',
+    'Commentaire agressif et décourageant pour les débutants'
+  );
+
+  INSERT INTO Comment_reports (reviews_id, user_id, reason, details)
+  VALUES (
+    (SELECT reviews_id FROM Reviews WHERE recipe_id = 2 AND user_id = 3),
+    6,
+    'Harcèlement ou intimidation',
+    NULL
+  );
+
+  -- HIDDEN : avis de Thomas (user 4) sur recette 3, signalé par Sophie, validé par modo
+  -- → is_hidden=true déjà appliqué + rapport status='hidden' → visible dans admin panel
+  INSERT INTO Comment_reports (reviews_id, user_id, reason, details, status, treated_by, treated_at, resolution)
+  VALUES (
+    (SELECT reviews_id FROM Reviews WHERE recipe_id = 3 AND user_id = 4),
+    5,
+    'Contenu inapproprié',
+    'Commentaire insultant envers l''auteur de la recette',
+    'hidden',
+    2,
+    CURRENT_TIMESTAMP,
+    'hidden'
+  );
+
+  -- DISMISSED : avis de Sophie (user 5) sur recette 4, signalé par Lucas, rejeté par modo
+  -- → visible dans l''historique
+  INSERT INTO Comment_reports (reviews_id, user_id, reason, details, status, treated_by, treated_at, resolution)
+  VALUES (
+    (SELECT reviews_id FROM Reviews WHERE recipe_id = 4 AND user_id = 5),
+    6,
+    'Spam ou publicité',
+    NULL,
+    'dismissed',
+    2,
+    CURRENT_TIMESTAMP,
+    'dismissed'
+  );
+
+  -- RESOLVED : avis de Lucas (user 6) sur recette 1, signalé par Marie, supprimé par admin
+  -- → is_deleted=true déjà appliqué + rapport status='resolved' → historique
+  INSERT INTO Comment_reports (reviews_id, user_id, reason, details, status, treated_by, treated_at, resolution)
+  VALUES (
+    (SELECT reviews_id FROM Reviews WHERE recipe_id = 1 AND user_id = 6),
+    3,
+    'Contenu inapproprié',
+    'Commentaire négatif sans justification valable',
+    'resolved',
+    1,
+    CURRENT_TIMESTAMP,
+    'delete'
+  );
 
 
 -- ============================================================================

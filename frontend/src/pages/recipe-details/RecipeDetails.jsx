@@ -27,6 +27,7 @@ import FormReview from '@/components/molecules/form-review/FormReview';
 import { ADMINISTRATION_ACTIONS } from '@/utils/actionsConfig';
 import { getRecipePlaceholder } from '@/utils/recipePlaceholders';
 import { cloudinarySrcset, cloudinaryUrl } from '@/utils/cloudinaryUrl';
+import RecipeBanner from '@/components/atoms/recipe-banner/RecipeBanner';
 
 /**
  * RecipeDetails Page Component
@@ -128,7 +129,6 @@ const RecipeDetails = () => {
   }, [numericId, tags, userId, fetchFavorites]);
 
   // ---------------------- Local portions state ----------------------
-  // Removed by thomas 10/02 for recipe management
   const [portions, setPortions] = useState(4);
   // ---------------------- Tabs management ----------------------
   const [activeTab, setActiveTab] = useState('ingredients');
@@ -145,19 +145,17 @@ const RecipeDetails = () => {
   }, [activeTab, numericId, fetchReviews]);
 
   // ---------------------- Global portions management ----------------------
-  // Modified by thomas 10/02 for potions management
   /**
    * Synchronize portions counter when navigating between different recipes
    * Resets to recipe's default servings on recipe change
    */
   useEffect(() => {
     if (recipe?.defaultServings) {
-      setPortions(getRecipePortions(numericId, recipe));
+      setPortions(getRecipePortions(numericId, recipe, user?.defaultServings));
     }
-  }, [recipe?.defaultServings, numericId, recipe, getRecipePortions]);
+  }, [recipe?.defaultServings, numericId, recipe, getRecipePortions, user?.defaultServings]);
 
   const handleGoback = () => navigate(-1);
-  // Modified by thomas 10/02 for potions management
 
   const handleInc = () =>
     setPortions((p) => {
@@ -219,10 +217,15 @@ const RecipeDetails = () => {
   const getReviewActions = () => ADMINISTRATION_ACTIONS.review;
 
   const photoSrc = recipe.photoUrl || getRecipePlaceholder(recipe.tagIds || []);
-
+  const isPublished = recipe.status === 'published';
   // ---------------------- Render ----------------------
   return (
     <div className={styles.recipeDetails}>
+      <RecipeBanner
+        status={recipe.status}
+        reasons={recipe.moderationReasons}
+        userRole={user?.role}
+      />
       <title>Détails | Cookly</title>
       {/* Hero image */}
       <div className={styles.imageHero}>
@@ -241,16 +244,18 @@ const RecipeDetails = () => {
             <Undo2 />
           </button>
           <Badge isOfficial={recipe.isOfficial} size="medium" isApproved={recipe.isApproved} />
-          <span className={styles.favorite}>
-            <FavoriteHeart recipeId={numericId} />
-          </span>
+          {isPublished && (
+            <span className={styles.favorite}>
+              <FavoriteHeart recipeId={numericId} />
+            </span>
+          )}
         </div>
 
         <div className={styles.heroRecette}>
           {/* Tags */}
           <div className={styles.tags}>
             {recipeTags.map((t) => (
-              <Tag key={t.id} label={t.label} />
+              <Tag key={t.id} disabled label={t.label} />
             ))}
           </div>
 
@@ -276,18 +281,29 @@ const RecipeDetails = () => {
           </div>
         </div>
 
-        <Button onClick={handleAddRecipetoSession}>Ajouter à la session</Button>
+        <Button onClick={handleAddRecipetoSession} disabled={!isPublished}>
+          Ajouter à la session
+        </Button>
 
         {/* Details slider */}
         <section className={styles.detailsSlider}>
           <div className={styles.detailsSliderElements}>
-            <DetailsSlider activeTab={activeTab} onTabChange={handleTabChange} />
-
+            <DetailsSlider
+              activeTab={activeTab}
+              onTabChange={handleTabChange}
+              tabs={
+                isPublished
+                  ? undefined
+                  : [
+                      { id: 'ingredients', label: 'Ingrédients' },
+                      { id: 'etapes', label: 'Étapes' },
+                    ]
+              }
+            />
             {/* Ingredients */}
             {activeTab === 'ingredients' && Array.isArray(recipe.ingredients) && (
               <section>
                 <ul className={styles.ingredients}>
-                  {/* Modified by thomas 10/02 */}
                   {scaledIngredients.map((ing, idx) => (
                     <IngredientListItem
                       key={`${ing.name}-${idx}`}
@@ -359,6 +375,10 @@ const RecipeDetails = () => {
                             comment={review.comment || ''}
                             getRecipeActions={getReviewActions}
                             recipeId={numericId}
+                            isHidden={review.isHidden}
+                            isDeleted={review.isDeleted}
+                            isEdited={review.isEdited}
+                            updatedAt={review.updatedAt}
                           />
                         );
                       })}
@@ -376,7 +396,7 @@ const RecipeDetails = () => {
           </div>
 
           {/* FormSignaler modal */}
-          {user?.userId !== recipe.author?.id && (
+          {isPublished && user?.userId !== recipe.author?.id && (
             <div className={styles.signaler}>
               <Triangle className={styles.triangle} />
 
@@ -384,13 +404,15 @@ const RecipeDetails = () => {
               <button onClick={() => openSignalDialog()}>Signaler cette recette</button>
             </div>
           )}
-          <FormSignaler
-            ref={recipeSignalerRef}
-            type="recipe"
-            targetId={numericId}
-            authorId={recipe.author?.id}
-            onClose={() => recipeSignalerRef.current?.close()}
-          />
+          {isPublished && (
+            <FormSignaler
+              ref={recipeSignalerRef}
+              type="recipe"
+              targetId={numericId}
+              authorId={recipe.author?.id}
+              onClose={() => recipeSignalerRef.current?.close()}
+            />
+          )}
         </section>
       </section>
     </div>

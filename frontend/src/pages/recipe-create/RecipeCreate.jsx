@@ -11,6 +11,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useCreateRecipeStore } from '@/stores/useCreateRecipeStore';
 import useLoginStore from '@/stores/loginStore';
+import Stepper from '@/components/atoms/stepper/Stepper';
 
 /**
  * RecipeCreate page
@@ -40,7 +41,6 @@ const RecipeCreate = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.userId, recipe.authorId]);
-
   const getStepMessage = () => {
     switch (step) {
       case 1:
@@ -85,7 +85,9 @@ const RecipeCreate = () => {
           },
           variant: 'primary',
         }}
-      />
+      >
+        <Stepper steps={4} currentStep={step} onStepChange={setStep} />{' '}
+      </PageHeader>
       <section className={styles.createRecipe}>
         {renderStepForm()}
         <div className={styles.buttonsContainer}>

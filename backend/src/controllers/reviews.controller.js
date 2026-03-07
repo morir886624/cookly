@@ -50,7 +50,8 @@ const getReviewById = async (req, res) => {
  */
 const postReviewReport = async (req, res) => {
   const reviewId = Number(req.params.id);
-  const reporterId = req.user.user_id;
+  const reporterId = req.user.userId;
+  const reporterRole = req.user.role;
   const { reason, details, authorId } = req.body;
 
   if (!Number.isFinite(reviewId) || reviewId <= 0) {
@@ -65,7 +66,14 @@ const postReviewReport = async (req, res) => {
     throw new ValidationError("L'ID de l'auteur de l'avis est requis");
   }
 
-  const result = await submitReviewReport(reviewId, reporterId, reason, details, authorId);
+  const result = await submitReviewReport(
+    reviewId,
+    reporterId,
+    reporterRole,
+    reason,
+    details,
+    authorId
+  );
 
   res.status(201).json(result);
 };
@@ -79,7 +87,7 @@ const postReviewReport = async (req, res) => {
  */
 const patchReview = async (req, res) => {
   const reviewId = Number(req.params.id);
-  const userId = req.user.user_id;
+  const userId = req.user.userId;
   const { qualityRating, perceivedDifficulty, comment } = req.body;
 
   if (!Number.isFinite(reviewId) || reviewId <= 0) {
@@ -123,7 +131,7 @@ const patchReview = async (req, res) => {
  */
 const deleteReviewController = async (req, res) => {
   const reviewId = Number(req.params.id);
-  const userId = req.user.user_id;
+  const userId = req.user.userId;
   const role = req.user.role;
   if (!Number.isFinite(reviewId) || reviewId <= 0) {
     throw new ValidationError("ID d'avis invalide");

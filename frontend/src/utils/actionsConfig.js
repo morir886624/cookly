@@ -7,7 +7,7 @@ export const RECIPE_ACTIONS = {
 
 export const MODERATOR_ACTIONS = {
   recipe: ['Voir la recette', 'Masquer', 'Rejeter'],
-  review: ['Voir le commentaire', 'Masquer', 'Rejeter'],
+  review: ['Voir le contexte', 'Masquer', 'Rejeter'],
   myPending: ['Voir la recette', 'Annuler le signalement'],
 };
 
@@ -32,4 +32,4 @@ export const ADMINISTRATION_ACTIONS = {
   review: ['Voir le contexte', 'Rétablir', 'Supprimer'],
 };
 
-export const CREATE_RECIPE_ACTION = ['Monter', 'Descendre', 'Supprimer']
+export const CREATE_RECIPE_ACTION = ['Monter', 'Descendre', 'Supprimer'];

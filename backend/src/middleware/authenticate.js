@@ -1,6 +1,6 @@
 import { verifyToken } from '../utils/jwt';
 import { ForbiddenError, UnauthorizedError } from '../utils/errors';
-import { prisma } from '../config/database';
+import { findById } from '../repositories/users.repository';
 
 const authenticate = async (req, res, next) => {
   try {
@@ -11,12 +11,7 @@ const authenticate = async (req, res, next) => {
     }
 
     const decoded = verifyToken(accessToken);
-
-    const user = await prisma.users.findUnique({
-      where: { user_id: decoded.userId },
-      include: { roles: true },
-    });
-
+    const user = await findById(decoded.userId);
     if (!user) {
       throw new UnauthorizedError('Utilisateur introuvable');
     }
@@ -28,7 +23,7 @@ const authenticate = async (req, res, next) => {
     }
 
     req.user = {
-      user_id: decoded.userId,
+      userId: decoded.userId,
       role: user.roles.label,
     };
     next();
@@ -65,4 +60,37 @@ const requireModerator = (req, res, next) => {
   next();
 };
 
-export { authenticate, requireAdmin, requireModerator };
+const optionalAuthenticate = async (req, res, next) => {
+  const accessToken = req.cookies?.access_token;
+
+  if (!accessToken) {
+    req.user = null;
+    return next();
+  }
+
+  try {
+    const decoded = verifyToken(accessToken);
+    const user = await findById(decoded.userId);
+
+    if (!user) {
+      req.user = null;
+      return next();
+    }
+
+    req.user = {
+      userId: decoded.userId,
+      role: user.roles.label,
+    };
+    next();
+  } catch {
+    // TODO: be aware that might cause issues, maybe remove if block
+    // if (error.name === 'TokenExpiredError') {
+    //   return next(new UnauthorizedError('Vous devez vous reconnecter pour réaliser cette action'));
+    // }
+    // Any other JWT error (malformed, etc.) → treat as guest
+    req.user = null;
+    next();
+  }
+};
+
+export { authenticate, requireAdmin, requireModerator, optionalAuthenticate };
