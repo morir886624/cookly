@@ -16,7 +16,6 @@ const useAdministrationActions = (
   onStatusUpdate,
   onRefuse,
   onGroupRemove,
-  hiddenRecipeReports,
   onHiddenRecipeRemove
 ) => {
   const navigate = useNavigate();
@@ -43,23 +42,20 @@ const useAdministrationActions = (
       }
     }
     if (context === 'hidden') {
+      const group = cardId;
       switch (actionLabel) {
         case 'Voir la recette':
-          navigate(`/recipes/${cardId}`);
+          navigate(`/recipes/${group.recipeId}`);
           break;
-        case 'Rétablir': {
-          const reports = hiddenRecipeReports?.[cardId] ?? [];
-          for (const report of reports) {
+        case 'Rétablir':
+          for (const report of group.reports) {
             await resolveReport(report.reportId, 'recipe', 'restore', { silencedToasts: true });
           }
-          if (onHiddenRecipeRemove) onHiddenRecipeRemove(cardId);
-
+          if (onHiddenRecipeRemove) onHiddenRecipeRemove(group.targetId);
           toast.success('Recette rétablie');
           break;
-        }
-
         case 'Supprimer':
-          if (import.meta.env.DEV) console.warn('Supprimer ' + cardId);
+          if (import.meta.env.DEV) console.warn('Supprimer ' + group.targetId);
           break;
         default:
           console.warn(`Action ${actionLabel} not implemented`);

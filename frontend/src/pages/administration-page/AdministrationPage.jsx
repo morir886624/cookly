@@ -18,7 +18,6 @@ const AdministrationPage = () => {
     loading,
     error,
     pendingRecipes,
-    hiddenRecipes,
     updateStatus,
     hiddenReviewReports,
     hiddenRecipeReports,
@@ -28,7 +27,6 @@ const AdministrationPage = () => {
   } = useAdministration();
 
   const getRecipePendingActions = () => ADMINISTRATION_ACTIONS.recipePending;
-  const getRecipeHiddenActions = () => ADMINISTRATION_ACTIONS.recipeHidden;
 
   const handleRefuse = (recipeId) => {
     const recipe = pendingRecipes.find((r) => r.id === recipeId);
@@ -43,7 +41,6 @@ const AdministrationPage = () => {
     updateStatus,
     null,
     null,
-    hiddenRecipeReports,
     removeHiddenRecipeGroup
   );
 
@@ -67,13 +64,20 @@ const AdministrationPage = () => {
         status="pending"
       />
       {/* recettes masquées */}
-      <RecipeSection
-        title="Recettes masquées"
-        recipes={hiddenRecipes}
-        getRecipeActions={getRecipeHiddenActions}
-        handleRecipeAction={handleHiddenActions}
-        isAdmin={true}
-      />
+      <CollapsibleSection title="Recettes masquées" count={hiddenRecipeReports.length}>
+        {hiddenRecipeReports.length === 0 ? (
+          <p>Aucune recette masquée</p>
+        ) : (
+          hiddenRecipeReports.map((group) => (
+            <ReportCard
+              key={group.targetId}
+              group={group}
+              actions={ADMINISTRATION_ACTIONS.recipeHidden}
+              onAction={handleHiddenActions}
+            />
+          ))
+        )}
+      </CollapsibleSection>
 
       <CollapsibleSection title="Commentaires masqués" count={hiddenReviewReports.length}>
         {hiddenReviewReports.length === 0 ? (

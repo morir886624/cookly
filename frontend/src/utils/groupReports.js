@@ -17,18 +17,20 @@ const groupReports = (reports) => {
     grouped[key].reports.push(r);
   });
 
-  return Object.values(grouped).map((group) => {
-    const motifCounts = {};
-    group.reports.forEach((r) => {
-      motifCounts[r.reason] = (motifCounts[r.reason] || 0) + 1;
-    });
+  return Object.values(grouped)
+    .sort((a, b) => b.reportCount - a.reportCount)
+    .map((group) => {
+      const motifCounts = {};
+      group.reports.forEach((r) => {
+        motifCounts[r.reason] = (motifCounts[r.reason] || 0) + 1;
+      });
 
-    group.motifs = Object.entries(motifCounts).map(([reason, count]) => ({
-      reason,
-      count,
-    }));
-    return group;
-  });
+      group.motifs = Object.entries(motifCounts).map(([reason, count]) => ({
+        reason,
+        count,
+      }));
+      return group;
+    });
 };
 
 export default groupReports;
