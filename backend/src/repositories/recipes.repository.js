@@ -1,5 +1,6 @@
 import { prisma } from '../config/database';
 import { ConflictError, ForbiddenError, NotFoundError } from '../utils/errors';
+import { DateTime } from 'luxon';
 
 const findPublishedRecipes = async () => {
   return prisma.recipes.findMany({
@@ -282,6 +283,50 @@ const softDeleteRecipeById = async (recipeId) => {
   });
 };
 
+const setRecipeMarkedForDeletion = async (recipeId) => {
+  return prisma.recipes.update({
+    where: { recipe_id: recipeId },
+    data: { marked_for_deletion_at: new Date() },
+  });
+};
+
+const clearRecipeMarkedForDeletion = async (recipeId) => {
+  return prisma.recipes.update({
+    where: { recipe_id: recipeId },
+    data: { marked_for_deletion_at: null },
+  });
+};
+
+const findRecipesForDeletionReminder = async () => {
+  const day7 = DateTime.now().minus({ days: 7 }).toJSDate();
+  const day8 = DateTime.now().minus({ days: 8 }).toJSDate();
+  return prisma.recipes.findMany({
+    where: {
+      marked_for_deletion_at: { gte: day8, lte: day7 },
+      deleted_at: null,
+    },
+    include: { users: true },
+  });
+};
+
+const findRecipeForArchive = async () => {
+  const cutoff = DateTime.now().minus({ days: 14 }).toJSDate();
+  return prisma.recipes.findMany({
+    where: {
+      marked_for_deletion_at: { lte: cutoff },
+      deleted_at: null,
+    },
+    include: { users: true },
+  });
+};
+
+const archiveRecipe = async (recipeId) => {
+  return prisma.recipes.update({
+    where: { recipe_id: recipeId },
+    data: { deleted_at: new Date() },
+  });
+};
+
 export {
   findPublishedRecipes,
   findRecipeById,
@@ -294,4 +339,9 @@ export {
   findRecipesByAuthor,
   createRecipe,
   softDeleteRecipeById,
+  setRecipeMarkedForDeletion,
+  clearRecipeMarkedForDeletion,
+  findRecipesForDeletionReminder,
+  findRecipeForArchive,
+  archiveRecipe,
 };

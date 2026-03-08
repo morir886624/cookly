@@ -5,6 +5,10 @@ import { toast } from 'react-toastify';
  * Hook for Administration management
  * @param {string} context - pendingRecipes, hiddenRecipes, reviews
  * @param {Function} onStatusUpdate
+ * @param {Function} onRefuse
+ * @param {Function} onGroupRemove
+ * @param {Function} hiddenRecipeReports
+ * @param {Function} onHiddenRecipeRemove
  * @returns {object} {handleAdminActions}
  */
 const useAdministrationActions = (

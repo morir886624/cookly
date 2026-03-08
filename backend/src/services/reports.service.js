@@ -1,4 +1,9 @@
-import { findRecipeById, updateStatus } from '../repositories/recipes.repository.js';
+import {
+  clearRecipeMarkedForDeletion,
+  findRecipeById,
+  setRecipeMarkedForDeletion,
+  updateStatus,
+} from '../repositories/recipes.repository.js';
 import {
   findReportById,
   findReports,
@@ -32,7 +37,7 @@ const getReports = async (user, { type, status, reporterId }) => {
     const ownHidden = await findReports({ type, status: 'hidden', treatedBy: user.userId });
     const ownDismissed = await findReports({ type, status: 'dismissed', treatedBy: user.userId });
     const ownResolved = await findReports({ type, status: 'resolved', treatedBy: user.userId });
-const all = [...pending, ...ownHidden, ...ownDismissed, ...ownResolved];
+    const all = [...pending, ...ownHidden, ...ownDismissed, ...ownResolved];
     all.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
     return snakeToCamel(all);
   }
@@ -68,6 +73,7 @@ const validateReport = async (reportId, type, action, moderatorId) => {
       const recipe = await findRecipeById(report.recipeId);
       if (recipe.status.label !== 'hidden') {
         await updateStatus(report.recipeId, 'hidden');
+        await setRecipeMarkedForDeletion(report.recipeId);
         await createNotification({
           userId: report.recipes.userId,
           type: 'recipe_hidden',
@@ -140,6 +146,7 @@ const resolveReport = async (reportId, type, action, adminId) => {
   if (action === 'restore') {
     if (type === 'recipe') {
       await updateStatus(report.recipeId, 'published');
+      await clearRecipeMarkedForDeletion(report.recipeId);
       await createNotification({
         userId: report.recipes.userId,
         type: 'recipe_restored',

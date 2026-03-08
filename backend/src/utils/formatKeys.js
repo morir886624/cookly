@@ -5,7 +5,7 @@ const toCamel = (str) => {
 };
 
 const snakeToCamel = (obj) => {
-  if (obj === null || typeof obj !== 'object') return obj;
+  if (obj === null || typeof obj !== 'object' || obj instanceof Date) return obj;
   if (Array.isArray(obj)) return obj.map(snakeToCamel);
   const result = {};
   for (const key of Object.keys(obj)) {

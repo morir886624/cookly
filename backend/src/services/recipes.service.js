@@ -10,6 +10,7 @@ import {
   createRecipe,
   softDeleteRecipeById,
   findRecipesByIds,
+  setRecipeMarkedForDeletion,
 } from '../repositories/recipes.repository.js';
 import { findUserReviewForRecipe, createReview } from '../repositories/reviews.repository.js';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../utils/errors.js';
@@ -28,6 +29,11 @@ import cloudinary from '../config/cloudinary.js';
  *
  */
 const fetchPublishedRecipes = async () => {
+  // TODO: ajouter deleted_at: null à findRecipesByStatus et findRecipeById
+  // Les recettes archivées (deleted_at set par le cron) restent visibles dans
+  // l'admin et accessibles par URL directe. Elles devraient être exclues de toutes
+  // les requêtes publiques et admin sauf un éventuel panneau "archives".
+
   const recipes = await findPublishedRecipes();
   if (!recipes) {
     throw new NotFoundError('Aucune recette trouvée');
@@ -91,6 +97,11 @@ const fetchRecipesByStatus = async (statuses) => {
 };
 
 const fetchRecipeById = async (recipeId) => {
+  // TODO: ajouter deleted_at: null à findRecipesByStatus et findRecipeById
+  // Les recettes archivées (deleted_at set par le cron) restent visibles dans
+  // l'admin et accessibles par URL directe. Elles devraient être exclues de toutes
+  // les requêtes publiques et admin sauf un éventuel panneau "archives".
+
   const recipe = await findRecipeById(recipeId);
   if (!recipe) {
     throw new NotFoundError("Cette recette n'existe pas");
@@ -360,6 +371,7 @@ const submitRecipeReport = async (recipeId, user, reason, details, authorId) => 
 
   if (isModerator || isAdmin) {
     await updateStatus(recipeId, 'hidden');
+    await setRecipeMarkedForDeletion(recipeId);
     const recipe = await findRecipeById(recipeId);
     await createNotification({
       userId: recipe.user_id,

@@ -27,7 +27,6 @@ const MyRecipes = () => {
   const user = useLoginStore((state) => state.user);
 
   const navigate = useNavigate();
-  console.log(myRecipes.length);
   useEffect(() => {
     fetchTags();
     if (!user?.userId) return;

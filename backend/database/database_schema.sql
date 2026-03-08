@@ -126,6 +126,7 @@ CREATE TABLE Recipes(
    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
    deleted_at TIMESTAMP DEFAULT NULL,
+   marked_for_deletion_at TIMESTAMP DEFAULT NULL,
    photo_url TEXT,
    is_official BOOLEAN DEFAULT FALSE,
    is_sponsored BOOLEAN DEFAULT FALSE,

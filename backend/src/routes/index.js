@@ -8,6 +8,7 @@ import tagsRouter from './tags.routes.js';
 import ingredientsRouter from './ingredients.routes.js';
 import shoppingListsRouter from './shopping-lists.routes.js';
 import reportsRouter from './reports.routes.js';
+import env from '../config/env.js';
 
 const router = Router();
 
@@ -20,6 +21,12 @@ router.use('/tags', tagsRouter);
 router.use('/ingredients', ingredientsRouter);
 router.use('/shopping-lists', shoppingListsRouter);
 router.use('/reports', reportsRouter);
+
+// Dev
+if (env.NODE_ENV !== 'production') {
+  const { default: devRouter } = await import('./dev.routes.js');
+  router.use('/dev', devRouter);
+}
 
 // import { sendResetPasswordEmail } from '../services/mail.service.js';
 

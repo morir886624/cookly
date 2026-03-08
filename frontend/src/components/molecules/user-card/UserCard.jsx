@@ -64,14 +64,18 @@ const UserCard = ({ user, actions, onAction }) => {
                 Banni(e) {formatBanDate(banUntil)} — Raison : {banReason}
               </p>
             )}
-            {anonymized && markedForDeletionAt && (
-              <p className={styles.banBadge}>
-                Compte marqué pour suppression le{' '}
-                {DateTime.fromISO(markedForDeletionAt)
-                  .plus({ days: 30 })
-                  .toLocaleString(DateTime.DATETIME_MED)}
-              </p>
-            )}
+            {anonymized &&
+              markedForDeletionAt &&
+              (pseudonyme?.startsWith('[supprimé') ? (
+                <p className={styles.banBadge}>Compte supprimé</p>
+              ) : (
+                <p className={styles.banBadge}>
+                  Compte marqué pour suppression le{' '}
+                  {DateTime.fromISO(markedForDeletionAt)
+                    .plus({ days: 30 })
+                    .toLocaleString(DateTime.DATETIME_MED)}
+                </p>
+              ))}
           </div>
           <div className={styles.actions}>
             <ActionsPopover actions={actions} onAction={onAction} entityId={id} />

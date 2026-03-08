@@ -1,4 +1,5 @@
 import { prisma } from '../config/database.js';
+import { DateTime } from 'luxon';
 
 /* ---------------------- BASE ---------------------- */
 
@@ -216,6 +217,42 @@ const updateDefaultServings = async (userId, defaultServings) => {
   });
 };
 
+/* ---------------------- AUTOMATED CLEANUP---------------------- */
+
+const findUserToWipe = async () => {
+  const cutoff = DateTime.now().minus({ days: 30 }).toJSDate();
+  return prisma.users.findMany({
+    where: {
+      marked_for_deletion_at: { lte: cutoff },
+      anonymized: true,
+      NOT: { name: '' },
+    },
+  });
+};
+
+/**
+ * Wipe all PII for a user pending deletion (RGPD).
+ *  UPDATE THIS LIST when adding new personal data fields to the users table:
+ * - name, surname — identity
+ * - email — replaced with void address to preserve uniqueness constraint
+ * - pseudonyme — replaced with anonymous placeholder
+ * - password_hash — invalidated
+ * - avatar_url — photo removed
+ */
+const wipeUserPersonnalInfo = async (userId) => {
+  return prisma.users.update({
+    where: { user_id: userId },
+    data: {
+      name: '',
+      surname: '',
+      email: `deleted_${userId}@void.cookly`,
+      pseudonyme: `[supprimé_${userId}]`,
+      password_hash: 'DELETED',
+      avatar_url: null,
+    },
+  });
+};
+
 export {
   fetchAll,
   updateRole,
@@ -231,4 +268,6 @@ export {
   updateAvatar,
   updatePendingEmail,
   updateDefaultServings,
+  findUserToWipe,
+  wipeUserPersonnalInfo,
 };

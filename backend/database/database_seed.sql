@@ -94,7 +94,6 @@ VALUES
 --   (3, 2),
 --   (4, 6),
 --   (5, 4);
-
 -- ============================================================================
 -- INGRÉDIENTS DE BASE
 -- ============================================================================
@@ -993,12 +992,15 @@ VALUES
   (8, 10);
 
 -- Congelable
-
 -- ============================================================================
 -- CORRECTION AUTEURS : Recettes 3 et 6 → Lucas (user 6)
 -- Le modérateur ne doit pas posséder de recettes dans les flux de modération
 -- ============================================================================
-UPDATE Recipes SET user_id = 6 WHERE recipe_id IN (3, 6);
+UPDATE Recipes
+SET
+  user_id = 6
+WHERE
+  recipe_id IN (3, 6);
 
 -- ============================================================================
 -- AVIS (REVIEWS) - RESPECTANT LES CONTRAINTES MÉTIER
@@ -1207,41 +1209,97 @@ VALUES
 
 -- Avis sur la recette 8 : Bœuf bourguignon (Community - User 4 - DRAFT)
 -- Attendu : zéro avis (pas encore publiée, juste brouillon)
-
 -- ============================================================================
 -- AVIS SUPPLÉMENTAIRES — couverture et scénarios de modération
 -- ============================================================================
-
 -- Recette 2 (Curry poulet) : avis de Lucas (user 6) — avis normal
-INSERT INTO Reviews (recipe_id, user_id, quality_rating, perceived_difficulty, comment_text)
-VALUES (2, 6, 4, 2, 'Premier curry maison, vraiment réussi ! La sauce est onctueuse et bien parfumée.');
+INSERT INTO
+  Reviews (
+    recipe_id,
+    user_id,
+    quality_rating,
+    perceived_difficulty,
+    comment_text
+  )
+VALUES
+  (
+    2,
+    6,
+    4,
+    2,
+    'Premier curry maison, vraiment réussi ! La sauce est onctueuse et bien parfumée.'
+  );
 
 -- Recette 3 (Lasagnes, maintenant de Lucas) : avis du modo (user 2) — avis normal
-INSERT INTO Reviews (recipe_id, user_id, quality_rating, perceived_difficulty, comment_text)
-VALUES (3, 2, 5, 3, 'Recette bien structurée, la béchamel maison est clairement expliquée. Résultat impeccable.');
+INSERT INTO
+  Reviews (
+    recipe_id,
+    user_id,
+    quality_rating,
+    perceived_difficulty,
+    comment_text
+  )
+VALUES
+  (
+    3,
+    2,
+    5,
+    3,
+    'Recette bien structurée, la béchamel maison est clairement expliquée. Résultat impeccable.'
+  );
 
 -- Recette 4 (Moussaka) : avis de Lucas (user 6) — avis normal
-INSERT INTO Reviews (recipe_id, user_id, quality_rating, perceived_difficulty, comment_text)
-VALUES (4, 6, 4, 3, 'Très bon plat végétarien. Les lentilles remplacent parfaitement la viande.');
+INSERT INTO
+  Reviews (
+    recipe_id,
+    user_id,
+    quality_rating,
+    perceived_difficulty,
+    comment_text
+  )
+VALUES
+  (
+    4,
+    6,
+    4,
+    3,
+    'Très bon plat végétarien. Les lentilles remplacent parfaitement la viande.'
+  );
 
 -- Recette 1 (Dhal) : avis de Lucas (user 6) — inséré directement comme supprimé
 -- Simule un avis supprimé par l''admin après signalement résolu
 -- CHECK constraint satisfait : comment_text IS NOT NULL
-INSERT INTO Reviews (recipe_id, user_id, quality_rating, perceived_difficulty, comment_text, is_deleted)
-VALUES (1, 6, NULL, NULL, '[supprimé]', TRUE);
+INSERT INTO
+  Reviews (
+    recipe_id,
+    user_id,
+    quality_rating,
+    perceived_difficulty,
+    comment_text,
+    is_deleted
+  )
+VALUES
+  (1, 6, NULL, NULL, '[supprimé]', TRUE);
 
 -- ============================================================================
 -- ÉTATS DES AVIS — is_hidden / is_edited
 -- ============================================================================
-
 -- Avis de Thomas (user 4) sur recette 3 → masqué par le modo (visible dans admin panel)
-UPDATE Reviews SET is_hidden = TRUE WHERE recipe_id = 3 AND user_id = 4;
+UPDATE Reviews
+SET
+  is_hidden = TRUE
+WHERE
+  recipe_id = 3
+  AND user_id = 4;
 
 -- Avis de Sophie (user 5) sur recette 4 → modifié (affiche "Modifié le" dans ReviewCard)
 UPDATE Reviews
-SET is_edited = TRUE,
-    updated_at = created_at + INTERVAL '3 days'
-WHERE recipe_id = 4 AND user_id = 5;
+SET
+  is_edited = TRUE,
+  updated_at = created_at + INTERVAL '3 days'
+WHERE
+  recipe_id = 4
+  AND user_id = 5;
 
 -- ============================================================================
 -- FAVORIS
@@ -1289,68 +1347,161 @@ VALUES
   (3, 5, 2);
 
 -- Chili 2 portions
+-- ============================================================================
+-- SIGNALEMENTS DE TEST
+-- ============================================================================
+-- 3 pending recipe reports on Recipe 6 (Couscous - user 2's recipe)
+-- Different users, different reasons → tests grouping + motifs
+INSERT INTO
+  Recipe_reports (recipe_id, user_id, reason, details)
+VALUES
+  (
+    6,
+    3,
+    'Contenu inapproprié',
+    'La photo ne correspond pas du tout à la recette'
+  ),
+  (6, 4, 'Contenu inapproprié', NULL),
+  (
+    6,
+    5,
+    'Désinformation',
+    'Ce n''est pas un vrai couscous traditionnel'
+  );
 
-  -- ============================================================================
-  -- SIGNALEMENTS DE TEST
-  -- ============================================================================
+-- 2 hidden recipe reports on Recipe 7 (Curry pois chiches - user 3's recipe)
+-- Treated by modo (user 2) → tests "Mes signalements > En attente"
+INSERT INTO
+  Recipe_reports (
+    recipe_id,
+    user_id,
+    reason,
+    details,
+    status,
+    treated_by,
+    treated_at,
+    resolution
+  )
+VALUES
+  (
+    7,
+    4,
+    'Spam ou publicité',
+    'Liens suspects dans la description',
+    'hidden',
+    2,
+    CURRENT_TIMESTAMP,
+    'hidden'
+  ),
+  (
+    7,
+    5,
+    'Contenu inapproprié',
+    NULL,
+    'hidden',
+    2,
+    CURRENT_TIMESTAMP,
+    'hidden'
+  );
 
-  -- 3 pending recipe reports on Recipe 6 (Couscous - user 2's recipe)
-  -- Different users, different reasons → tests grouping + motifs
-  INSERT INTO
-    Recipe_reports (recipe_id, user_id, reason, details)
-  VALUES
-    (6, 3, 'Contenu inapproprié', 'La photo ne correspond pas du tout à la recette'),
-    (6, 4, 'Contenu inapproprié', NULL),
-    (6, 5, 'Désinformation', 'Ce n''est pas un vrai couscous traditionnel');
+-- Update Recipe 7 status to hidden (modo action consequence)
+UPDATE Recipes
+SET
+  status_id = 4
+WHERE
+  recipe_id = 7;
 
-  -- 2 hidden recipe reports on Recipe 7 (Curry pois chiches - user 3's recipe)
-  -- Treated by modo (user 2) → tests "Mes signalements > En attente"
-  INSERT INTO
-    Recipe_reports (recipe_id, user_id, reason, details, status, treated_by, treated_at, resolution)
-  VALUES
-    (7, 4, 'Spam ou publicité', 'Liens suspects dans la description', 'hidden', 2, CURRENT_TIMESTAMP,
-  'hidden'),
-    (7, 5, 'Contenu inapproprié', NULL, 'hidden', 2, CURRENT_TIMESTAMP, 'hidden');
+-- 1 dismissed report on Recipe 1 (Dhal - admin's recipe)
+-- Tests "Mes signalements > Traités"
+INSERT INTO
+  Recipe_reports (
+    recipe_id,
+    user_id,
+    reason,
+    details,
+    status,
+    treated_by,
+    treated_at,
+    resolution
+  )
+VALUES
+  (
+    1,
+    4,
+    'Autre',
+    'Je ne suis pas sûr des proportions d''épices',
+    'dismissed',
+    2,
+    CURRENT_TIMESTAMP,
+    'dismissed'
+  );
 
-  -- Update Recipe 7 status to hidden (modo action consequence)
-  UPDATE Recipes SET status_id = 4 WHERE recipe_id = 7;
-
-  -- 1 dismissed report on Recipe 1 (Dhal - admin's recipe)
-  -- Tests "Mes signalements > Traités"
-  INSERT INTO
-    Recipe_reports (recipe_id, user_id, reason, details, status, treated_by, treated_at, resolution)
-  VALUES
-    (1, 4, 'Autre', 'Je ne suis pas sûr des proportions d''épices', 'dismissed', 2, CURRENT_TIMESTAMP,
-  'dismissed');
-
-  -- ============================================================================
-  -- SIGNALEMENTS DE COMMENTAIRES
-  -- Utilise des sous-requêtes (recipe_id + user_id) pour éviter les IDs SERIAL codés en dur
-  -- ============================================================================
-
-  -- PENDING × 2 : avis de Marie (user 3) sur recette 2, signalé par Sophie ET Lucas
-  -- → teste le groupement (2 signaleurs, même avis) dans le panel modo
-  INSERT INTO Comment_reports (reviews_id, user_id, reason, details)
-  VALUES (
-    (SELECT reviews_id FROM Reviews WHERE recipe_id = 2 AND user_id = 3),
+-- ============================================================================
+-- SIGNALEMENTS DE COMMENTAIRES
+-- Utilise des sous-requêtes (recipe_id + user_id) pour éviter les IDs SERIAL codés en dur
+-- ============================================================================
+-- PENDING × 2 : avis de Marie (user 3) sur recette 2, signalé par Sophie ET Lucas
+-- → teste le groupement (2 signaleurs, même avis) dans le panel modo
+INSERT INTO
+  Comment_reports (reviews_id, user_id, reason, details)
+VALUES
+  (
+    (
+      SELECT
+        reviews_id
+      FROM
+        Reviews
+      WHERE
+        recipe_id = 2
+        AND user_id = 3
+    ),
     5,
     'Contenu inapproprié',
     'Commentaire agressif et décourageant pour les débutants'
   );
 
-  INSERT INTO Comment_reports (reviews_id, user_id, reason, details)
-  VALUES (
-    (SELECT reviews_id FROM Reviews WHERE recipe_id = 2 AND user_id = 3),
+INSERT INTO
+  Comment_reports (reviews_id, user_id, reason, details)
+VALUES
+  (
+    (
+      SELECT
+        reviews_id
+      FROM
+        Reviews
+      WHERE
+        recipe_id = 2
+        AND user_id = 3
+    ),
     6,
     'Harcèlement ou intimidation',
     NULL
   );
 
-  -- HIDDEN : avis de Thomas (user 4) sur recette 3, signalé par Sophie, validé par modo
-  -- → is_hidden=true déjà appliqué + rapport status='hidden' → visible dans admin panel
-  INSERT INTO Comment_reports (reviews_id, user_id, reason, details, status, treated_by, treated_at, resolution)
-  VALUES (
-    (SELECT reviews_id FROM Reviews WHERE recipe_id = 3 AND user_id = 4),
+-- HIDDEN : avis de Thomas (user 4) sur recette 3, signalé par Sophie, validé par modo
+-- → is_hidden=true déjà appliqué + rapport status='hidden' → visible dans admin panel
+INSERT INTO
+  Comment_reports (
+    reviews_id,
+    user_id,
+    reason,
+    details,
+    status,
+    treated_by,
+    treated_at,
+    resolution
+  )
+VALUES
+  (
+    (
+      SELECT
+        reviews_id
+      FROM
+        Reviews
+      WHERE
+        recipe_id = 3
+        AND user_id = 4
+    ),
     5,
     'Contenu inapproprié',
     'Commentaire insultant envers l''auteur de la recette',
@@ -1360,11 +1511,30 @@ VALUES
     'hidden'
   );
 
-  -- DISMISSED : avis de Sophie (user 5) sur recette 4, signalé par Lucas, rejeté par modo
-  -- → visible dans l''historique
-  INSERT INTO Comment_reports (reviews_id, user_id, reason, details, status, treated_by, treated_at, resolution)
-  VALUES (
-    (SELECT reviews_id FROM Reviews WHERE recipe_id = 4 AND user_id = 5),
+-- DISMISSED : avis de Sophie (user 5) sur recette 4, signalé par Lucas, rejeté par modo
+-- → visible dans l''historique
+INSERT INTO
+  Comment_reports (
+    reviews_id,
+    user_id,
+    reason,
+    details,
+    status,
+    treated_by,
+    treated_at,
+    resolution
+  )
+VALUES
+  (
+    (
+      SELECT
+        reviews_id
+      FROM
+        Reviews
+      WHERE
+        recipe_id = 4
+        AND user_id = 5
+    ),
     6,
     'Spam ou publicité',
     NULL,
@@ -1374,11 +1544,30 @@ VALUES
     'dismissed'
   );
 
-  -- RESOLVED : avis de Lucas (user 6) sur recette 1, signalé par Marie, supprimé par admin
-  -- → is_deleted=true déjà appliqué + rapport status='resolved' → historique
-  INSERT INTO Comment_reports (reviews_id, user_id, reason, details, status, treated_by, treated_at, resolution)
-  VALUES (
-    (SELECT reviews_id FROM Reviews WHERE recipe_id = 1 AND user_id = 6),
+-- RESOLVED : avis de Lucas (user 6) sur recette 1, signalé par Marie, supprimé par admin
+-- → is_deleted=true déjà appliqué + rapport status='resolved' → historique
+INSERT INTO
+  Comment_reports (
+    reviews_id,
+    user_id,
+    reason,
+    details,
+    status,
+    treated_by,
+    treated_at,
+    resolution
+  )
+VALUES
+  (
+    (
+      SELECT
+        reviews_id
+      FROM
+        Reviews
+      WHERE
+        recipe_id = 1
+        AND user_id = 6
+    ),
     3,
     'Contenu inapproprié',
     'Commentaire négatif sans justification valable',
@@ -1388,6 +1577,302 @@ VALUES
     'delete'
   );
 
+-- ============================================================================
+-- DONNÉES DE TEST POUR LES TÂCHES CRON
+-- À utiliser pour vérifier le bon fonctionnement des jobs automatiques :
+--   - recipe pipeline (rappel J+7, archivage J+14)
+--   - user PII wipe (suppression données J+30)
+--   - token cleanup (tokens révoqués/expirés > 7 jours)
+-- ============================================================================
+-- USER 7 : Alice — propriétaire des recettes masquées (recevra le mail de rappel sur mailpit)
+-- USER 8 : Zombie — marqué pour suppression il y a 31 jours (wipe PII au prochain cron)
+INSERT INTO
+  Users (
+    name,
+    surname,
+    pseudonyme,
+    email,
+    password_hash,
+    role_id,
+    is_active,
+    email_verified
+  )
+VALUES
+  (
+    'Alice',
+    'Testcron',
+    'AliceTestCron',
+    'alice@testcron.cookly',
+    '$2b$10$KTYHtxzrXYhXvTqNF1dg8OWDjZ7hIoHkdzqw5N8vKBRm3sik3SYJ2',
+    1,
+    TRUE,
+    TRUE
+  ),
+  (
+    'Zombie',
+    'Deleted',
+    'ZombieUser8',
+    'zombie@testcron.cookly',
+    '$2b$10$KTYHtxzrXYhXvTqNF1dg8OWDjZ7hIoHkdzqw5N8vKBRm3sik3SYJ2',
+    1,
+    TRUE,
+    TRUE
+  );
+
+-- Marquer l'utilisateur 8 comme en attente de suppression depuis 31 jours
+UPDATE Users
+SET
+  marked_for_deletion_at = CURRENT_TIMESTAMP - INTERVAL '31 days',
+  anonymized = TRUE
+WHERE
+  pseudonyme = 'ZombieUser8';
+
+-- RECETTE 9 : Soupe à l'oignon (User 7 - HIDDEN depuis 8 jours → doit déclencher le mail de rappel)
+INSERT INTO
+  Recipes (
+    title,
+    preparation_time,
+    cooking_time,
+    default_servings,
+    declared_difficulty,
+    description,
+    user_id,
+    status_id,
+    is_official,
+    photo_url
+  )
+VALUES
+  (
+    '[TEST CRON] Soupe à l''oignon gratinée',
+    20,
+    45,
+    4,
+    2,
+    'Une soupe à l''oignon traditionnelle, gratinée au four avec du fromage fondu. Recette de test pour le pipeline cron.',
+    7,
+    4,
+    FALSE,
+    NULL
+  );
+
+INSERT INTO
+  Recipe_ingredients (recipe_id, ingredient_id, quantity, unit_id)
+VALUES
+  (9, 1, 400, 4), -- Oignon 400g
+  (9, 2, 3, 8), -- Ail 3 gousses
+  (9, 31, 800, 1), -- Bouillon de légumes 800ml
+  (9, 55, 150, 1), -- Vin rouge 150ml
+  (9, 44, 1, 10), -- Cumin 1 c. à café
+  (9, 26, 2, 1);
+
+-- Huile d'olive 2ml
+INSERT INTO
+  Steps (recipe_id, step_order, description)
+VALUES
+  (9, 1, 'Émincer finement les oignons.'),
+  (
+    9,
+    2,
+    'Faire fondre le beurre et caraméliser les oignons à feu doux pendant 30 minutes.'
+  ),
+  (
+    9,
+    3,
+    'Déglacer avec le vin blanc, laisser réduire 2 minutes.'
+  ),
+  (
+    9,
+    4,
+    'Ajouter le bouillon, laisser mijoter 15 minutes. Saler et poivrer.'
+  ),
+  (
+    9,
+    5,
+    'Verser dans des bols allant au four, couvrir de fromage râpé et gratiner 5 minutes.'
+  );
+
+INSERT INTO
+  Recipe_tags (recipe_id, tag_id)
+VALUES
+  (9, 3), -- Soupe
+  (9, 10);
+
+-- Congelable
+-- Signalement qui a provoqué le masquage de la recette 9
+INSERT INTO
+  Recipe_reports (
+    recipe_id,
+    user_id,
+    reason,
+    details,
+    status,
+    treated_by,
+    treated_at,
+    resolution
+  )
+VALUES
+  (
+    9,
+    5,
+    'Contenu inapproprié',
+    'Recette copiée depuis un autre site sans crédit.',
+    'hidden',
+    2,
+    CURRENT_TIMESTAMP,
+    'hidden'
+  );
+
+-- Avis de test sur recette 9 (pour simuler du contenu lié)
+INSERT INTO
+  Reviews (
+    recipe_id,
+    user_id,
+    quality_rating,
+    perceived_difficulty,
+    comment_text
+  )
+VALUES
+  (
+    9,
+    3,
+    4,
+    2,
+    'Très bonne recette, oignons bien caramélisés !'
+  ),
+  (
+    9,
+    4,
+    3,
+    2,
+    'Correcte mais un peu longue à préparer.'
+  );
+
+-- Liste de courses de Thomas (user 4) contenant la recette 9
+-- → permettra de tester la détection de stale ref quand la recette sera archivée
+INSERT INTO
+  Shopping_lists (name, user_id)
+VALUES
+  ('[TEST CRON] Liste avec recette masquée', 4);
+
+INSERT INTO
+  Shopping_lists_recipes (list_id, recipe_id, servings)
+VALUES
+  (4, 9, 4);
+
+-- Recette 9 dans la liste 4
+-- RECETTE 10 : Tarte tatin (User 7 - HIDDEN depuis 15 jours → doit être archivée)
+INSERT INTO
+  Recipes (
+    title,
+    preparation_time,
+    cooking_time,
+    default_servings,
+    declared_difficulty,
+    description,
+    user_id,
+    status_id,
+    is_official,
+    photo_url
+  )
+VALUES
+  (
+    '[TEST CRON] Tarte tatin aux pommes',
+    15,
+    35,
+    6,
+    1,
+    'La tarte tatin classique aux pommes caramélisées. Recette de test pour l''archivage automatique cron.',
+    7,
+    4,
+    FALSE,
+    NULL
+  );
+
+INSERT INTO
+  Recipe_ingredients (recipe_id, ingredient_id, quantity, unit_id)
+VALUES
+  (10, 23, 150, 4), -- Sucre 150g
+  (10, 22, 200, 4), -- Farine 200g
+  (10, 44, 1, 10);
+
+-- Cumin 1 c. à café (juste pour avoir 3 ingrédients)
+INSERT INTO
+  Steps (recipe_id, step_order, description)
+VALUES
+  (
+    10,
+    1,
+    'Faire un caramel avec le beurre et le sucre dans un moule.'
+  ),
+  (
+    10,
+    2,
+    'Disposer les pommes pelées et coupées sur le caramel.'
+  ),
+  (
+    10,
+    3,
+    'Couvrir de pâte brisée, enfourner à 180°C pendant 30 minutes.'
+  ),
+  (
+    10,
+    4,
+    'Retourner la tarte encore chaude sur le plat de service.'
+  );
+
+INSERT INTO
+  Recipe_tags (recipe_id, tag_id)
+VALUES
+  (10, 2), -- Dessert
+  (10, 10);
+
+-- Congelable
+INSERT INTO
+  Recipe_reports (
+    recipe_id,
+    user_id,
+    reason,
+    details,
+    status,
+    treated_by,
+    treated_at,
+    resolution
+  )
+VALUES
+  (
+    10,
+    6,
+    'Recette incorrecte',
+    'Les proportions sont erronées, la recette ne fonctionne pas.',
+    'hidden',
+    2,
+    CURRENT_TIMESTAMP,
+    'hidden'
+  );
+
+-- Appliquer les dates passées sur marked_for_deletion_at des recettes de test
+UPDATE Recipes
+SET
+  marked_for_deletion_at = CURRENT_TIMESTAMP - INTERVAL '7 days 12 hours'
+WHERE
+  recipe_id = 9;
+
+UPDATE Recipes
+SET
+  marked_for_deletion_at = CURRENT_TIMESTAMP - INTERVAL '15 days'
+WHERE
+  recipe_id = 10;
+
+-- TOKEN DE TEST : révoqué depuis 8 jours → doit être supprimé par cleanupTokens
+INSERT INTO
+  refresh_tokens (user_id, token_hash, expires_at, revoked_at)
+VALUES
+  (
+    1,
+    'crontesttoken_revoked_8days_ago_fakehash_sha256xxx',
+    CURRENT_TIMESTAMP - INTERVAL '1 day',
+    CURRENT_TIMESTAMP - INTERVAL '8 days'
+  );
 
 -- ============================================================================
 -- FIN DU FICHIER

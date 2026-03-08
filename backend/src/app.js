@@ -7,8 +7,15 @@ import requestLogger from './middleware/requestLogger.js';
 import errorHandler from './middleware/errorHandler.js';
 import cookieParser from 'cookie-parser';
 import { NotFoundError } from './utils/errors.js';
-const app = express();
+import { startCleanupTokensJob } from './jobs/cleanupTokens.js';
+import { startRecipesPipelineJob } from './jobs/recipePipeline.js';
+import { startUsersCleanupJob } from './jobs/userCleanup.js';
+
 const PORT = env.PORT;
+
+const app = express();
+
+app.set('trust proxy', 1);
 
 app.use(
   cors({
@@ -59,4 +66,7 @@ app.use(errorHandler);
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Cookly-api listening on port ${PORT}`);
+  startCleanupTokensJob();
+  startRecipesPipelineJob();
+  startUsersCleanupJob();
 });

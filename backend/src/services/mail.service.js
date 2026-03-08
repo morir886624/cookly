@@ -86,4 +86,24 @@ const sendEmailChangeVerification = async (to, token) => {
   });
 };
 
-export { sendResetPasswordEmail, sendValidationCreateUserEmail, sendEmailChangeVerification };
+const sendRecipeDeletionWarning = async (to, pseudonyme, recipeName, recipeId) => {
+  const recipeUrl = `${env.FRONTEND_URL}/recipes/${recipeId}`;
+  const html = renderTemplate('recipe-deletion-warning', {
+    PSEUDONYME: pseudonyme,
+    RECIPE_TITLE: recipeName,
+    RECIPE_URL: recipeUrl,
+  });
+  await transporter.sendMail({
+    from: `Cookly <${env.MAIL_FROM}>`,
+    to,
+    subject: `Votre recette "${recipeName}" sera supprimée dans 7 jours`,
+    html,
+  });
+};
+
+export {
+  sendResetPasswordEmail,
+  sendValidationCreateUserEmail,
+  sendEmailChangeVerification,
+  sendRecipeDeletionWarning,
+};

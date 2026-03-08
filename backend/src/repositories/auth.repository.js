@@ -1,4 +1,5 @@
 import { prisma } from '../config/database.js';
+import { DateTime } from 'luxon';
 const findByEmail = async (email) =>
   prisma.users.findUnique({
     where: { email },
@@ -77,6 +78,17 @@ const revokeAllUserTokens = async (userId) => {
   });
 };
 
+const deleteObsoleteTokens = async () => {
+  return prisma.refresh_tokens.deleteMany({
+    where: {
+      OR: [
+        { revoked_at: { lte: DateTime.now().minus({ days: 7 }).toJSDate() } },
+        { expires_at: { lt: new Date() } },
+      ],
+    },
+  });
+};
+
 export {
   findByEmail,
   findByIdWithPassword,
@@ -88,4 +100,5 @@ export {
   findRefreshToken,
   revokeAllUserTokens,
   revokeRefreshToken,
+  deleteObsoleteTokens,
 };

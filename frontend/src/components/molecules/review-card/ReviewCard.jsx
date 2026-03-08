@@ -25,7 +25,10 @@ import styles from './ReviewCard.module.css';
  * @param {number} props.rating - Quality rating (1-5)
  * @param {number} props.difficulty - Perceived difficulty (1-3)
  * @param {string} props.comment - Review comment
- *
+ * @param {boolean} props.isHidden
+ * @param {boolean} props.isDeleted
+ * @param {boolean} props.isEdited
+ * @param {boolean} props.updatedAt
  * @returns {JSX.Element}
  */
 const ReviewCard = ({

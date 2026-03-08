@@ -1,6 +1,5 @@
 import Button from '@/components/atoms/button/Button';
 import styles from './PageHeader.module.css';
-import { Children } from 'react';
 
 /**
  * Reusable page header component displayed at top of major pages
@@ -14,7 +13,7 @@ import { Children } from 'react';
  * @param {string} props.title - Page title (e.g., "Mes recettes")
  * @param {string} props.subtitle - Contextual subtitle (e.g., "recettes créées")
  * @param {object} [props.actionButton] - Optional action button config with { text, onClick, variant }
- *
+ * @param {object} props.children
  * @returns {JSX.Element} Page header with title, subtitle, optional button
  *
  * @example
