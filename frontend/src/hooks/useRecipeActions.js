@@ -1,4 +1,6 @@
 import { useNavigate } from 'react-router-dom';
+import { deleteRecipe } from '@/services/api';
+import { useMyRecipesStore } from '@/stores/recipeStore';
 
 /**                                                                                               
    * Custom hook for handling recipe actions per context
@@ -14,11 +16,11 @@ import { useNavigate } from 'react-router-dom';
    */
 const useRecipeActions = (context, { onBadgeAction } = {}) => {
   const navigate = useNavigate();
+  const removeRecipe = useMyRecipesStore((state) => state.removeRecipe);
   // TODO: implement when store is ready
-  // const deleteRecipe = useRecipeStore((state) => state.deleteRecipe);
   // const hideRecipe = useRecipeStore((state) => state.hideRecipe);
 
-  const handleRecipeAction = (actionLabel, recipeId) => {
+  const handleRecipeAction = async (actionLabel, recipeId) => {
     if (context === 'myRecipes') {
       switch (actionLabel) {
         case 'Continuer':
@@ -31,9 +33,8 @@ const useRecipeActions = (context, { onBadgeAction } = {}) => {
           navigate(`/recipes/${recipeId}`);
           break;
         case 'Supprimer':
-          // TODO: Add delete recipe call to store when is ready
-          // deleteRecipe(recipeId);
-          console.warn('Delete recipe (funciton to wire up):', recipeId);
+          await deleteRecipe(recipeId);
+          removeRecipe(recipeId);
           break;
         default:
           break;

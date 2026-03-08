@@ -126,3 +126,21 @@ export const validateRecipeRefs = async (refs) => {
     return null;
   }
 };
+/**
+ * Soft delete a recipe by ID (sets deleted_at, row stays in DB)
+ * @param {number} recipeId - ID of the recipe to archive
+ * @returns {Promise<void>}
+ * @throws {Error} 401 | 403 | 404
+ */
+export const deleteRecipe = async (recipeId) => {
+  try {
+    await fetchWithAuth(`${API_URL}/recipes/${recipeId}`, {
+      method: 'DELETE',
+    });
+    toast.success('Recette supprimée.');
+  } catch (err) {
+    toast.error(err.message || 'Erreur lors de la suppression de la recette');
+    if (import.meta.env.DEV) console.error('deleteRecipe:', err);
+    throw err;
+  }
+};

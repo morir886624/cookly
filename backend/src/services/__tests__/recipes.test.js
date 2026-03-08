@@ -2,26 +2,24 @@ import { softDeleteRecipeService, validateRecipeRefs } from '../recipes.service.
 import {
   findRecipeById,
   findRecipesByIds,
-  softDeleteRecipeById,
+  archiveRecipe,
 } from '../../repositories/recipes.repository.js';
 import { NotFoundError } from '../../utils/errors.js';
 
 jest.mock('../../repositories/recipes.repository.js');
 
-describe('recipes.service - sofDeleteRecipe', () => {
+describe('recipes.service - softDeleteRecipe', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  it('calls sofDeleteRecipeById whne recipe exists', async () => {
-    findRecipeById.mockResolvedValue({
-      recipe_id: 1,
-      title: 'Pâte bolognaise',
-      deleted_at: null,
-    });
-    await softDeleteRecipeService(1);
+  it('calls archiveRecipe when recipe exists and user is owner', async () => {
+    findRecipeById.mockResolvedValue({ recipe_id: 1, user_id: 5 });
+    archiveRecipe.mockResolvedValue({});
 
-    expect(softDeleteRecipeById).toHaveBeenCalledWith(1);
+    await softDeleteRecipeService(1, { userId: 5, role: 'user' });
+
+    expect(archiveRecipe).toHaveBeenCalledWith(1);
   });
 
   it('throws NotFoundError when recipe does not exist', async () => {

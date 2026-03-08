@@ -11,6 +11,7 @@ import {
   submitRecipe,
   uploadRecipePhotoService,
   validateRecipeRefs,
+  softDeleteRecipeService,
 } from '../services/recipes.service.js';
 import { ForbiddenError, ValidationError } from '../utils/errors.js';
 
@@ -103,20 +104,6 @@ const getRecipeById = async (req, res) => {
   res.status(200).json({ ...recipe, moderationReasons });
 };
 
-/**
- * GET /api/recipes/:id/reviews
- * Get all reviews for a recipe with aggregates
- *
- * Response:
- * 200: {
- *   reviews: [...],
- *   total: number,
- *   averageQuality: number,
- *   averageDifficulty: number
- * }
- * 404: Recipe not found
- * 500: Server error
- */
 const getReviewsByRecipeId = async (req, res) => {
   const recipeId = Number(req.params.id);
 
@@ -129,21 +116,6 @@ const getReviewsByRecipeId = async (req, res) => {
   res.status(200).json(result);
 };
 
-/**
- * POST /api/recipes/:id/report
- * Report a recipe
- *
- * Request:
- * - params: id (recipe ID)
- * - body: { reason, details, authorId }
- * - auth: Bearer token (extracts userId)
- *
- * Response:
- * 201: { reportId, message }
- * 400: Validation error
- * 401: Unauthorized
- * 404: Recipe not found
- */
 const postRecipeReport = async (req, res) => {
   const recipeId = Number(req.params.id);
   const { reason, details, authorId } = req.body;
@@ -165,20 +137,6 @@ const postRecipeReport = async (req, res) => {
   res.status(201).json(result);
 };
 
-/**
- * PATCH /api/recipes/:id/status
- * Update recipe status (admin/moderator only)
- *
- * Request:
- * - params: id (recipe ID)
- * - body: { status }
- *
- * Response:
- * 200: { message, recipe }
- * 400: Validation error
- * 403: Forbidden
- * 404: Recipe not found
- */
 const updateRecipeStatusHandler = async (req, res) => {
   const recipeId = Number(req.params.id); //
 
@@ -243,22 +201,6 @@ const uploadPhotoHandler = async (req, res) => {
   return res.status(200).json(result);
 };
 
-/**
- * POST /api/recipes/:id/reviews
- * Submit a review for a recipe
- *
- * Request:
- * - params: id (recipe ID)
- * - body: { qualityRating?, perceivedDifficulty?, comment? }
- * - auth: Bearer token (extracts userId)
- *
- * Response:
- * 201: { reviewId, message }
- * 400: Validation error
- * 401: Unauthorized
- * 404: Recipe not found
- * 409: Duplicate review
- */
 const postReview = async (req, res) => {
   const recipeId = Number(req.params.id);
   const userId = req.user.userId;
@@ -324,6 +266,13 @@ const validateRefsHandler = async (req, res) => {
   res.status(200).json(result);
 };
 
+const softDeleteRecipeController = async (req, res) => {
+  const recipeId = Number(req.params.id);
+  const requestingUser = req.user;
+  await softDeleteRecipeService(recipeId, requestingUser);
+  return res.sendStatus(204);
+};
+
 export {
   getPublishedRecipes,
   getAllRecipes,
@@ -336,4 +285,5 @@ export {
   postRecipe,
   uploadPhotoHandler,
   validateRefsHandler,
+  softDeleteRecipeController,
 };

@@ -8,9 +8,9 @@ import {
   updateBadge,
   findRecipesByAuthor,
   createRecipe,
-  softDeleteRecipeById,
   findRecipesByIds,
   setRecipeMarkedForDeletion,
+  archiveRecipe,
 } from '../repositories/recipes.repository.js';
 import { findUserReviewForRecipe, createReview } from '../repositories/reviews.repository.js';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../utils/errors.js';
@@ -29,11 +29,6 @@ import cloudinary from '../config/cloudinary.js';
  *
  */
 const fetchPublishedRecipes = async () => {
-  // TODO: ajouter deleted_at: null à findRecipesByStatus et findRecipeById
-  // Les recettes archivées (deleted_at set par le cron) restent visibles dans
-  // l'admin et accessibles par URL directe. Elles devraient être exclues de toutes
-  // les requêtes publiques et admin sauf un éventuel panneau "archives".
-
   const recipes = await findPublishedRecipes();
   if (!recipes) {
     throw new NotFoundError('Aucune recette trouvée');
@@ -97,11 +92,6 @@ const fetchRecipesByStatus = async (statuses) => {
 };
 
 const fetchRecipeById = async (recipeId) => {
-  // TODO: ajouter deleted_at: null à findRecipesByStatus et findRecipeById
-  // Les recettes archivées (deleted_at set par le cron) restent visibles dans
-  // l'admin et accessibles par URL directe. Elles devraient être exclues de toutes
-  // les requêtes publiques et admin sauf un éventuel panneau "archives".
-
   const recipe = await findRecipeById(recipeId);
   if (!recipe) {
     throw new NotFoundError("Cette recette n'existe pas");
@@ -526,10 +516,14 @@ const fetchMyRecipes = async (user, statusQuery) => {
   });
 };
 
-const softDeleteRecipeService = async (recipeId) => {
+const softDeleteRecipeService = async (recipeId, requestingUser) => {
   const recipe = await findRecipeById(recipeId);
   if (!recipe) throw new NotFoundError('Recette introuvable');
-  await softDeleteRecipeById(recipeId);
+  const isOwner = recipe.user_id === requestingUser.userId;
+  const isAdmin = requestingUser.role === 'admin';
+  if (!isOwner && !isAdmin) throw new ForbiddenError('Accès refusé');
+
+  await archiveRecipe(recipeId);
 };
 
 // Used to check shoppin-lists integrity

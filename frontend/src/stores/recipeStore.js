@@ -180,11 +180,13 @@ export const useMyRecipesStore = create(
       }
     },
 
-    /**
-     * Clear all recipes from the store
-     */
     clearMyRecipes: () => {
       set({ myRecipes: [], loading: false, error: null });
     },
+
+    removeRecipe: (recipeId) =>
+      set((state) => ({
+        myRecipes: state.myRecipes.filter((r) => r.id !== recipeId),
+      })),
   }))
 );

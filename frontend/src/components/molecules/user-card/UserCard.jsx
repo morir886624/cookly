@@ -32,8 +32,6 @@ const UserCard = ({ user, actions, onAction }) => {
     anonymized,
   } = user;
 
-  console.log(user);
-
   // Format ban end date
   const formatBanDate = (dateStr) => {
     if (!dateStr) return '';

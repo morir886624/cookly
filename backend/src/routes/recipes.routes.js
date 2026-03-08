@@ -13,6 +13,7 @@ import {
   postRecipe,
   uploadPhotoHandler,
   validateRefsHandler,
+  softDeleteRecipeController,
 } from '../controllers/recipes.controller.js';
 import { authenticate, optionalAuthenticate, requireAdmin } from '../middleware/authenticate.js';
 import { uploadRecipePhoto } from '../middleware/multer.js';
@@ -29,6 +30,7 @@ router.post(
 );
 router.post('/validate-refs', authenticate, asyncHandler(validateRefsHandler));
 router.get('/:id', optionalAuthenticate, asyncHandler(getRecipeById));
+router.delete('/:id', authenticate, asyncHandler(softDeleteRecipeController));
 router.get('/:id/reviews', asyncHandler(getReviewsByRecipeId));
 router.post('/:id/report', authenticate, asyncHandler(postRecipeReport));
 router.post('/:id/reviews', authenticate, validate(postReviewSchema), asyncHandler(postReview));

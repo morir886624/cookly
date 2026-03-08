@@ -5,6 +5,7 @@ import { DateTime } from 'luxon';
 const findPublishedRecipes = async () => {
   return prisma.recipes.findMany({
     where: {
+      deleted_at: null,
       status: {
         label: 'published',
       },
@@ -54,7 +55,7 @@ const findRecipesByStatus = async (statuses) => {
 // Used to display reicpe details
 const findRecipeById = async (recipeId) => {
   return prisma.recipes.findUnique({
-    where: { recipe_id: Number(recipeId) },
+    where: { recipe_id: recipeId, deleted_at: null },
     include: {
       recipe_ingredients: {
         include: {
@@ -266,6 +267,7 @@ const updateBadge = async (recipeId, data) => {
 const findRecipesByAuthor = async (userId, statuses) => {
   const whereClause = {
     user_id: userId,
+    deleted_at: null,
     ...(statuses ? { status: { label: { in: statuses } } } : {}),
   };
 
@@ -276,12 +278,12 @@ const findRecipesByAuthor = async (userId, statuses) => {
   });
 };
 
-const softDeleteRecipeById = async (recipeId) => {
-  return prisma.recipes.update({
-    where: { recipe_id: recipeId },
-    data: { deleted_at: new Date() },
-  });
-};
+// const softDeleteRecipeById = async (recipeId) => {
+//   return prisma.recipes.update({
+//     where: { recipe_id: recipeId },
+//     data: { deleted_at: new Date() },
+//   });
+// };
 
 const setRecipeMarkedForDeletion = async (recipeId) => {
   return prisma.recipes.update({
@@ -338,7 +340,6 @@ export {
   updateBadge,
   findRecipesByAuthor,
   createRecipe,
-  softDeleteRecipeById,
   setRecipeMarkedForDeletion,
   clearRecipeMarkedForDeletion,
   findRecipesForDeletionReminder,

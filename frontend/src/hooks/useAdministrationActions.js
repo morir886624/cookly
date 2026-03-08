@@ -7,7 +7,6 @@ import { toast } from 'react-toastify';
  * @param {Function} onStatusUpdate
  * @param {Function} onRefuse
  * @param {Function} onGroupRemove
- * @param {Function} hiddenRecipeReports
  * @param {Function} onHiddenRecipeRemove
  * @returns {object} {handleAdminActions}
  */

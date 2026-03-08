@@ -8,6 +8,8 @@ import { useNavigate } from 'react-router-dom';
 import ActionsPopover from '../actions-popover/ActionsPopover';
 import { getRecipePlaceholder } from '@/utils/recipePlaceholders';
 import { cloudinarySrcset, cloudinaryUrl } from '@/utils/cloudinaryUrl';
+import { useRef } from 'react';
+import ConfirmModal from '../confirm-modal/ConfirmModal';
 //TODO: Check logic for choosibng declared vs perceived difficulty
 
 /**
@@ -37,9 +39,22 @@ const RecipeCard = ({
   isAdmin = false,
   status,
 }) => {
+  const deleteModalRef = useRef(null);
   const navigate = useNavigate();
   const handleClick = () => {
     navigate(`/recipes/${recipe.id}`);
+  };
+
+  const handleAction = (actionLabel, recipeId) => {
+    if (actionLabel === 'Supprimer') {
+      deleteModalRef.current?.showModal();
+      return;
+    }
+    onAction?.(actionLabel, recipeId);
+  };
+
+  const handleConfirmDelete = () => {
+    onAction?.('Supprimer', recipe.id);
   };
   const photoSrc = recipe?.photoUrl || getRecipePlaceholder(recipe?.tagIds || []);
 
@@ -109,7 +124,7 @@ const RecipeCard = ({
           <ActionsPopover
             actions={actions}
             entityId={recipe.id}
-            onAction={onAction}
+            onAction={handleAction}
             closeSignal={closeSignal}
           />
         ) : (
@@ -117,6 +132,17 @@ const RecipeCard = ({
             <ChevronRight />
           </button>
         )}
+
+        <ConfirmModal
+          ref={deleteModalRef}
+          title="Supprimer la recette"
+          message={`Voulez-vous vraiment supprimer "${recipe?.title}" ? Cette action est irréversible.`}
+          confirmText="Supprimer"
+          cancelText="Annuler"
+          variant="danger"
+          onConfirm={handleConfirmDelete}
+          onCancel={() => deleteModalRef.current?.close()}
+        />
       </div>
     </div>
   );
