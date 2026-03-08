@@ -50,15 +50,8 @@ function App() {
           {/* Legals */}
           <Route path="/mentions-legales" element={<MentionsLegales />} />
           <Route path="/rgpd" element={<Rgpd />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           {/* Protected routes */}
-          <Route
-            path="/reset-password"
-            element={
-              <ProtectedRoute>
-                <ResetPassword />
-              </ProtectedRoute>
-            }
-          />
           <Route
             path="/profile"
             element={

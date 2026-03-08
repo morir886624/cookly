@@ -91,3 +91,45 @@ export const verifyEmailToken = async (token) => {
     throw err;
   }
 };
+
+export const requestPasswordReset = async (email) => {
+  try {
+    const response = await fetch(`${API_URL}/auth/forgot-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ email }),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error?.message || 'Une erreur est survenue');
+    }
+  } catch (error) {
+    if (import.meta.env.DEV) console.error('forgot-password error:', error);
+    toast.error(error.message || 'Une erreur est survenue');
+    throw error;
+  }
+};
+
+export const resetPassword = async (token, newPassword) => {
+  try {
+    const response = await fetch(`${API_URL}/auth/reset-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ token, newPassword }),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error?.message || 'Une erreur est survenue');
+    }
+
+    toast.success('Mot de passe réinitialisé ! Vous pouvez vous connecter.');
+  } catch (err) {
+    if (import.meta.env.DEV) console.error('reset-password error:', err);
+    toast.error(err.message || 'Ce lien est invalide ou a expiré.', { autoClose: 8000 });
+    throw err;
+  }
+};

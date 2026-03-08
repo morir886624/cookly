@@ -10,7 +10,7 @@ const findReports = async ({ type, status, reporterId, treatedBy }) => {
 
   if (!type || type === 'recipe') {
     const results = await prisma.recipe_reports.findMany({
-      where,
+      where: { ...where, recipes: { deleted_at: null } },
       include: {
         users: { select: { user_id: true, pseudonyme: true } },
         recipes: {

@@ -3,6 +3,9 @@ import styles from './ForgotPassword.module.css';
 import Button from '@/components/atoms/button/Button';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
+import useFormControl from '@/hooks/useFormControl';
+import { emailCheck, required } from '@/utils/validators';
+import { requestPasswordReset } from '@/services/api';
 
 /**
  * Forgot password page.
@@ -12,31 +15,58 @@ import { useState } from 'react';
  */
 const ForgotPassword = () => {
   const navigate = useNavigate();
+  const [submitted, setSubmitted] = useState(false);
 
-  // Controlles inputs
-  const [email, setEmail] = useState('');
+  const { values, errors, touched, handleChange, handleBlur, handleSubmit } = useFormControl(
+    { email: '' },
+    { email: [required('Email requis'), emailCheck()] }
+  );
+
+  const onSubmit = async ({ email }) => {
+    try {
+      await requestPasswordReset(email);
+      setSubmitted(true);
+    } catch {
+      // toast géré dans le service
+    }
+  };
+  if (submitted) {
+    return (
+      <div className={styles.forgotPassword}>
+        <h1>Email envoyé</h1>
+        <p>
+          Si cette adresse est associée à un compte, vous recevrez un email dans quelques instants.
+          Vérifiez vos spams si nécessaire.
+        </p>
+        <Button variant="ghost" onClick={() => navigate('/login')}>
+          ➔ Retour à la connexion
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.forgotPassword}>
       <h1>Mot de passe oublié ?</h1>
-      <form className={styles.loginForm}>
+      <form className={styles.loginForm} onSubmit={handleSubmit(onSubmit)}>
         <p>Entrer votre adresse e-mail pour recevoir un lien de réinitialisation.</p>
         <FormGroup
           id="email"
           label="Adresse e-mail"
+          name="email"
           type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          value={values.email}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          error={touched.email && errors.email}
           required={true}
           placeholder="exemple@mail.com"
         />
-        <Button
-          variant="primary"
-          onClick={() => console.warn('Etablir la route de reset avec email')}
-        >
+        <Button variant="primary" type="submit">
           Envoyer le lien
         </Button>
         <Button
+          type="button"
           variant="ghost"
           onClick={() => {
             navigate('/login');

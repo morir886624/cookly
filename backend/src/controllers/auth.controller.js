@@ -5,6 +5,8 @@ import {
   refreshTokenService,
   registerService,
   verifyEmailService,
+  forgotPasswordService,
+  resetPasswordService,
 } from '../services/auth.service.js';
 import { ValidationError } from '../utils/errors.js';
 import setAuthCookies from '../utils/setAuhCookies.js';
@@ -94,4 +96,28 @@ const logout = async (req, res) => {
   res.clearCookie('access_token').clearCookie('refresh_token').json({ success: true });
 };
 
-export { login, getMe, register, refresh, verifyEmail, logout };
+const forgotPasswordHandler = async (req, res) => {
+  const { email } = req.body;
+  await forgotPasswordService(email);
+  res.status(200).json({
+    message:
+      'Si cette adresse est associée à un compte, vous recevrez un email dans quelques instants.',
+  });
+};
+
+const resetPasswordHandler = async (req, res) => {
+  const { token, newPassword } = req.body;
+  await resetPasswordService(token, newPassword);
+  res.status(200).json({ message: 'Mot de passe réinitialisé avec succès' });
+};
+
+export {
+  login,
+  getMe,
+  register,
+  refresh,
+  verifyEmail,
+  logout,
+  forgotPasswordHandler,
+  resetPasswordHandler,
+};

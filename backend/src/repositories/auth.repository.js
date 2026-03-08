@@ -89,6 +89,27 @@ const deleteObsoleteTokens = async () => {
   });
 };
 
+const storeForgottenPasswordResetToken = async (userId, token, expiresAt) => {
+  return prisma.users.update({
+    where: { user_id: userId },
+    data: {
+      password_reset_token: token,
+      password_reset_expires: expiresAt,
+    },
+  });
+};
+
+const resetUserForgottenPassword = async (userId, passwordHash) => {
+  return prisma.users.update({
+    where: { user_id: userId },
+    data: {
+      password_hash: passwordHash,
+      password_reset_token: null,
+      password_reset_expires: null,
+    },
+  });
+};
+
 export {
   findByEmail,
   findByIdWithPassword,
@@ -101,4 +122,6 @@ export {
   revokeAllUserTokens,
   revokeRefreshToken,
   deleteObsoleteTokens,
+  storeForgottenPasswordResetToken,
+  resetUserForgottenPassword,
 };

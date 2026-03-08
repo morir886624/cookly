@@ -245,6 +245,8 @@ model users {
   email_verified          Boolean?               @default(false)
   email_verify_token      String?                @db.VarChar(255)
   email_verify_expires    DateTime?              @db.Timestamp(6)
+  password_reset_token    String?                @db.VarChar(255)
+  password_reset_expires  DateTime?              @db.Timestamp(6)
   pending_email           String?                @db.VarChar(50)
   active_shopping_lists   active_shopping_lists?
   comment_reports         comment_reports[]      @relation("comment_report_reporter")

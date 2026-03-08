@@ -34,6 +34,7 @@ const findRecipesByStatus = async (statuses) => {
           in: statuses,
         },
       },
+      deleted_at: null,
     },
     include: {
       status: true,

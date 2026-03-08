@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { resolveReport, updateRecipeStatus } from '../services/api';
+import { deleteRecipe, resolveReport, updateRecipeStatus } from '../services/api';
 import { toast } from 'react-toastify';
 /**
  * Hook for Administration management
@@ -54,7 +54,8 @@ const useAdministrationActions = (
           toast.success('Recette rétablie');
           break;
         case 'Supprimer':
-          if (import.meta.env.DEV) console.warn('Supprimer ' + group.targetId);
+          await deleteRecipe(group.targetId);
+          if (onHiddenRecipeRemove) onHiddenRecipeRemove(group.targetId);
           break;
         default:
           console.warn(`Action ${actionLabel} not implemented`);

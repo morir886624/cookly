@@ -1,8 +1,10 @@
 import FormGroup from '@/components/molecules/form-group/FormGroup';
 import styles from './ResetPassword.module.css';
 import Button from '@/components/atoms/button/Button';
-import { useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import useFormControl from '@/hooks/useFormControl';
+import { passwordStrength, required } from '@/utils/validators';
+import { resetPassword } from '@/services/api';
 
 /**
  * Reset password page.
@@ -11,38 +13,72 @@ import { useState } from 'react';
  * @returns {JSX.element}
  */
 const ResetPassword = () => {
-  const [newPassword, setnewPassword] = useState('');
-  const [newPasswordConfirmation, setnewPasswordConfirmation] = useState('');
-
   const navigate = useNavigate();
+  const [searchParam] = useSearchParams();
+  const token = searchParam.get('token');
+
+  const { values, errors, touched, handleChange, handleBlur, handleSubmit, setFieldError } =
+    useFormControl(
+      { newPassword: '', confirmPassword: '' },
+      {
+        newPassword: [required('Mot de passe requis'), passwordStrength()],
+        confirmPassword: [required('Confirmation requise')],
+      }
+    );
+
+  const onSubmit = async ({ newPassword, confirmPassword }) => {
+    if (newPassword !== confirmPassword) {
+      setFieldError('confirmPassword', 'Les mots de passe ne correspondent pas');
+      return;
+    }
+    try {
+      await resetPassword(token, newPassword);
+      navigate('/login');
+    } catch {
+      navigate('/forgot-password');
+    }
+  };
+
+  if (!token) {
+    return (
+      <div className={styles.resetPassword}>
+        <h1>Lien invalide</h1>
+        <p>Ce lien de réinitialisation est invalide ou a expiré.</p>
+        <Button variant="ghost" onClick={() => navigate('/forgot-password')}>
+          ➔ Refaire une demande
+        </Button>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.resetPassword}>
       <h1>Nouveau mot de passe</h1>
-      <form className={styles.resetForm}>
+      <form className={styles.resetForm} onSubmit={handleSubmit(onSubmit)}>
         <FormGroup
           id="newPassword"
+          name="newPassword"
           label="Nouveau mot de passe"
           type="password"
-          value={newPassword}
-          onChange={(e) => setnewPassword(e.target.value)}
+          value={values.newPassword}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          error={touched.newPassword && errors.newPassword}
           required={true}
+          helper="Minimum 12 caractères, une majuscule et un chiffre"
         />
         <FormGroup
-          id="newPasswordConfirmation"
-          label="Confirmer le nouveau mot de passe"
+          id="confirmPassword"
+          name="confirmPassword"
+          label="Confirmer le mot de passe"
           type="password"
-          value={newPasswordConfirmation}
-          onChange={(e) => setnewPasswordConfirmation(e.target.value)}
+          value={values.confirmPassword}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          error={touched.confirmPassword && errors.confirmPassword}
           required={true}
-          helper="Votre nouveau mot de passe doit contenir au moins 12 caractères"
         />
-        <Button
-          variant="primary"
-          onClick={() => {
-            console.warn('Etablir la confirmation de réinitialisation');
-            navigate('/');
-          }}
-        >
+        <Button variant="primary" type="submit">
           Réinitialiser
         </Button>
       </form>

@@ -1,3 +1,4 @@
+import { DateTime } from 'luxon';
 import {
   findByEmail,
   findByIdWithPassword,
@@ -9,6 +10,8 @@ import {
   findRefreshToken,
   revokeRefreshToken,
   revokeAllUserTokens,
+  storeForgottenPasswordResetToken,
+  resetUserForgottenPassword,
 } from '../repositories/auth.repository.js';
 import { AppError, ConflictError, UnauthorizedError, ValidationError } from '../utils/errors.js';
 import bcrypt from 'bcrypt';
@@ -19,7 +22,7 @@ import {
   generateEmailVerificationToken,
   verifyEmailToken,
 } from '../utils/jwt.js';
-import { sendValidationCreateUserEmail } from './mail.service.js';
+import { sendResetPasswordEmail, sendValidationCreateUserEmail } from './mail.service.js';
 
 // Refresh token hash utility
 const hashToken = (token) => {
@@ -141,8 +144,7 @@ const registerService = async (email, password) => {
 
   // Generate email verification token
   const emailVerificationToken = generateEmailVerificationToken(newUser.user_id, newUser.email);
-  const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes from now
-
+  const expiresAt = DateTime.now().plus({ minute: 15 }).toJSDate();
   // Save token to database
   await updateEmailVerificationToken(newUser.user_id, emailVerificationToken, expiresAt);
 
@@ -240,4 +242,53 @@ const verifyEmailService = async (verificationToken) => {
   };
 };
 
-export { loginService, fetchMe, registerService, refreshTokenService, verifyEmailService };
+const forgotPasswordService = async (email) => {
+  const user = await findByEmail(email);
+  if (!user || !user.email_verified) return;
+
+  const resetToken = generateEmailVerificationToken(user.user_id, user.email);
+  const expiresAt = DateTime.now().plus({ minute: 15 }).toJSDate();
+
+  await storeForgottenPasswordResetToken(user.user_id, resetToken, expiresAt);
+
+  try {
+    await sendResetPasswordEmail(user.email, resetToken);
+  } catch (error) {
+    console.error('Échec envoi email de réinitialisation', error.message);
+  }
+};
+
+const resetPasswordService = async (token, newPassword) => {
+  let decoded;
+  try {
+    decoded = verifyEmailToken(token);
+  } catch {
+    throw new UnauthorizedError('Token invalide ou expiré, veuillez refaire une demande');
+  }
+  const user = await findByIdWithPassword(decoded.userId);
+
+  if (!user) {
+    throw new UnauthorizedError('Token invalide');
+  }
+
+  if (!user.password_reset_token || user.password_reset_token !== token) {
+    throw new UnauthorizedError('Token invalide ou déjà utilisé');
+  }
+
+  if (user.password_reset_expires && new Date() > user.password_reset_expires) {
+    throw new UnauthorizedError('Ce lien a expiré. Veuillez refaire une demande.');
+  }
+
+  const hashedPassword = await bcrypt.hash(newPassword, 10);
+  await resetUserForgottenPassword(user.user_id, hashedPassword);
+};
+
+export {
+  loginService,
+  fetchMe,
+  registerService,
+  refreshTokenService,
+  verifyEmailService,
+  forgotPasswordService,
+  resetPasswordService,
+};
