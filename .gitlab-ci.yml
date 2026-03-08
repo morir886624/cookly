@@ -127,6 +127,8 @@ smoke-test:
       exit 1
 
   after_script:
+    - cd /tmp/cookly && docker compose logs postgres || true
+    - cd /tmp/cookly && docker compose logs backend || true
     - cd /tmp/cookly && docker compose down -v
   only:
     - main
