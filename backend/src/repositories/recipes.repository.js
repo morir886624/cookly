@@ -2,6 +2,34 @@ import { prisma } from '../config/database';
 import { ConflictError, ForbiddenError, NotFoundError } from '../utils/errors';
 import { DateTime } from 'luxon';
 
+const RECIPE_DETAILS_INCLUDE = {
+  recipe_ingredients: {
+    include: {
+      ingredients: true,
+      ingredient_units: {
+        include: {
+          units: true,
+        },
+      },
+    },
+  },
+  steps: true,
+  status: true,
+  recipe_tags: {
+    include: {
+      tags: true,
+    },
+  },
+  users: {
+    select: {
+      user_id: true,
+      pseudonyme: true,
+      anonymized: true,
+      marked_for_deletion_at: true,
+    },
+  },
+};
+
 const findPublishedRecipes = async () => {
   return prisma.recipes.findMany({
     where: {
@@ -55,35 +83,31 @@ const findRecipesByStatus = async (statuses) => {
 
 // Used to display reicpe details
 const findRecipeById = async (recipeId) => {
-  return prisma.recipes.findUnique({
-    where: { recipe_id: recipeId, deleted_at: null },
-    include: {
-      recipe_ingredients: {
-        include: {
-          ingredients: true,
-          ingredient_units: {
-            include: {
-              units: true,
-            },
-          },
-        },
-      },
-      steps: true,
-      status: true,
-      recipe_tags: {
-        include: {
-          tags: true,
-        },
-      },
-      users: {
-        select: {
-          user_id: true,
-          pseudonyme: true,
-          anonymized: true,
-          marked_for_deletion_at: true,
+  return prisma.recipes.findFirst({
+    where: {
+      recipe_id: Number(recipeId),
+      deleted_at: null,
+    },
+    include: RECIPE_DETAILS_INCLUDE,
+  });
+};
+
+const findChildVersionByParentId = async (parentRecipeId, userId) => {
+  return prisma.recipes.findFirst({
+    where: {
+      parent_recipe_id: parentRecipeId,
+      user_id: userId,
+      deleted_at: null,
+      status: {
+        label: {
+          in: ['draft', 'pending'],
         },
       },
     },
+    orderBy: {
+      updated_at: 'desc',
+    },
+    include: RECIPE_DETAILS_INCLUDE,
   });
 };
 
@@ -141,6 +165,7 @@ const createRecipe = async (data) => {
     tagIds,
     ingredients,
     steps,
+    parentRecipeId,
   } = data;
 
   const recipe = await prisma.recipes.create({
@@ -159,6 +184,13 @@ const createRecipe = async (data) => {
       status: {
         connect: { status_id: statusId },
       },
+      ...(parentRecipeId
+        ? {
+            recipes: {
+              connect: { recipe_id: parentRecipeId },
+            },
+          }
+        : {}),
       recipe_tags: {
         create: tagIds.map((tagId) => ({
           tag_id: tagId,
@@ -192,6 +224,74 @@ const createRecipe = async (data) => {
     },
   });
   return recipe;
+};
+
+const updateRecipeById = async (recipeId, data) => {
+  const {
+    title,
+    preparationTime,
+    cookingTime,
+    defaultServings,
+    description,
+    photoUrl,
+    declaredDifficulty,
+    statusId,
+    tagIds,
+    ingredients,
+    steps,
+  } = data;
+
+  return prisma.$transaction(async (tx) => {
+    await tx.recipe_tags.deleteMany({ where: { recipe_id: recipeId } });
+    await tx.recipe_ingredients.deleteMany({ where: { recipe_id: recipeId } });
+    await tx.steps.deleteMany({ where: { recipe_id: recipeId } });
+
+    return tx.recipes.update({
+      where: { recipe_id: recipeId },
+      data: {
+        title,
+        preparation_time: preparationTime,
+        cooking_time: cookingTime,
+        default_servings: defaultServings,
+        description,
+        photo_url: photoUrl ?? null,
+        declared_difficulty: declaredDifficulty,
+        status_id: statusId,
+        updated_at: new Date(),
+        recipe_tags: {
+          create: tagIds.map((tagId) => ({ tag_id: tagId })),
+        },
+        recipe_ingredients: {
+          create: ingredients.map((ingredient) => ({
+            quantity: ingredient.quantity,
+            ingredient_units: {
+              connect: {
+                ingredient_id_unit_id: {
+                  ingredient_id: ingredient.ingredientId,
+                  unit_id: ingredient.unitId,
+                },
+              },
+            },
+            ingredients: {
+              connect: {
+                ingredient_id: ingredient.ingredientId,
+              },
+            },
+          })),
+        },
+        steps: {
+          create: steps.map((step, index) => ({
+            step_order: index + 1,
+            description: step.description,
+            photo_url: step.photoUrl ?? null,
+          })),
+        },
+      },
+      include: {
+        status: true,
+      },
+    });
+  });
 };
 
 /**
@@ -279,13 +379,6 @@ const findRecipesByAuthor = async (userId, statuses) => {
   });
 };
 
-// const softDeleteRecipeById = async (recipeId) => {
-//   return prisma.recipes.update({
-//     where: { recipe_id: recipeId },
-//     data: { deleted_at: new Date() },
-//   });
-// };
-
 const setRecipeMarkedForDeletion = async (recipeId) => {
   return prisma.recipes.update({
     where: { recipe_id: recipeId },
@@ -330,9 +423,97 @@ const archiveRecipe = async (recipeId) => {
   });
 };
 
+const softDeleteRecipeById = async (recipeId) => {
+  const deletedAt = new Date();
+  return prisma.recipes.updateMany({
+    where: {
+      OR: [{ recipe_id: recipeId }, { parent_recipe_id: recipeId }],
+    },
+    data: { deleted_at: deletedAt },
+  });
+};
+
+const mergeChildVersionIntoParent = async (childRecipeId, parentRecipeId) => {
+  return prisma.$transaction(async (tx) => {
+    const childRecipe = await tx.recipes.findUnique({
+      where: { recipe_id: childRecipeId },
+      include: {
+        recipe_ingredients: true,
+        recipe_tags: true,
+        steps: true,
+      },
+    });
+
+    if (!childRecipe) {
+      throw new NotFoundError("Cette recette n'existe pas");
+    }
+
+    const publishedStatus = await tx.status.findFirst({
+      where: {
+        label: 'published',
+      },
+    });
+
+    if (!publishedStatus) {
+      throw new NotFoundError('Statut published introuvable');
+    }
+
+    await tx.recipe_tags.deleteMany({ where: { recipe_id: parentRecipeId } });
+    await tx.recipe_ingredients.deleteMany({ where: { recipe_id: parentRecipeId } });
+    await tx.steps.deleteMany({ where: { recipe_id: parentRecipeId } });
+
+    await tx.recipes.update({
+      where: { recipe_id: parentRecipeId },
+      data: {
+        title: childRecipe.title,
+        preparation_time: childRecipe.preparation_time,
+        cooking_time: childRecipe.cooking_time,
+        default_servings: childRecipe.default_servings,
+        declared_difficulty: childRecipe.declared_difficulty,
+        description: childRecipe.description,
+        photo_url: childRecipe.photo_url,
+        status_id: publishedStatus.status_id,
+        updated_at: new Date(),
+        recipe_tags: {
+          create: childRecipe.recipe_tags.map((tag) => ({ tag_id: tag.tag_id })),
+        },
+        recipe_ingredients: {
+          create: childRecipe.recipe_ingredients.map((ingredient) => ({
+            ingredient_id: ingredient.ingredient_id,
+            unit_id: ingredient.unit_id,
+            quantity: ingredient.quantity,
+          })),
+        },
+        steps: {
+          create: childRecipe.steps.map((step) => ({
+            step_order: step.step_order,
+            description: step.description,
+            photo_url: step.photo_url,
+          })),
+        },
+      },
+    });
+
+    await tx.recipe_tags.deleteMany({ where: { recipe_id: childRecipeId } });
+    await tx.recipe_ingredients.deleteMany({ where: { recipe_id: childRecipeId } });
+    await tx.steps.deleteMany({ where: { recipe_id: childRecipeId } });
+    await tx.recipe_reports.deleteMany({ where: { recipe_id: childRecipeId } });
+    await tx.user_favorites.deleteMany({ where: { recipe_id: childRecipeId } });
+    await tx.shopping_lists_recipes.deleteMany({ where: { recipe_id: childRecipeId } });
+    await tx.reviews.deleteMany({ where: { recipe_id: childRecipeId } });
+    await tx.recipes.delete({ where: { recipe_id: childRecipeId } });
+
+    return tx.recipes.findUnique({
+      where: { recipe_id: parentRecipeId },
+      include: RECIPE_DETAILS_INCLUDE,
+    });
+  });
+};
+
 export {
   findPublishedRecipes,
   findRecipeById,
+  findChildVersionByParentId,
   findRecipesByIds,
   findRecipesByStatus,
   findReviewsByRecipeId,
@@ -346,4 +527,7 @@ export {
   findRecipesForDeletionReminder,
   findRecipeForArchive,
   archiveRecipe,
+  updateRecipeById,
+  softDeleteRecipeById,
+  mergeChildVersionIntoParent,
 };

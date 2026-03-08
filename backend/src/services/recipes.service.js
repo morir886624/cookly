@@ -8,6 +8,9 @@ import {
   updateBadge,
   findRecipesByAuthor,
   createRecipe,
+  updateRecipeById,
+  findChildVersionByParentId,
+  mergeChildVersionIntoParent,
   findRecipesByIds,
   setRecipeMarkedForDeletion,
   archiveRecipe,
@@ -19,6 +22,52 @@ import { createNotificationService } from '../services/notifications.service.js'
 import { createNotification } from '../repositories/notifications.repository.js';
 import { updateReportStatus } from '../repositories/reports.repository.js';
 import cloudinary from '../config/cloudinary.js';
+
+const mapRecipeForDetails = (recipe) => {
+  const difficulty =
+    recipe.review_count >= 30 ? recipe.average_difficulty : recipe.declared_difficulty;
+
+  return {
+    id: recipe.recipe_id,
+    title: recipe.title,
+    description: recipe.description,
+    prepTime: recipe.preparation_time,
+    cookTime: recipe.cooking_time,
+    defaultServings: recipe.default_servings,
+    photoUrl: recipe.photo_url,
+    isOfficial: recipe.is_official,
+    isSponsored: recipe.is_sponsored,
+    status: recipe.status.label,
+    statusId: recipe.status_id,
+    difficulty,
+    declaredDifficulty: recipe.declared_difficulty,
+    averageQuality: recipe.average_quality,
+    reviewCount: recipe.review_count,
+    tagIds: recipe.recipe_tags.map((rt) => rt.tag_id),
+    author: {
+      id: recipe.users.user_id,
+      pseudonyme: getAuthorName(recipe.users),
+    },
+    createdAt: recipe.created_at,
+    steps: recipe.steps
+      .slice()
+      .sort((a, b) => a.step_order - b.step_order)
+      .map((step) => ({
+        stepId: step.step_id,
+        order: step.step_order,
+        description: step.description,
+        photoUrl: step.photo_url,
+      })),
+    ingredients: recipe.recipe_ingredients.map((ri) => ({
+      ingredientId: ri.ingredient_id,
+      name: ri.ingredients.name,
+      quantity: Number(ri.quantity),
+      unit: ri.ingredient_units.units.label,
+      unitId: ri.unit_id,
+      categoryId: ri.ingredients.category_id,
+    })),
+  };
+};
 
 /**
  * Fetch all recipes and transform to API format
@@ -96,36 +145,35 @@ const fetchRecipeById = async (recipeId) => {
   if (!recipe) {
     throw new NotFoundError("Cette recette n'existe pas");
   }
-  const difficulty =
-    recipe.review_count >= 30 ? recipe.average_difficulty : recipe.declared_difficulty;
+  return mapRecipeForDetails(recipe);
+};
+
+const fetchRecipeByIdForEdit = async (recipeId, user) => {
+  const recipe = await findRecipeById(recipeId);
+  if (!recipe) {
+    throw new NotFoundError("Cette recette n'existe pas");
+  }
+
+  const isOwner = recipe.user_id === user.user_id;
+  if (!isOwner) {
+    throw new ForbiddenError('Vous ne pouvez modifier que vos propres recettes');
+  }
+  const isPublishedParent = recipe.status?.label === 'published' && !recipe.parent_recipe_id;
+  if (isPublishedParent) {
+    const existingChild = await findChildVersionByParentId(recipe.recipe_id, user.user_id);
+    if (existingChild) {
+      return {
+        ...mapRecipeForDetails(existingChild),
+        baseRecipeId: recipe.recipe_id,
+        editRecipeId: existingChild.recipe_id,
+      };
+    }
+  }
+
   return {
-    id: recipe.recipe_id,
-    title: recipe.title,
-    description: recipe.description,
-    prepTime: recipe.preparation_time,
-    cookTime: recipe.cooking_time,
-    defaultServings: recipe.default_servings,
-    photoUrl: recipe.photo_url,
-    isOfficial: recipe.is_official,
-    isSponsored: recipe.is_sponsored,
-    status: recipe.status.label,
-    difficulty,
-    averageQuality: recipe.average_quality,
-    reviewCount: recipe.review_count,
-    tagIds: recipe.recipe_tags.map((rt) => rt.tag_id),
-    author: {
-      id: recipe.users.user_id,
-      pseudonyme: getAuthorName(recipe.users),
-    },
-    createdAt: recipe.created_at,
-    steps: recipe.steps,
-    ingredients: recipe.recipe_ingredients.map((ri) => ({
-      id: ri.ingredient_id,
-      name: ri.ingredients.name,
-      quantity: ri.quantity,
-      unit: ri.ingredient_units.units.label,
-      categoryId: ri.ingredients.category_id,
-    })),
+    ...mapRecipeForDetails(recipe),
+    baseRecipeId: recipe.parent_recipe_id ?? recipe.recipe_id,
+    editRecipeId: recipe.recipe_id,
   };
 };
 
@@ -136,6 +184,18 @@ const updateRecipeStatus = async (recipeId, newStatusLabel) => {
   const currentRecipe = await findRecipeById(recipeId);
   if (!currentRecipe) {
     throw new NotFoundError("Cette recette n'existe pas");
+  }
+
+  if (newStatusLabel === 'published' && currentRecipe.parent_recipe_id) {
+    const mergedRecipe = await mergeChildVersionIntoParent(
+      currentRecipe.recipe_id,
+      currentRecipe.parent_recipe_id
+    );
+    const mappedRecipe = mapRecipeForDetails(mergedRecipe);
+    return {
+      ...mappedRecipe,
+      message: 'Version en attente fusionnée avec la recette publiée',
+    };
   }
 
   if (newStatusLabel === 'hidden') {
@@ -302,6 +362,180 @@ const submitRecipe = async (data) => {
   return {
     message: messageByStatus[statusId] || 'Recette crée avec succès',
     recipeId: recipe.recipe_id,
+  };
+};
+
+const editRecipe = async (recipeId, data) => {
+  const currentRecipe = await findRecipeById(recipeId);
+  if (!currentRecipe) {
+    throw new NotFoundError("Cette recette n'existe pas");
+  }
+
+  const isOwner = currentRecipe.user_id === data.user.user_id;
+  if (!isOwner) {
+    throw new ForbiddenError('Vous ne pouvez modifier que vos propres recettes');
+  }
+
+  const {
+    title,
+    preparationTime,
+    cookingTime,
+    defaultServings,
+    description,
+    photoUrl,
+    declaredDifficulty,
+    statusId,
+    tagIds,
+    ingredients,
+    steps,
+  } = data;
+
+  const isNonNegativeNumber = (value) =>
+    typeof value === 'number' && Number.isFinite(value) && value >= 0;
+  const isPositiveNumber = (value) =>
+    typeof value === 'number' && Number.isFinite(value) && value > 0;
+  const preparationTimeNumber = Number(preparationTime);
+  const cookingTimeNumber = Number(cookingTime);
+
+  if (!title) {
+    throw new ValidationError('Le titre est requis');
+  }
+  if (!isNonNegativeNumber(preparationTimeNumber)) {
+    throw new ValidationError('La durée de préparation est requise');
+  }
+  if (!isNonNegativeNumber(cookingTimeNumber)) {
+    throw new ValidationError('La durée de cuisson est requise');
+  }
+  if (!isPositiveNumber(defaultServings)) {
+    throw new ValidationError('Le nombre de portions par défaut est requis');
+  }
+  if (!isPositiveNumber(declaredDifficulty)) {
+    throw new ValidationError('La difficulté déclarée est requise');
+  }
+  if (!statusId || isNaN(statusId)) {
+    throw new ValidationError("L'ID du status est requis");
+  }
+  if (!Array.isArray(tagIds) || tagIds.length === 0) {
+    throw new ValidationError('Au moins un tag est requis');
+  }
+  if (!Array.isArray(ingredients) || ingredients.length === 0) {
+    throw new ValidationError('La liste des ingrédients est requise');
+  }
+  for (const ingredient of ingredients) {
+    if (!ingredient.name) {
+      throw new ValidationError('Le nom de chaque ingrédient est requis');
+    }
+    if (!Number.isFinite(ingredient.ingredientId) || ingredient.ingredientId <= 0) {
+      throw new ValidationError("L'ID de chaque ingrédient est requis");
+    }
+    if (!ingredient.quantity || isNaN(ingredient.quantity) || ingredient.quantity <= 0) {
+      throw new ValidationError('La quantité de chaque ingrédient doit être un nombre positif');
+    }
+    if (!ingredient.unit) {
+      throw new ValidationError("L'unité de chaque ingrédient est requise");
+    }
+    if (!Number.isFinite(ingredient.unitId) || ingredient.unitId <= 0) {
+      throw new ValidationError("L'ID de l'unité est requis pour chaque ingrédient");
+    }
+  }
+  if (!Array.isArray(steps) || steps.length === 0) {
+    throw new ValidationError('La liste des étapes est requise');
+  }
+  for (const step of steps) {
+    if (!step.description) {
+      throw new ValidationError('La description de chaque étape est requise');
+    }
+  }
+
+  const isPublishedParent =
+    currentRecipe.status?.label === 'published' && !currentRecipe.parent_recipe_id;
+  if (isPublishedParent) {
+    const existingChild = await findChildVersionByParentId(
+      currentRecipe.recipe_id,
+      data.user.user_id
+    );
+
+    if (existingChild) {
+      const updatedChild = await updateRecipeById(existingChild.recipe_id, {
+        title,
+        preparationTime: preparationTimeNumber,
+        cookingTime: cookingTimeNumber,
+        defaultServings,
+        description,
+        photoUrl,
+        declaredDifficulty,
+        statusId,
+        tagIds,
+        ingredients,
+        steps,
+      });
+
+      const messageByStatus = {
+        1: 'Version brouillon mise à jour',
+        2: 'Version en attente mise à jour',
+      };
+
+      return {
+        message: messageByStatus[statusId] || 'Version recette mise à jour',
+        recipeId: updatedChild.recipe_id,
+        baseRecipeId: currentRecipe.recipe_id,
+        status: updatedChild.status?.label,
+      };
+    }
+
+    const createdChild = await createRecipe({
+      title,
+      preparationTime: preparationTimeNumber,
+      cookingTime: cookingTimeNumber,
+      defaultServings,
+      description,
+      photoUrl,
+      declaredDifficulty,
+      isOfficial: currentRecipe.is_official,
+      userId: data.user.user_id,
+      statusId,
+      tagIds,
+      ingredients,
+      steps,
+      parentRecipeId: currentRecipe.recipe_id,
+    });
+
+    const messageByStatus = {
+      1: 'Version brouillon créée',
+      2: 'Version en attente créée',
+    };
+
+    return {
+      message: messageByStatus[statusId] || 'Version recette créée',
+      recipeId: createdChild.recipe_id,
+      baseRecipeId: currentRecipe.recipe_id,
+      status: statusId === 1 ? 'draft' : 'pending',
+    };
+  }
+
+  const updatedRecipe = await updateRecipeById(currentRecipe.recipe_id, {
+    title,
+    preparationTime: preparationTimeNumber,
+    cookingTime: cookingTimeNumber,
+    defaultServings,
+    description,
+    photoUrl,
+    declaredDifficulty,
+    statusId,
+    tagIds,
+    ingredients,
+    steps,
+  });
+
+  const messageByStatus = {
+    1: 'Brouillon mis à jour',
+    2: 'Recette modifiée et soumise en validation',
+  };
+
+  return {
+    message: messageByStatus[statusId] || 'Recette modifiée',
+    recipeId: updatedRecipe.recipe_id,
+    status: updatedRecipe.status?.label,
   };
 };
 
@@ -502,6 +736,8 @@ const fetchMyRecipes = async (user, statusQuery) => {
       isSponsored: recipe.is_sponsored,
       status: recipe.status.label,
       statusId: recipe.status.status_id,
+      parentRecipeId: recipe.parent_recipe_id,
+      isPendingVersion: Boolean(recipe.parent_recipe_id && recipe.status.label === 'pending'),
       difficulty,
       tagIds: recipe.recipe_tags?.map((rt) => rt.tag_id) || [],
       averageQuality: recipe.average_quality,
@@ -595,7 +831,9 @@ export {
   submitReview,
   updateRecipeBadge,
   fetchMyRecipes,
+  fetchRecipeByIdForEdit,
   submitRecipe,
+  editRecipe,
   softDeleteRecipeService,
   validateRecipeRefs,
 };

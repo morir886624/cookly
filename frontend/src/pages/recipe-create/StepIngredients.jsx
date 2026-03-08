@@ -19,6 +19,14 @@ import FormError from '@/components/atoms/form-error/FormError';
  * @returns {JSX.Element}
  */
 const StepIngredients = ({ setStep }) => {
+  const isIngredientEmpty = (ingredient) => {
+    const nameEmpty = !ingredient?.name?.trim?.();
+    const quantityEmpty =
+      ingredient?.quantity === '' || ingredient?.quantity === null || ingredient?.quantity === undefined;
+    const unitEmpty = !ingredient?.unit;
+    return nameEmpty && quantityEmpty && unitEmpty;
+  };
+
   // données a récupérer ingrédients, unités
   const {
     recipe,
@@ -28,6 +36,7 @@ const StepIngredients = ({ setStep }) => {
     error,
     addIngredient,
     updateIngredient,
+    setRecipeField,
   } = useCreateRecipeStore();
   const { handleCreateRecipeActions } = useCreateRecipeActions();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -38,7 +47,11 @@ const StepIngredients = ({ setStep }) => {
         if (!Array.isArray(value) || value.length === 0) {
           return 'Au moins un ingrédient est requis';
         }
-        const hasInvalidIngredient = value.some(
+        const filledIngredients = value.filter((ingredient) => !isIngredientEmpty(ingredient));
+        if (filledIngredients.length === 0) {
+          return 'Au moins un ingrédient est requis';
+        }
+        const hasInvalidIngredient = filledIngredients.some(
           (ingredient) => !ingredient?.name || !ingredient?.quantity || !ingredient?.unit
         );
         return hasInvalidIngredient
@@ -67,6 +80,11 @@ const StepIngredients = ({ setStep }) => {
   const handleStep2Submit = async () => {
     setIsSubmitting(true);
     try {
+      const cleanedIngredients = (values.ingredients || []).filter(
+        (ingredient) => !isIngredientEmpty(ingredient)
+      );
+      setRecipeField('ingredients', cleanedIngredients);
+      setFieldValue('ingredients', cleanedIngredients);
       if (setStep) {
         setStep(3);
       }

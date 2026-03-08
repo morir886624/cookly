@@ -1,7 +1,7 @@
 export const RECIPE_ACTIONS = {
   draft: ['Continuer', 'Supprimer'],
   published: ['Modifier', 'Supprimer', 'Voir la recette'],
-  pending: ['Voir la recette'],
+  pending: ['Modifier'],
   hidden: ['Corriger', 'Supprimer', 'Voir la recette'],
 };
 

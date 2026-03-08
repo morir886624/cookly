@@ -11,6 +11,8 @@ import {
   postReview,
   updateRecipeBadgeHandler,
   postRecipe,
+  updateRecipeHandler,
+  getRecipeByIdForEdit,
   uploadPhotoHandler,
   validateRefsHandler,
   softDeleteRecipeController,
@@ -31,11 +33,13 @@ router.post(
 router.post('/validate-refs', authenticate, asyncHandler(validateRefsHandler));
 router.get('/:id', optionalAuthenticate, asyncHandler(getRecipeById));
 router.delete('/:id', authenticate, asyncHandler(softDeleteRecipeController));
+router.get('/:id/edit', authenticate, asyncHandler(getRecipeByIdForEdit));
 router.get('/:id/reviews', asyncHandler(getReviewsByRecipeId));
 router.post('/:id/report', authenticate, asyncHandler(postRecipeReport));
 router.post('/:id/reviews', authenticate, validate(postReviewSchema), asyncHandler(postReview));
 router.patch('/:id/status', asyncHandler(updateRecipeStatusHandler));
 router.patch('/:id/badge', authenticate, requireAdmin, asyncHandler(updateRecipeBadgeHandler));
 router.post('/', authenticate, validate(postRecipeSchema), asyncHandler(postRecipe));
+router.patch('/:id', authenticate, validate(postRecipeSchema), asyncHandler(updateRecipeHandler));
 
 export default router;

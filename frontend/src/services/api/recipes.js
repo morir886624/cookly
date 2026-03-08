@@ -47,6 +47,13 @@ export const fetchRecipeById = async (recipeId) => {
   }
 };
 
+export const fetchRecipeForEdit = async (recipeId) => {
+  const data = await fetchWithAuth(`${API_URL}/recipes/${recipeId}/edit`, {
+    method: 'GET',
+  });
+  return data;
+};
+
 /**
  * Fetch Recipes by status
  * @param {number} recipeStatus - ID of the status being searched for
@@ -80,6 +87,14 @@ export const updateRecipeStatus = async (recipeId, status) => {
 export const submitRecipe = async (recipeData) => {
   const data = await fetchWithAuth(`${API_URL}/recipes`, {
     method: 'POST',
+    body: JSON.stringify(recipeData),
+  });
+  return data;
+};
+
+export const updateRecipe = async (recipeId, recipeData) => {
+  const data = await fetchWithAuth(`${API_URL}/recipes/${recipeId}`, {
+    method: 'PATCH',
     body: JSON.stringify(recipeData),
   });
   return data;

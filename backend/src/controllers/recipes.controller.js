@@ -9,9 +9,11 @@ import {
   submitReview,
   updateRecipeBadge,
   submitRecipe,
+  editRecipe,
   uploadRecipePhotoService,
   validateRecipeRefs,
   softDeleteRecipeService,
+  fetchRecipeByIdForEdit,
 } from '../services/recipes.service.js';
 import { ForbiddenError, ValidationError } from '../utils/errors.js';
 
@@ -104,6 +106,31 @@ const getRecipeById = async (req, res) => {
   res.status(200).json({ ...recipe, moderationReasons });
 };
 
+const getRecipeByIdForEdit = async (req, res) => {
+  const recipeId = Number(req.params.id);
+
+  if (!Number.isFinite(recipeId) || recipeId <= 0) {
+    throw new ValidationError('ID de recette invalide');
+  }
+
+  const recipe = await fetchRecipeByIdForEdit(recipeId, req.user);
+  res.status(200).json(recipe);
+};
+
+/**
+ * GET /api/recipes/:id/reviews
+ * Get all reviews for a recipe with aggregates
+ *
+ * Response:
+ * 200: {
+ *   reviews: [...],
+ *   total: number,
+ *   averageQuality: number,
+ *   averageDifficulty: number
+ * }
+ * 404: Recipe not found
+ * 500: Server error
+ */
 const getReviewsByRecipeId = async (req, res) => {
   const recipeId = Number(req.params.id);
 
@@ -195,6 +222,45 @@ const postRecipe = async (req, res) => {
   res.status(201).json(result);
 };
 
+const updateRecipeHandler = async (req, res) => {
+  const recipeId = Number(req.params.id);
+
+  if (!Number.isFinite(recipeId) || recipeId <= 0) {
+    throw new ValidationError('ID de recette invalide');
+  }
+
+  const {
+    title,
+    preparationTime,
+    cookingTime,
+    defaultServings,
+    description,
+    photoUrl,
+    declaredDifficulty,
+    statusId,
+    tagIds,
+    ingredients,
+    steps,
+  } = req.body;
+
+  const result = await editRecipe(recipeId, {
+    title,
+    preparationTime,
+    cookingTime,
+    defaultServings,
+    description,
+    photoUrl,
+    declaredDifficulty,
+    user: req.user,
+    statusId,
+    tagIds,
+    ingredients,
+    steps,
+  });
+
+  return res.status(200).json(result);
+};
+
 const uploadPhotoHandler = async (req, res) => {
   if (!req.file) throw new ValidationError('Aucun fichier reçu');
   const result = await uploadRecipePhotoService(req.file);
@@ -277,12 +343,14 @@ export {
   getPublishedRecipes,
   getAllRecipes,
   getRecipeById,
+  getRecipeByIdForEdit,
   updateRecipeStatusHandler,
   getReviewsByRecipeId,
   postRecipeReport,
   postReview,
   updateRecipeBadgeHandler,
   postRecipe,
+  updateRecipeHandler,
   uploadPhotoHandler,
   validateRefsHandler,
   softDeleteRecipeController,

@@ -17,9 +17,10 @@ import FormError from '@/components/atoms/form-error/FormError';
  * @returns {JSX.Element}
  */
 const StepPreparation = ({ setStep }) => {
-  const { recipe, addStep, updateStep } = useCreateRecipeStore();
+  const { recipe, addStep, updateStep, setRecipeField } = useCreateRecipeStore();
   const { handleCreateRecipeActions } = useCreateRecipeActions(recipe);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const isStepEmpty = (step) => !step?.description?.trim?.();
 
   const validationSchema = {
     steps: [
@@ -50,6 +51,9 @@ const StepPreparation = ({ setStep }) => {
   const handleStep3Submit = async () => {
     setIsSubmitting(true);
     try {
+      const cleanedSteps = (values.steps || []).filter((step) => !isStepEmpty(step));
+      setRecipeField('steps', cleanedSteps);
+      setFieldValue('steps', cleanedSteps);
       if (setStep) {
         setStep(4);
       }

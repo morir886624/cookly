@@ -32,10 +32,29 @@ const initialRecipe = {
   steps: [{ ...initialStep }],
 };
 
+const getInitialRecipe = () => ({
+  ...initialRecipe,
+  ingredients: [{ ...initialIngredient }],
+  steps: [{ ...initialStep }],
+});
+
+const normalizeRecipe = (recipe = {}) => ({
+  ...getInitialRecipe(),
+  ...recipe,
+  ingredients:
+    Array.isArray(recipe.ingredients) && recipe.ingredients.length > 0
+      ? recipe.ingredients
+      : [{ ...initialIngredient }],
+  steps:
+    Array.isArray(recipe.steps) && recipe.steps.length > 0
+      ? recipe.steps
+      : [{ ...initialStep }],
+});
+
 export const useCreateRecipeStore = create(
   persist(
     devtools((set, _get) => ({
-      recipe: initialRecipe,
+      recipe: getInitialRecipe(),
       loading: false,
       error: null,
       AllIngredientsUnits: [],
@@ -67,9 +86,14 @@ export const useCreateRecipeStore = create(
           },
         })),
 
+      setRecipe: (recipe) =>
+        set({
+          recipe: normalizeRecipe(recipe),
+        }),
+
       resetRecipe: () =>
         set({
-          recipe: initialRecipe,
+          recipe: getInitialRecipe(),
           error: null,
           loading: false,
         }),

@@ -85,6 +85,14 @@ function App() {
             }
           />
           <Route
+            path="/recipes/:id/edit"
+            element={
+              <ProtectedRoute>
+                <RecipeCreate />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/favorites"
             element={
               <ProtectedRoute>

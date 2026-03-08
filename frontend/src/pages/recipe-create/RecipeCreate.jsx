@@ -7,11 +7,11 @@ import StepIngredients from './StepIngredients';
 import StepPreparation from './StepPreparation';
 import StepFinal from './StepFinal';
 import useCreateRecipeActions from '@/hooks/useCreateRecipeActions';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useCreateRecipeStore } from '@/stores/useCreateRecipeStore';
-import useLoginStore from '@/stores/loginStore';
 import Stepper from '@/components/atoms/stepper/Stepper';
+import { fetchRecipeForEdit } from '@/services/api';
 
 /**
  * RecipeCreate page
@@ -21,26 +21,86 @@ import Stepper from '@/components/atoms/stepper/Stepper';
  */
 const RecipeCreate = () => {
   const [step, setStep] = useState(1);
-  const { recipe, setRecipeFields, resetRecipe } = useCreateRecipeStore();
-  const { user } = useLoginStore();
+  const [isLoadingRecipe, setIsLoadingRecipe] = useState(false);
+  const [targetRecipeId, setTargetRecipeId] = useState(null);
+  const { id } = useParams();
+  const recipeId = Number(id);
+  const isEditMode = Number.isFinite(recipeId) && recipeId > 0;
+  const { resetRecipe, setRecipe } = useCreateRecipeStore();
   const { handleSubmitRecipe } = useCreateRecipeActions();
 
   const navigate = useNavigate();
 
   const handleSaveDraft = async () => {
-    // call fonction handleSubmitRecipe
-    handleSubmitRecipe('draft');
+    const response = await handleSubmitRecipe('draft', {
+      recipeId: isEditMode ? (targetRecipeId ?? recipeId) : null,
+    });
+    if (response) {
+      navigate('/my-recipes');
+    }
+  };
+
+  const handleFinalSubmit = async () => {
+    const response = await handleSubmitRecipe('submit', {
+      recipeId: isEditMode ? (targetRecipeId ?? recipeId) : null,
+    });
+    if (response) {
+      navigate('/my-recipes');
+    }
   };
 
   useEffect(() => {
-    if (!user?.userId) return;
-    if (recipe.authorId && recipe.authorId !== user?.userId) {
-      resetRecipe();
-    } else if (!recipe.authorId) {
-      setRecipeFields({ authorId: user?.userId });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.userId, recipe.authorId]);
+    if (!isEditMode) return;
+
+    let isCancelled = false;
+
+    const loadRecipe = async () => {
+      setIsLoadingRecipe(true);
+      try {
+        const data = await fetchRecipeForEdit(recipeId);
+        if (isCancelled) return;
+        const mappedRecipe = {
+          title: data.title || '',
+          preparationTime: data.prepTime ?? '',
+          cookingTime: data.cookTime ?? '',
+          defaultServings: data.defaultServings || 1,
+          declaredDifficulty: data.declaredDifficulty || data.difficulty || 0,
+          description: data.description || '',
+          photoUrl: data.photoUrl || '',
+          statusId: data.statusId || 0,
+          tagIds: data.tagIds || [],
+          ingredients:
+            data.ingredients?.map((ingredient) => ({
+              name: ingredient.name || '',
+              ingredientId: ingredient.ingredientId ?? null,
+              quantity: ingredient.quantity ?? '',
+              unit: ingredient.unit || '',
+              unitId: ingredient.unitId ?? null,
+              categoryId: ingredient.categoryId ?? null,
+            })) || [],
+          steps:
+            data.steps?.map((recipeStep) => ({
+              description: recipeStep.description || '',
+              photoUrl: recipeStep.photoUrl || '',
+            })) || [],
+        };
+        setTargetRecipeId(data.editRecipeId || data.id || recipeId);
+        setRecipe(mappedRecipe);
+      } catch (error) {
+        toast.error(error.message || 'Impossible de charger la recette à modifier');
+        navigate('/my-recipes');
+      } finally {
+        if (!isCancelled) {
+          setIsLoadingRecipe(false);
+        }
+      }
+    };
+
+    loadRecipe();
+    return () => {
+      isCancelled = true;
+    };
+  }, [isEditMode, navigate, recipeId, setRecipe]);
   const getStepMessage = () => {
     switch (step) {
       case 1:
@@ -65,16 +125,34 @@ const RecipeCreate = () => {
       case 3:
         return <StepPreparation setStep={setStep} />;
       case 4:
-        return <StepFinal setStep={setStep} />;
+        return <StepFinal setStep={setStep} onSubmit={handleFinalSubmit} isEditMode={isEditMode} />;
       default:
         return null;
     }
   };
+
+  if (isLoadingRecipe) {
+    return (
+      <>
+        <PageHeader
+          title="Modifier une recette"
+          subtitle="Chargement des données de la recette..."
+          actionButton={{
+            text: 'Annuler',
+            onClick: () => navigate('/my-recipes'),
+            variant: 'primary',
+          }}
+        />
+        <section className={styles.createRecipe}>Chargement...</section>
+      </>
+    );
+  }
+
   return (
     <>
       {/* TODO : add état avancement */}
       <PageHeader
-        title="Créer une recette"
+        title={isEditMode ? 'Modifier une recette' : 'Créer une recette'}
         subtitle={getStepMessage()}
         actionButton={{
           text: 'Annuler',
@@ -92,7 +170,7 @@ const RecipeCreate = () => {
         {renderStepForm()}
         <div className={styles.buttonsContainer}>
           <Button type="button" onClick={handleSaveDraft} variant="secondary">
-            Sauvegarder le brouillon
+            {isEditMode ? 'Enregistrer les modifications (brouillon)' : 'Sauvegarder le brouillon'}
           </Button>
         </div>
       </section>

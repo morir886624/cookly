@@ -70,7 +70,10 @@ const RecipeCard = ({
       </div>
       <div className={styles.core}>
         <div className={styles.description}>
-          <h2 className={styles.heading}>{recipe?.title || 'Erreur de chargement'}</h2>
+          <h2 className={styles.heading}>
+            {recipe?.title || 'Erreur de chargement'}
+            {recipe?.isPendingVersion ? ' (version en attente)' : ''}
+          </h2>
           <div className={styles.difficultyWrapper}>
             <DifficultyHats difficulty={recipe.difficulty} />
           </div>

@@ -15,7 +15,7 @@ const DEFAULT_TABS = [
  * @param {object} props
  * @param {string} props.activeTab - Currently active tab: 'ingredients' | 'etapes' | 'avis'
  * @param {Function} props.onTabChange - Called when user clicks tab (receives tab id)
- * @param {Array} props.tabs - Customize tabs
+ * @param {Array<{id:string,label:string}>} [props.tabs] - Optional tabs override
  * @returns {JSX.Element} Tab switcher with three buttons
  *
  * @example
