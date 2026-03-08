@@ -43,8 +43,11 @@ const UserManagement = () => {
                 : user.anonymized && user.pseudonyme?.startsWith('[supprimé')
                   ? []
                   : user.anonymized
-                    ? MARKED_FOR_DELETION_ACTIONS
-                    : USER_ACTIONS_BY_ROLE[user.role] || []
+                    ? [
+                        ...(USER_ACTIONS_BY_ROLE[user.roles?.label] || []),
+                        ...MARKED_FOR_DELETION_ACTIONS,
+                      ]
+                    : USER_ACTIONS_BY_ROLE[user.roles?.label] || []
             }
             onAction={(actionLabel, userId) => handleUsersActions(actionLabel, userId, user)}
           />

@@ -16,9 +16,11 @@
 }
 
 .user {
-  /* display: flex; */
+  flex: 1;
+  min-width: 0;
   flex-direction: column;
   justify-content: space-around;
+  word-break: break-word;
 }
 
 .user h3 {

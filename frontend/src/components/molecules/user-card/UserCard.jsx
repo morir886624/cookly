@@ -20,7 +20,7 @@ const UserCard = ({ user, actions, onAction }) => {
     pseudonyme,
     email,
     avatarUrl,
-    role,
+    roles,
     recipesCreated,
     reviewsWritten,
     createdAt,
@@ -31,8 +31,10 @@ const UserCard = ({ user, actions, onAction }) => {
     markedForDeletionAt,
     anonymized,
   } = user;
-  // Format ban end date
 
+  console.log(user);
+
+  // Format ban end date
   const formatBanDate = (dateStr) => {
     if (!dateStr) return '';
     const dt = DateTime.fromISO(dateStr);
@@ -86,7 +88,7 @@ const UserCard = ({ user, actions, onAction }) => {
         </summary>
         <div className={styles.details}>
           <ul>
-            <li>Rôle : {roleTranslate(role)}</li>
+            <li>Rôle : {roleTranslate(roles.label)}</li>
             <li>Recettes crées : {recipesCreated}</li>
             <li>Commentaires écrits : {reviewsWritten}</li>
             <li>Inscrit depuis le : {creationDate}</li>

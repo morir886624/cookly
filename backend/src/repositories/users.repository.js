@@ -8,7 +8,10 @@ import { DateTime } from 'luxon';
  */
 const fetchAll = async () =>
   prisma.users.findMany({
-    include: { roles: true },
+    include: {
+      roles: true,
+      _count: { select: { recipes: true, reviews: true } },
+    },
     omit: { password_hash: true },
   });
 

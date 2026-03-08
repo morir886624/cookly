@@ -34,7 +34,11 @@ import { sendEmailChangeVerification } from './mail.service.js';
 
 const findAllUsers = async () => {
   const users = await fetchAll();
-  return snakeToCamel(users);
+  return snakeToCamel(users).map(({ Count, ...u }) => ({
+    ...u,
+    recipesCreated: Count?.recipes ?? 0,
+    reviewsWritten: Count?.reviews ?? 0,
+  }));
 };
 
 const updateUserRole = async (userId, newRoleLabel) => {
