@@ -34,24 +34,19 @@ const MyRecipes = () => {
     return () => clearMyRecipes();
   }, [user?.userId, fetchMyRecipes, fetchTags, clearMyRecipes]);
 
-  const recipesNumber = myRecipes.length;
-  const publishedRecipes = myRecipes.filter((r) => r.statusId === 3);
-  const pendingRecipes = myRecipes.filter((r) => r.statusId === 2);
-  const hiddenRecipes = myRecipes.filter((r) => r.statusId === 4);
-  const draftRecipes = myRecipes.filter((r) => r.statusId === 1);
-  const summaryText = `${recipesNumber} recettes crées`;
+  const filteredRecipes = useMemo(() => {
+    if (!myRecipes || myRecipes.length === 0) return [];
+    return filterRecipes(myRecipes, selectedFilters);
+  }, [myRecipes, selectedFilters]);
+  const recipesNumber = filterRecipes.length;
+  const publishedRecipes = filteredRecipes.filter((r) => r.statusId === 3);
+  const pendingRecipes = filteredRecipes.filter((r) => r.statusId === 2);
+  const hiddenRecipes = filteredRecipes.filter((r) => r.statusId === 4);
+  const draftRecipes = filteredRecipes.filter((r) => r.statusId === 1);
+  const summaryText = `${recipesNumber} recettes créées`;
   const handleFilterChange = (filters) => {
     setSelectedFilters(filters);
   };
-
-  // TODO: Allow filtering the futur
-  // eslint-disable-next-line no-unused-vars
-  const filteredRecipes = useMemo(() => {
-    if (!myRecipes || myRecipes.length === 0) {
-      return [];
-    }
-    return filterRecipes(myRecipes, selectedFilters);
-  }, [myRecipes, selectedFilters]);
 
   const { handleRecipeAction } = useRecipeActions('myRecipes');
   const getRecipeActions = (recipe) => RECIPE_ACTIONS[getStatusString(recipe.statusId)];

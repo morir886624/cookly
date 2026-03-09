@@ -56,28 +56,30 @@ const MyFavorites = () => {
   const summary = `${filteredFavoriteRecipes.length} recette${filteredFavoriteRecipes.length > 1 ? 's' : ''} en favoris`;
 
   return (
-    <div className={styles.myFavorites}>
+    <>
       <title>Favoris | Cookly</title>
-      <Filter tags={tags} selectedFilters={selectedFilters} onFilterChange={setSelectedFilters} />
+      <div className={styles.myFavorites}>
+        <Filter tags={tags} selectedFilters={selectedFilters} onFilterChange={setSelectedFilters} />
 
-      <PageHeader
-        title="Mes favoris"
-        subtitle={summary}
-        actionButton={{
-          text: "Découvrir d'autres recettes",
-          onClick: () => navigate('/'),
-          variant: 'primary',
-        }}
-      />
+        <PageHeader
+          title="Mes favoris"
+          subtitle={summary}
+          actionButton={{
+            text: "Découvrir d'autres recettes",
+            onClick: () => navigate('/'),
+            variant: 'primary',
+          }}
+        />
 
-      {loadingFavorites || recipes.length === 0 ? (
-        <p>Chargement des favoris…</p>
-      ) : filteredFavoriteRecipes.length === 0 ? (
-        <p>Aucune recette en favoris</p>
-      ) : (
-        <RecipeList recipes={filteredFavoriteRecipes} />
-      )}
-    </div>
+        {loadingFavorites || recipes.length === 0 ? (
+          <p>Chargement des favoris…</p>
+        ) : filteredFavoriteRecipes.length === 0 ? (
+          <p>Aucune recette en favoris</p>
+        ) : (
+          <RecipeList recipes={filteredFavoriteRecipes} />
+        )}
+      </div>
+    </>
   );
 };
 
