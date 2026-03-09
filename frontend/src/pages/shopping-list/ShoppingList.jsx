@@ -8,6 +8,7 @@ import { Triangle } from 'lucide-react';
 import CollapsibleSection from '@/components/molecules/collapsible-section/CollapsibleSection';
 import RecipeCard from '@/components/molecules/recipe-card/RecipeCard';
 import { useRecipeStore } from '@/stores/recipeStore';
+import ShoppingListPdf from '@/components/organisms/shopping-list-pdf/ShoppingListPdf';
 import {
   deleteShoppingList,
   fetchCategories,
@@ -24,6 +25,8 @@ import useFormControl from '@/hooks/useFormControl';
 import { maxLength, noDuplicate, required } from '@/utils/validators';
 import ConfirmModal from '@/components/molecules/confirm-modal/ConfirmModal';
 import FormGroup from '@/components/molecules/form-group/FormGroup';
+import { DateTime } from 'luxon';
+import { pdf } from '@react-pdf/renderer';
 
 /**
  * ShoppingList Page - Display consolidated shopping list
@@ -44,6 +47,7 @@ const ShoppingList = () => {
   const summaryText = useShoppingListStore((s) => s.getSummaryText());
   const clearList = useShoppingListStore((s) => s.clearList);
   const hydrateFromServer = useShoppingListStore((s) => s.hydrateFromServer);
+  const summary = useShoppingListStore((s) => s.summary);
 
   const { generateListFromSessionRecipes } = useShoppingListStore.getState();
 
@@ -297,6 +301,29 @@ const ShoppingList = () => {
     setHasOrphanedRefs(false);
   };
 
+  const handleExportPDF = async () => {
+    const today = DateTime.now().toFormat('dd/MM/yyyy');
+    const fileDate = DateTime.now().toFormat('yyyy-MM-dd');
+
+    const blob = await pdf(
+      <ShoppingListPdf
+        categories={categories}
+        summary={summary}
+        recipes={sessionRecipeCards}
+        date={today}
+      />
+    ).toBlob();
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `liste-de-courses-cookly-${fileDate}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
   useEffect(() => {
     if (!isAuthenticated) return;
 
@@ -449,7 +476,9 @@ const ShoppingList = () => {
               </small>
             )}
           </div>
-          <Button variant="secondary">Exporter en PDF</Button>
+          <Button variant="secondary" onClick={handleExportPDF}>
+            Exporter en PDF
+          </Button>
           <Button variant="danger" onClick={requestClearList}>
             Supprimer la liste
           </Button>
