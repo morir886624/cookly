@@ -10,8 +10,6 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
     volumes:
       - postgres-data:/var/lib/postgresql/data
-      - ./database/database_schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
-      - ./database/database_seed.sql:/docker-entrypoint-initdb.d/02-seed.sql
     networks:
       - cookly-network
     healthcheck:

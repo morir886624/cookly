@@ -83,10 +83,8 @@ smoke-test:
     - docker:24-dind
   script:
     # Mirror server directory structure
-    - mkdir -p /tmp/cookly/database
+    - mkdir -p /tmp/cookly
     - cp infra/docker-compose.prod.yml /tmp/cookly/docker-compose.yml
-    - cp backend/database/database_schema.sql /tmp/cookly/database/
-    - cp backend/database/database_seed.sql /tmp/cookly/database/
 
     # Generate .env from actual CI variables
     - |
@@ -151,12 +149,10 @@ deploy-production:
     - ssh-keyscan -p 47832 141.227.165.114 >> ~/.ssh/known_hosts
   script:
     # Create deployment directory on server
-    - ssh -p 47832 thomas@141.227.165.114 "mkdir -p /opt/cookly/database"
+    - ssh -p 47832 thomas@141.227.165.114 "mkdir -p /opt/cookly"
 
-    # Copy compose + database init files
+    # Copy compose file
     - scp -P 47832 infra/docker-compose.prod.yml thomas@141.227.165.114:/opt/cookly/docker-compose.yml
-    - scp -P 47832 backend/database/database_schema.sql thomas@141.227.165.114:/opt/cookly/database/
-    - scp -P 47832 backend/database/database_seed.sql thomas@141.227.165.114:/opt/cookly/database/
 
     # Generate .env on server from CI/CD variables
     - echo "POSTGRES_USER=${POSTGRES_USER}" > /tmp/cookly.env
