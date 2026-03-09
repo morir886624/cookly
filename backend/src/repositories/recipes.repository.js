@@ -417,19 +417,11 @@ const findRecipeForArchive = async () => {
 };
 
 const archiveRecipe = async (recipeId) => {
-  return prisma.recipes.update({
-    where: { recipe_id: recipeId },
-    data: { deleted_at: new Date() },
-  });
-};
-
-const softDeleteRecipeById = async (recipeId) => {
-  const deletedAt = new Date();
   return prisma.recipes.updateMany({
     where: {
       OR: [{ recipe_id: recipeId }, { parent_recipe_id: recipeId }],
     },
-    data: { deleted_at: deletedAt },
+    data: { deleted_at: new Date() },
   });
 };
 
@@ -528,6 +520,5 @@ export {
   findRecipeForArchive,
   archiveRecipe,
   updateRecipeById,
-  softDeleteRecipeById,
   mergeChildVersionIntoParent,
 };

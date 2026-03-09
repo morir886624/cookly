@@ -26,7 +26,7 @@ const useRecipeActions = (context, { onBadgeAction } = {}) => {
         case 'Continuer':
           navigate(`/recipes/${recipeId}/edit`);
           break;
-        case 'Modifier':
+        case 'Corriger':
           navigate(`/recipes/${recipeId}/edit`);
           break;
         case 'Voir la recette':

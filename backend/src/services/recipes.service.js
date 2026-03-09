@@ -154,13 +154,13 @@ const fetchRecipeByIdForEdit = async (recipeId, user) => {
     throw new NotFoundError("Cette recette n'existe pas");
   }
 
-  const isOwner = recipe.user_id === user.user_id;
+  const isOwner = recipe.user_id === user.userId;
   if (!isOwner) {
     throw new ForbiddenError('Vous ne pouvez modifier que vos propres recettes');
   }
   const isPublishedParent = recipe.status?.label === 'published' && !recipe.parent_recipe_id;
   if (isPublishedParent) {
-    const existingChild = await findChildVersionByParentId(recipe.recipe_id, user.user_id);
+    const existingChild = await findChildVersionByParentId(recipe.recipe_id, user.userId);
     if (existingChild) {
       return {
         ...mapRecipeForDetails(existingChild),
@@ -371,7 +371,7 @@ const editRecipe = async (recipeId, data) => {
     throw new NotFoundError("Cette recette n'existe pas");
   }
 
-  const isOwner = currentRecipe.user_id === data.user.user_id;
+  const isOwner = currentRecipe.user_id === data.user.userId;
   if (!isOwner) {
     throw new ForbiddenError('Vous ne pouvez modifier que vos propres recettes');
   }
@@ -390,69 +390,71 @@ const editRecipe = async (recipeId, data) => {
     steps,
   } = data;
 
-  const isNonNegativeNumber = (value) =>
-    typeof value === 'number' && Number.isFinite(value) && value >= 0;
-  const isPositiveNumber = (value) =>
-    typeof value === 'number' && Number.isFinite(value) && value > 0;
+  // This is done via Zod
+
+  // const isNonNegativeNumber = (value) =>
+  //   typeof value === 'number' && Number.isFinite(value) && value >= 0;
+  // const isPositiveNumber = (value) =>
+  //   typeof value === 'number' && Number.isFinite(value) && value > 0;
+
+  // if (!title) {
+  //   throw new ValidationError('Le titre est requis');
+  // }
+  // if (!isNonNegativeNumber(preparationTimeNumber)) {
+  //   throw new ValidationError('La durée de préparation est requise');
+  // }
+  // if (!isNonNegativeNumber(cookingTimeNumber)) {
+  //   throw new ValidationError('La durée de cuisson est requise');
+  // }
+  // if (!isPositiveNumber(defaultServings)) {
+  //   throw new ValidationError('Le nombre de portions par défaut est requis');
+  // }
+  // if (!isPositiveNumber(declaredDifficulty)) {
+  //   throw new ValidationError('La difficulté déclarée est requise');
+  // }
+  // if (!statusId || isNaN(statusId)) {
+  //   throw new ValidationError("L'ID du status est requis");
+  // }
+  // if (!Array.isArray(tagIds) || tagIds.length === 0) {
+  //   throw new ValidationError('Au moins un tag est requis');
+  // }
+  // if (!Array.isArray(ingredients) || ingredients.length === 0) {
+  //   throw new ValidationError('La liste des ingrédients est requise');
+  // }
+  // for (const ingredient of ingredients) {
+  //   if (!ingredient.name) {
+  //     throw new ValidationError('Le nom de chaque ingrédient est requis');
+  //   }
+  //   if (!Number.isFinite(ingredient.ingredientId) || ingredient.ingredientId <= 0) {
+  //     throw new ValidationError("L'ID de chaque ingrédient est requis");
+  //   }
+  //   if (!ingredient.quantity || isNaN(ingredient.quantity) || ingredient.quantity <= 0) {
+  //     throw new ValidationError('La quantité de chaque ingrédient doit être un nombre positif');
+  //   }
+  //   if (!ingredient.unit) {
+  //     throw new ValidationError("L'unité de chaque ingrédient est requise");
+  //   }
+  //   if (!Number.isFinite(ingredient.unitId) || ingredient.unitId <= 0) {
+  //     throw new ValidationError("L'ID de l'unité est requis pour chaque ingrédient");
+  //   }
+  // }
+  // if (!Array.isArray(steps) || steps.length === 0) {
+  //   throw new ValidationError('La liste des étapes est requise');
+  // }
+  // for (const step of steps) {
+  //   if (!step.description) {
+  //     throw new ValidationError('La description de chaque étape est requise');
+  //   }
+  // }
+
   const preparationTimeNumber = Number(preparationTime);
   const cookingTimeNumber = Number(cookingTime);
-
-  if (!title) {
-    throw new ValidationError('Le titre est requis');
-  }
-  if (!isNonNegativeNumber(preparationTimeNumber)) {
-    throw new ValidationError('La durée de préparation est requise');
-  }
-  if (!isNonNegativeNumber(cookingTimeNumber)) {
-    throw new ValidationError('La durée de cuisson est requise');
-  }
-  if (!isPositiveNumber(defaultServings)) {
-    throw new ValidationError('Le nombre de portions par défaut est requis');
-  }
-  if (!isPositiveNumber(declaredDifficulty)) {
-    throw new ValidationError('La difficulté déclarée est requise');
-  }
-  if (!statusId || isNaN(statusId)) {
-    throw new ValidationError("L'ID du status est requis");
-  }
-  if (!Array.isArray(tagIds) || tagIds.length === 0) {
-    throw new ValidationError('Au moins un tag est requis');
-  }
-  if (!Array.isArray(ingredients) || ingredients.length === 0) {
-    throw new ValidationError('La liste des ingrédients est requise');
-  }
-  for (const ingredient of ingredients) {
-    if (!ingredient.name) {
-      throw new ValidationError('Le nom de chaque ingrédient est requis');
-    }
-    if (!Number.isFinite(ingredient.ingredientId) || ingredient.ingredientId <= 0) {
-      throw new ValidationError("L'ID de chaque ingrédient est requis");
-    }
-    if (!ingredient.quantity || isNaN(ingredient.quantity) || ingredient.quantity <= 0) {
-      throw new ValidationError('La quantité de chaque ingrédient doit être un nombre positif');
-    }
-    if (!ingredient.unit) {
-      throw new ValidationError("L'unité de chaque ingrédient est requise");
-    }
-    if (!Number.isFinite(ingredient.unitId) || ingredient.unitId <= 0) {
-      throw new ValidationError("L'ID de l'unité est requis pour chaque ingrédient");
-    }
-  }
-  if (!Array.isArray(steps) || steps.length === 0) {
-    throw new ValidationError('La liste des étapes est requise');
-  }
-  for (const step of steps) {
-    if (!step.description) {
-      throw new ValidationError('La description de chaque étape est requise');
-    }
-  }
-
   const isPublishedParent =
     currentRecipe.status?.label === 'published' && !currentRecipe.parent_recipe_id;
   if (isPublishedParent) {
     const existingChild = await findChildVersionByParentId(
       currentRecipe.recipe_id,
-      data.user.user_id
+      data.user.userId
     );
 
     if (existingChild) {
@@ -492,7 +494,7 @@ const editRecipe = async (recipeId, data) => {
       photoUrl,
       declaredDifficulty,
       isOfficial: currentRecipe.is_official,
-      userId: data.user.user_id,
+      userId: data.user.userId,
       statusId,
       tagIds,
       ingredients,
@@ -501,8 +503,8 @@ const editRecipe = async (recipeId, data) => {
     });
 
     const messageByStatus = {
-      1: 'Version brouillon créée',
-      2: 'Version en attente créée',
+      1: 'Brouillon sauvegardé',
+      2: 'Modification soumise à vérification, un administrateur traitera bientôt votre demande',
     };
 
     return {

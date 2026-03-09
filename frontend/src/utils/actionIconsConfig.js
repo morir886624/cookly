@@ -27,7 +27,7 @@ export const ACTION_ICONS = {
   Supprimer: { icon: Trash2, color: 'var(--color-error-500)', size: 24 },
   Masquer: { icon: EyeOff, color: 'var(--color-warning-500)', size: 24 },
   Signaler: { icon: Flag, color: 'var(--color-error-500)', size: 24 },
-  Corriger: { icon: TriangleAlert, color: 'var(--color-warning-500)', size: 24 },
+  Corriger: { icon: Pencil, color: 'var(--color-secondary-500)', size: 24 },
   Valider: { icon: CheckCircle, color: 'var(--color-success-500)', size: 24 },
   Bannir: { icon: Ban, color: 'var(--color-error-500)', size: 24 },
   'Promouvoir admin': { icon: MoveUp, color: 'var(--color-success-500', size: 24 },

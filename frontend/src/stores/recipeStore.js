@@ -133,6 +133,10 @@ export const useRecipeStore = create(
     })),
     {
       name: 'recipe-store',
+      partialize: (state) => ({
+        recipePortions: state.recipePortions,
+        selectedFilters: state.selectedFilters,
+      }),
     }
   )
 );
