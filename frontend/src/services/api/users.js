@@ -1,6 +1,7 @@
 import { toast } from 'react-toastify';
 import fetchWithAuth from './apiClient';
 import { API_URL } from './config';
+import { DateTime } from 'luxon';
 
 /**
  * Fetch all users from the API (admin panel).
@@ -234,5 +235,49 @@ export const getMyRecipes = async (userId, status) => {
       if (import.meta.env.DEV) console.error('getMyRecipes error:', error);
     }
     return { recipes: [], total: 0 };
+  }
+};
+
+/* ------------------------------------------------------------- */
+/*                      GDPR Exports                             */
+/* ------------------------------------------------------------- */
+
+export const exportUserData = async (userId) => {
+  const toastId = toast.loading('Export en cours....');
+  try {
+    const response = await fetch(`${API_URL}/users/${userId}/export`, {
+      method: 'GET',
+      credentials: 'include',
+    });
+
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.error?.message || `Erreur ${response.status}`);
+    }
+
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const date = DateTime.now().toISODate();
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `mes-donnees-cookly-${date}.zip`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    toast.update(toastId, {
+      render: 'Export téléchargé',
+      type: 'success',
+      isLoading: false,
+      autoClose: 3000,
+    });
+  } catch (error) {
+    toast.update(toastId, {
+      render: error.message || "Erreur lors de l'export",
+      type: 'error',
+      isLoading: false,
+      autoClose: 4000,
+    });
   }
 };

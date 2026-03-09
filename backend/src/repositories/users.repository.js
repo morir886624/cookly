@@ -220,7 +220,7 @@ const updateDefaultServings = async (userId, defaultServings) => {
   });
 };
 
-/* ---------------------- AUTOMATED CLEANUP---------------------- */
+/* ---------------------- AUTOMATED CLEANUP ---------------------- */
 
 const findUserToWipe = async () => {
   const cutoff = DateTime.now().minus({ days: 30 }).toJSDate();
@@ -233,15 +233,6 @@ const findUserToWipe = async () => {
   });
 };
 
-/**
- * Wipe all PII for a user pending deletion (RGPD).
- *  UPDATE THIS LIST when adding new personal data fields to the users table:
- * - name, surname — identity
- * - email — replaced with void address to preserve uniqueness constraint
- * - pseudonyme — replaced with anonymous placeholder
- * - password_hash — invalidated
- * - avatar_url — photo removed
- */
 const wipeUserPersonnalInfo = async (userId) => {
   return prisma.users.update({
     where: { user_id: userId },
@@ -252,6 +243,64 @@ const wipeUserPersonnalInfo = async (userId) => {
       pseudonyme: `[supprimé_${userId}]`,
       password_hash: 'DELETED',
       avatar_url: null,
+    },
+  });
+};
+
+/* ---------------------- GDPR EXPORT ---------------------- */
+
+const exportUserData = async (userId) => {
+  return prisma.users.findUnique({
+    where: { user_id: userId },
+    omit: {
+      password_hash: true,
+      email_verify_token: true,
+      email_verify_expires: true,
+      password_reset_expires: true,
+      password_reset_token: true,
+    },
+    include: {
+      roles: { select: { label: true } },
+      recipes: {
+        include: {
+          recipe_tags: { include: { tags: { select: { label: true } } } },
+          steps: { select: { step_order: true, description: true } },
+        },
+      },
+      reviews: {
+        select: {
+          reviews_id: true,
+          quality_rating: true,
+          perceived_difficulty: true,
+          comment_text: true,
+          created_at: true,
+          updated_at: true,
+          is_edited: true,
+          recipe_id: true,
+        },
+      },
+      shopping_lists: {
+        include: {
+          shopping_lists_recipes: {
+            include: { recipes: { select: { recipe_id: true, title: true } } },
+          },
+        },
+      },
+      active_shopping_lists: true,
+      user_favorites: {
+        include: { recipes: { select: { recipe_id: true, title: true } } },
+      },
+      user_preferences: { select: { default_servings: true } },
+      notifications: {
+        select: {
+          type: true,
+          message: true,
+          target_type: true,
+          target_id: true,
+          read_at: true,
+          created_at: true,
+        },
+      },
     },
   });
 };
@@ -273,4 +322,5 @@ export {
   updateDefaultServings,
   findUserToWipe,
   wipeUserPersonnalInfo,
+  exportUserData,
 };

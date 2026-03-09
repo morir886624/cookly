@@ -13,6 +13,7 @@ import {
   updateProfile,
   updateAvatar,
   updatePendingEmail,
+  exportUserData,
 } from '../repositories/users.repository.js';
 import {
   findByIdWithPassword,
@@ -27,6 +28,8 @@ import {
 import { generateEmailVerificationToken } from '../utils/jwt.js';
 import cloudinary from '../config/cloudinary.js';
 import bcrypt from 'bcrypt';
+import JSZip from 'jszip';
+import { DateTime } from 'luxon';
 import { snakeToCamel } from '../utils/formatKeys.js';
 import { sendEmailChangeVerification } from './mail.service.js';
 
@@ -282,6 +285,56 @@ const updateUserAvatarService = async (userId, file) => {
   return { avatarUrl };
 };
 
+/* ---------------------- GDPR EXPORT ---------------------- */
+
+const exportUserDataService = async (userId) => {
+  const raw = await exportUserData(userId);
+  if (!raw) throw new NotFoundError(`Utilisateur ${userId} introuvable`);
+
+  const data = snakeToCamel(raw);
+  const zip = new JSZip();
+  const date = DateTime.now().toISODate();
+
+  zip.file(
+    'profil.json',
+    JSON.stringify(
+      {
+        userId: data.userId,
+        name: data.name,
+        surname: data.surname,
+        pseudonyme: data.pseudonyme,
+        email: data.email,
+        pendingEmail: data.pendingEmail ?? null,
+        avatarUrl: data.avatarUrl ?? null,
+        role: data.roles?.label ?? null,
+        createdAt: data.createdAt,
+        updatedAt: data.updatedAt,
+        isActive: data.isActive,
+        emailVerified: data.emailVerified,
+      },
+      null,
+      2
+    )
+  );
+  zip.file('recettes.json', JSON.stringify(data.recipes ?? [], null, 2));
+  zip.file('avis.json', JSON.stringify(data.reviews ?? [], null, 2));
+  zip.file('listes-de-courses.json', JSON.stringify(data.shoppingLists ?? [], null, 2));
+  zip.file('liste-active.json', JSON.stringify(data.activeShoppingLists ?? null, null, 2));
+  zip.file(
+    'favoris.json',
+    JSON.stringify(
+      (data.userFavorites ?? []).map((f) => ({ recipeId: f.recipeId, title: f.recipes?.title })),
+      null,
+      2
+    )
+  );
+  zip.file('preferences.json', JSON.stringify(data.userPreferences ?? {}, null, 2));
+  zip.file('notifications.json', JSON.stringify(data.notifications ?? [], null, 2));
+
+  const buffer = await zip.generateAsync({ type: 'nodebuffer' });
+  return { buffer, date };
+};
+
 export {
   findAllUsers,
   updateUserRole,
@@ -294,4 +347,5 @@ export {
   unbanUserService,
   updateUserProfileService,
   updateUserAvatarService,
+  exportUserDataService,
 };

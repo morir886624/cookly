@@ -1,13 +1,19 @@
 import Button from '@/components/atoms/button/Button';
 import styles from './Profile.module.css';
-import { useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { ChartColumn, Settings, ShieldHalf, Triangle, TriangleAlert } from 'lucide-react';
 import PortionsCounter from '@/components/atoms/portions-counter/PortionsCounter';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import useLoginStore from '@/stores/loginStore';
 import useNotificationsStore from '@/stores/notificationsStore';
-import { fetchRecipesByStatus, getMyRecipes, getReports, updatePreferences } from '@/services/api';
+import {
+  exportUserData,
+  fetchRecipesByStatus,
+  getMyRecipes,
+  getReports,
+  updatePreferences,
+} from '@/services/api';
 import { roleTranslate } from '@/utils/translation';
 import { cloudinaryUrl } from '@/utils/cloudinaryUrl';
 import { useFavoriteStore } from '@/stores/favoriteStore';
@@ -35,6 +41,7 @@ const Profile = () => {
   const [hiddenRecipesCount, setHiddenRecipesCount] = useState(0);
   const [createdRecipeCount, setCreatedRecipeCount] = useState(0);
   const [usersDefaultServings, setUsersDefaultServings] = useState(user.defaultServings || '-');
+  const [isExporting, setIsExporting] = useState(false);
   const navigate = useNavigate();
 
   const { markAllRead } = useNotificationsStore();
@@ -105,6 +112,13 @@ const Profile = () => {
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [usersDefaultServings]);
+
+  // Export data
+  const handleExport = async () => {
+    setIsExporting(true);
+    await exportUserData(user.userId);
+    setIsExporting(false);
+  };
 
   const showBanner = (isModerator || isAdmin) && pendingReportsCount > 0;
 
@@ -229,6 +243,34 @@ const Profile = () => {
               onIncrement={() => setUsersDefaultServings((prev) => prev + 1)}
               onDecrement={() => setUsersDefaultServings((prev) => prev - 1)}
             />
+          </div>
+        </details>
+
+        <details className={styles.defaultServings}>
+          <summary>
+            <h3>Données personnelles</h3>
+            <Triangle />
+          </summary>
+          <div className={styles.rgpdContent}>
+            <p className={styles.rgpdText}>
+              Les informations renseignées sur votre profil sont collectées et utilisées par Cookly
+              aux fins de gestion de votre compte. Le traitement repose de fait sur notre intérêt
+              légitime à garantir le bon fonctionnement du produit et de nos services associés.
+              Elles sont à destination exclusive des services concernés de Cookly et ne sont en
+              aucun cas transmises. Elles sont conservées pendant toute la durée du compte actif et
+              peuvent être supprimées sur simple demande à l&apos;administration ou lors de la
+              suppression de votre compte. Vous pouvez accéder et exporter vos données grâce au
+              bouton ci-dessous. Vous disposez également du droit d&apos;opposition tel que
+              mentionné dans les dispositions du Règlement UE 2016/679 dit RGPD.
+            </p>
+            <div className={styles.rgpdActions}>
+              <Button variant="ghost" onClick={handleExport} disabled={isExporting}>
+                {isExporting ? 'Export en cours...' : 'Export de données'}
+              </Button>
+              <NavLink to="/rgpd" className={styles.rgpdLink}>
+                Politique des données
+              </NavLink>
+            </div>
           </div>
         </details>
       </section>

@@ -7,6 +7,7 @@ import {
   restoreAccountService,
   updateUserProfileService,
   updateUserAvatarService,
+  exportUserDataService,
 } from '../services/users.service.js';
 import { ForbiddenError, ValidationError } from '../utils/errors.js';
 
@@ -14,23 +15,12 @@ import { fetchUserFavorites, addFavorites, removeFavorites } from '../services/u
 
 import { fetchMyRecipes } from '../services/recipes.service.js';
 import { updateDefaultServings } from '../repositories/users.repository.js';
-/**
- * GET /api/admin/users
- * List all users (admin only)
- * @todo Make sure route is protected
- */
+
 const getAllUsers = async (req, res) => {
   const users = await findAllUsers();
   res.status(200).json({ users, total: users.length });
 };
 
-/**
- * PATCH /api/users/:id/role
- * Update user role (admin only)
- *
- * Request body: { role: string } - Role label (user, moderator)
- * @todo Make sure route is protected
- */
 const updateUserRoleHandler = async (req, res) => {
   // Validate userId
   const userId = parseInt(req.params.id);
@@ -51,9 +41,6 @@ const updateUserRoleHandler = async (req, res) => {
   });
 };
 
-/**
- * GET /users/:id/favorites
- */
 const getFavorites = async (req, res) => {
   const { id } = req.params;
 
@@ -69,9 +56,6 @@ const getFavorites = async (req, res) => {
   res.status(200).json({ recipes: favorites });
 };
 
-/**
- * POST /users/:id/favorites
- */
 const addFavorite = async (req, res) => {
   const { id } = req.params;
   const { recipeId } = req.body;
@@ -87,10 +71,6 @@ const addFavorite = async (req, res) => {
   res.status(201).json(result);
 };
 
-/**
- * DELETE /users/:id/favorites/:recipeId
- * Supprime une recette des favoris de l'utilisateur
- */
 const removeFavorite = async (req, res) => {
   const { id, recipeId } = req.params;
 
@@ -127,11 +107,6 @@ const restoreAccountHandler = async (req, res) => {
 
 /* ---------------------- BAN/UNBAN ---------------------- */
 
-/**
- * PATCH /api/users/:id/ban
- * Ban a user (admin only)
- * Request body: { reason: string, until: string (ISO date) }
- */
 const banUserHandler = async (req, res) => {
   const userId = parseInt(req.params.id);
   if (isNaN(userId)) {
@@ -147,10 +122,6 @@ const banUserHandler = async (req, res) => {
   });
 };
 
-/**
- * PATCH /api/users/:id/unban
- * Remove ban from a user (admin only - enforced by middleware)
- */
 const unbanUserHandler = async (req, res) => {
   const userId = parseInt(req.params.id);
   if (isNaN(userId)) {
@@ -165,10 +136,6 @@ const unbanUserHandler = async (req, res) => {
   });
 };
 
-/**
- * GET /api/users/recipes?status=draft,published,draft,hidden
- * Fetch all recipes created by the authenticated user
- */
 const getMyRecipes = async (req, res) => {
   const user = req.user;
   if (!user) {
@@ -185,11 +152,6 @@ const getMyRecipes = async (req, res) => {
 
 /* ---------------------- PROFILE UPDATE ---------------------- */
 
-/**
- * PATCH /api/users/:id
- * Update user profile (pseudonyme, email)
- * @todo Use email verification like for account creation
- */
 const updateProfileHandler = async (req, res) => {
   const userId = parseInt(req.params.id);
   if (isNaN(userId)) {
@@ -208,10 +170,6 @@ const updateProfileHandler = async (req, res) => {
   });
 };
 
-/**
- * PUT /api/users/:id/avatar
- * Upload user avatar (Multer parses the file before this runs)
- */
 const uploadUserAvatarHandler = async (req, res) => {
   const userId = parseInt(req.params.id);
   if (isNaN(userId)) {
@@ -243,6 +201,22 @@ const updatePrefencesHandler = async (req, res) => {
   res.status(200).json({ message: 'Préférences mises à jour' });
 };
 
+const exportUserDataHandler = async (req, res) => {
+  const userId = Number(req.params.id);
+  console.log('userId:', userId, 'auth :', req.user.userId);
+  if (isNaN(userId)) throw new ValidationError('ID utilisateur invalide');
+  if (req.user.userId !== userId) {
+    throw new ForbiddenError('Vous ne pouvez exporter que vos propres données');
+  }
+  const { buffer, date } = await exportUserDataService(userId);
+  res.set({
+    'Content-Type': 'application/zip',
+    'Content-Disposition': `attachement; filename="mes-donnees-cookly-${date}.zip`,
+    'Content-Length': buffer.length,
+  });
+  res.send(buffer);
+};
+
 export {
   getAllUsers,
   updateUserRoleHandler,
@@ -257,4 +231,5 @@ export {
   updateProfileHandler,
   uploadUserAvatarHandler,
   updatePrefencesHandler,
+  exportUserDataHandler,
 };
