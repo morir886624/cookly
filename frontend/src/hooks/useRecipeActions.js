@@ -36,7 +36,12 @@ const useRecipeActions = (context, { onBadgeAction } = {}) => {
           await deleteRecipe(recipeId);
           removeRecipe(recipeId);
           break;
+        case 'Modifier':
+          navigate(`/recipes/${recipeId}/edit`);
+          removeRecipe(recipeId);
+          break;
         default:
+          if (import.meta.env.DEV) console.warn(`Action ${actionLabel} non implémentée`);
           break;
       }
     } else if (context === 'moderation') {
