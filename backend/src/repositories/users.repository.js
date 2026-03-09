@@ -304,6 +304,20 @@ const exportUserData = async (userId) => {
     },
   });
 };
+/*
+ * Update user password
+ * @param {number} userId - User ID to update
+ * @param {string} newPassword - New hashed password
+ */
+const updatePassword = async (userId, newPassword) => {
+  return prisma.users.update({
+    where: { user_id: userId },
+    data: {
+      password_hash: newPassword,
+      updated_at: new Date(),
+    },
+  });
+};
 
 export {
   fetchAll,
@@ -323,4 +337,5 @@ export {
   findUserToWipe,
   wipeUserPersonnalInfo,
   exportUserData,
+  updatePassword,
 };

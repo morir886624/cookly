@@ -50,5 +50,5 @@ export {
   generateRefreshToken,
   verifyToken,
   generateEmailVerificationToken,
-  verifyEmailToken,
+  verifyEmailToken
 };

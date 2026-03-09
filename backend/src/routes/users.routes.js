@@ -15,6 +15,7 @@ import {
   uploadUserAvatarHandler,
   updatePrefencesHandler,
   exportUserDataHandler,
+  updateUserPassword,
 } from '../controllers/users.controller.js';
 import { uploadAvatar } from '../middleware/multer.js';
 import { authenticate, requireAdmin } from '../middleware/authenticate.js';
@@ -74,5 +75,7 @@ router.put(
 );
 router.get('/:id/export', authenticate, asyncHandler(exportUserDataHandler));
 router.patch('/:id/preferences', authenticate, asyncHandler(updatePrefencesHandler));
+router.patch('/:id/resetPassword', authenticate, asyncHandler(updateUserPassword));
+router.put('/:id/password', authenticate, asyncHandler(updateUserPassword));
 
 export default router;

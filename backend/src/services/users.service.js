@@ -14,6 +14,7 @@ import {
   updateAvatar,
   updatePendingEmail,
   exportUserData,
+  updatePassword,
 } from '../repositories/users.repository.js';
 import {
   findByIdWithPassword,
@@ -335,6 +336,21 @@ const exportUserDataService = async (userId) => {
   return { buffer, date };
 };
 
+const updatePasswordService = async (userId, { oldPassword, newPassword }, requestingUser) => {
+  if (requestingUser.userId !== userId) throw new ForbiddenError('Accès refusé');
+
+  const user = await findByIdWithPassword(userId);
+  if (!user) {
+    throw new NotFoundError(`Utilisateur ${userId} introuvable`);
+  }
+
+  const isValid = await bcrypt.compare(oldPassword, user.password_hash);
+  if (!isValid) throw new UnauthorizedError('Mot de passe actuel incorrect');
+
+  const hashedPassword = await bcrypt.hash(newPassword, 10);
+  await updatePassword(userId, hashedPassword);
+};
+
 export {
   findAllUsers,
   updateUserRole,
@@ -348,4 +364,5 @@ export {
   updateUserProfileService,
   updateUserAvatarService,
   exportUserDataService,
+  updatePasswordService,
 };

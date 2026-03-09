@@ -8,6 +8,7 @@ import {
   updateUserProfileService,
   updateUserAvatarService,
   exportUserDataService,
+  updatePasswordService,
 } from '../services/users.service.js';
 import { ForbiddenError, ValidationError } from '../utils/errors.js';
 
@@ -217,6 +218,18 @@ const exportUserDataHandler = async (req, res) => {
   res.send(buffer);
 };
 
+const updateUserPassword = async (req, res) => {
+  const userId = parseInt(req.params.id);
+  if (isNaN(userId)) {
+    throw new ValidationError('ID utilisateur invalide');
+  }
+  const { oldPassword, newPassword } = req.body;
+  await updatePasswordService(userId, { oldPassword, newPassword }, req.user);
+  return res.status(200).json({
+    message: 'Mot de passe mis à jour aves succès',
+  });
+};
+
 export {
   getAllUsers,
   updateUserRoleHandler,
@@ -232,4 +245,5 @@ export {
   uploadUserAvatarHandler,
   updatePrefencesHandler,
   exportUserDataHandler,
+  updateUserPassword,
 };

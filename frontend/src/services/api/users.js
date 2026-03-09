@@ -98,10 +98,7 @@ export const updateUserPassword = async (userId, { oldPassword, newPassword }) =
       method: 'PUT',
       body: JSON.stringify({ oldPassword, newPassword }),
     });
-    toast.success(
-      'Modification prise en compte, un e-mail vous à été envpoyé pour confirmer votre identité',
-      { autoClose: false }
-    );
+    toast.success('Mot de passe modifié.', { autoClose: 8000 });
     return data;
   } catch (error) {
     if (!error.isAuthError || !error.status) {

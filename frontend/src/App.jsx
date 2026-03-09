@@ -46,6 +46,7 @@ function App() {
           <Route path="/recipes/:id" element={<RecipeDetails />} />
           <Route path="/session" element={<Session />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password/:token" element={<ResetPassword />} />
           <Route path="/verify-email" element={<VerifyEmail />} />
           {/* Legals */}
           <Route path="/mentions-legales" element={<MentionsLegales />} />
