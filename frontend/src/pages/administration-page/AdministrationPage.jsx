@@ -98,7 +98,7 @@ const AdministrationPage = () => {
         {resolvedReports.length === 0 ? (
           <p>Aucun signalement traité</p>
         ) : (
-          <div className={styles.list}>
+          <>
             {resolvedReports.map((group) => (
               <div key={group.targetId} className={styles.resolvedCard}>
                 <h3>Concerne : {group.type === 'recipe' ? 'Recette' : 'Commentaire'}</h3>
@@ -121,7 +121,7 @@ const AdministrationPage = () => {
                 })()}
               </div>
             ))}
-          </div>
+          </>
         )}
       </CollapsibleSection>
 
