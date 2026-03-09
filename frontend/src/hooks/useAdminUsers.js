@@ -35,10 +35,12 @@ const useAdminUsers = () => {
    */
   const updateRole = async (userId, role) => {
     try {
-      const user = users.find((u) => u.id === userId);
+      const user = users.find((u) => u.userId === userId);
       const translatedRole = roleTranslate(role);
-      toast.success(`${user.name} passé(e) en ${translatedRole}`);
-      setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, role } : u)));
+      toast.success(`${user?.pseudonyme} passé(e) en ${translatedRole}`);
+      setUsers((prev) =>
+        prev.map((u) => (u.userId === userId ? { ...u, roles: { ...u.roles, label: role } } : u))
+      );
     } catch (err) {
       setError(err.message);
     }
@@ -52,7 +54,7 @@ const useAdminUsers = () => {
   const updateBanStatus = (userId, isBanned, banInfo = null) => {
     setUsers((prev) =>
       prev.map((u) =>
-        u.id === userId
+        u.userId === userId
           ? {
               ...u,
               isBanned,
@@ -68,7 +70,7 @@ const useAdminUsers = () => {
   const updateDeletionStatus = (userId) => {
     setUsers((prev) =>
       prev.map((u) =>
-        u.id === userId ? { ...u, anonymized: false, markedForDeletionAt: null } : u
+        u.userId === userId ? { ...u, anonymized: false, markedForDeletionAt: null } : u
       )
     );
   };

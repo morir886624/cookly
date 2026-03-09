@@ -24,7 +24,7 @@ const UserCard = ({ user, actions, onAction }) => {
     recipesCreated,
     reviewsWritten,
     createdAt,
-    id,
+    userId,
     isBanned,
     banUntil,
     banReason,
@@ -78,7 +78,7 @@ const UserCard = ({ user, actions, onAction }) => {
               ))}
           </div>
           <div className={styles.actions}>
-            <ActionsPopover actions={actions} onAction={onAction} entityId={id} />
+            <ActionsPopover actions={actions} onAction={onAction} entityId={userId} />
             <div className={styles.triangle}>
               <Triangle />
             </div>

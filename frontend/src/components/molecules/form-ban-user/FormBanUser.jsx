@@ -15,7 +15,7 @@ import { Info, TriangleAlert } from 'lucide-react';
  *
  * @param {object} props
  * @param {'ban'|'suspend'} props.type - Type of action
- * @param {object} props.user - User to ban/suspend { id, pseudonyme }
+ * @param {object} props.user - User to ban/suspend { userId, pseudonyme }
  * @param {Function} props.onSubmit - Callback with (userId, reason, until)
  * @param {Function} props.onClose - Callback to close the form
  * @param {ref} ref - Ref to the dialog element
@@ -77,7 +77,7 @@ const FormBanUser = forwardRef(function FormBanUser({ type, user, onSubmit, onCl
 
     const until = calculateUntilDate();
 
-    await onSubmit(user.id, reason, until);
+    await onSubmit(user.userId, reason, until);
 
     reset();
     handleClose();
