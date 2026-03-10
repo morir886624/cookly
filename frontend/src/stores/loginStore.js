@@ -9,6 +9,7 @@ import useNotificationsStore from './notificationsStore';
 import { API_URL } from '@/services/api/config';
 import { useCreateRecipeStore } from './useCreateRecipeStore';
 import { useSessionStore } from './sessionStore';
+import fetchWithAuth from '@/services/api/apiClient';
 
 const useLoginStore = create(
   persist(
@@ -56,27 +57,7 @@ const useLoginStore = create(
         const { setOwner } = useSessionStore.getState();
 
         try {
-          let response = await fetch(`${API_URL}/auth/me`, {
-            credentials: 'include',
-          });
-
-          if (response.status === 401) {
-            const refreshRes = await fetch(`${API_URL}/auth/refresh`, {
-              method: 'POST',
-              credentials: 'include',
-            });
-            if (!refreshRes.ok) {
-              set({ user: null, isAuthenticated: false });
-            }
-            response = await fetch(`${API_URL}/auth/me`, {
-              credentials: 'include',
-            });
-          }
-          if (!response.ok) {
-            set({ user: null, isAuthenticated: false });
-            return;
-          }
-          const userData = await response.json();
+          const userData = await fetchWithAuth(`${API_URL}/auth/me`, { silent: true });
           set({ user: userData, isAuthenticated: true });
           setOwner(userData.userId);
         } catch {

@@ -1,101 +1,101 @@
 import useLoginStore from '@/stores/loginStore';
 import { API_URL } from './config';
 
-const tryRefresh = async () => {
-  try {
-    const res = await fetch(`${API_URL}/auth/refresh`, {
-      method: 'POST',
-      credentials: 'include',
-    });
-    return res.ok;
-  } catch {
-    return false;
+let isRefreshing = false;
+let waitingQueue = [];
+
+const flushQueue = (success) => {
+  waitingQueue.forEach((p) => {
+    success ? p.resolve() : p.reject(new Error('Session expirée'));
+  });
+  waitingQueue = [];
+};
+
+const doRefresh = () =>
+  fetch(`${API_URL}/auth/refresh`, { method: 'POST', credentials: 'include' })
+    .then((res) => res.ok)
+    .catch(() => false);
+
+const handleResponse = async (response) => {
+  if (response.status === 204) return null;
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    const error = new Error(errorData.error?.message || `Erreur ${response.status}`);
+    error.status = response.status;
+    error.isAuthError = false;
+    throw error;
   }
+  return response.json();
 };
 
 /**
- * Authenticated fetch wrapper that automatically includes Bearer token
+ * Authenticated fetch wrapper with automatic token refresh and request queuing.
+ * Cookies are handled by the browser — no token injection needed.
  *
- * @param {string} url - The API endpoint URL
- * @param {object} options - Fetch options (method, body, headers, etc.)
- * @returns {Promise<any>} - Response data
+ * On 401: the first caller triggers a token refresh and takes a lock.
+ * Concurrent callers suspend and queue until the refresh resolves,
+ * then all retry their original request in one coordinated wave.
+ *
+ * On refresh failure: queued callers are rejected, session is cleared,
+ * and the user is redirected to /login — unless `silent: true` is passed,
+ * in which case the function just throws (used by initAuth on page load).
+ *
+ * @param {string} url
+ * @param {object} [options] - Standard fetch options
+ * @param {boolean} [options.silent=false] - Suppress redirect on auth failure
+ * @returns {Promise<any>} Parsed JSON response, or null for 204
  */
 const fetchWithAuth = async (url, options = {}) => {
-  // Prepare headers
-  const headers = {
-    Accept: 'application/json',
-    ...options.headers,
-  };
+  const { silent = false, ...fetchOptions } = options;
 
-  if (!(options.body instanceof FormData)) {
-    headers['Content-type'] = 'application/json';
+  const headers = { Accept: 'application/json', ...fetchOptions.headers };
+  if (!(fetchOptions.body instanceof FormData)) {
+    headers['Content-Type'] = 'application/json';
   }
 
-  try {
-    const response = await fetch(url, {
-      ...options,
-      headers,
-      credentials: 'include',
-    });
+  const attempt = () => fetch(url, { ...fetchOptions, headers, credentials: 'include' });
 
-    // Handle 401 - Invalid/expired token
-    if (response.status === 401) {
-      const refreshed = await tryRefresh();
-      if (refreshed) {
-        const retry = await fetch(url, { ...options, headers, credentials: 'include' });
-        if (retry.status === 204) return null;
-        if (!retry.ok) {
-          const errorData = await retry.json();
-          const error = new Error(errorData.error?.message || `Erreur ${retry.status}`);
-          error.status = retry.status;
-          error.isAuthError = false;
-          throw error;
-        }
-        return await retry.json();
-      }
+  let response = await attempt();
 
-      //Refresh failed - Expire session
-      const { logoutUser } = useLoginStore.getState();
-      logoutUser();
-
-      let message = 'Votre session a expiré';
-      try {
-        const errorData = await response.json();
-        message = errorData.error?.message || message;
-      } catch {
-        // If parsing fails, use fallback
-      }
-
-      const error = new Error(message);
-      error.isAuthError = true;
-      error.status = 401;
-      window.location.href = '/login?sessionExpired=true';
-      throw error;
-    }
-
-    // Handle other errors - Using backend message
-    if (!response.ok) {
-      const errorData = await response.json();
-      const error = new Error(errorData.error?.message || `Erreur ${response.status}`);
-      error.status = response.status;
-      error.isAuthError = false;
-      throw error;
-    }
-    if (response.status === 204) return null;
-    // Parse and return successful message
-    return await response.json();
-  } catch (error) {
-    // Re-throw if already formatted
-    if (error.isAuthError !== undefined || error.status) {
-      throw error;
-    }
-
-    // Network error (fetch failed entirely)
-    if (import.meta.env.DEV) console.error('Network Error:', error);
-    const networkError = new Error('Erreur de connexion au serveur');
-    networkError.isAuthError = false;
-    throw networkError;
+  if (response.status !== 401) {
+    // Not 401, let handleResponse deal with it (success or other error)
+    return handleResponse(response);
   }
+
+  // isRefreshing is false → first caller to hit 401, skip the queue
+  if (isRefreshing) {
+    // On second try, capture promise into waitingQueue that'll either throw an error
+    // or get flushed on resolution
+    await new Promise((resolve, reject) => waitingQueue.push({ resolve, reject }));
+    response = await attempt();
+    return handleResponse(response);
+  }
+
+  // Get straight here on first 401 try, go the api/auth/refresh route
+  isRefreshing = true;
+  const refreshed = await doRefresh();
+  isRefreshing = false;
+
+  if (refreshed) {
+    // Wake up queued callers so they can retry with the new cookie
+    flushQueue(true);
+    response = await attempt();
+    // Attempt should return 200 and data, or error
+    return handleResponse(response);
+  }
+
+  // Nothing worked flushQueue returns an error
+  flushQueue(false);
+
+  if (!silent) {
+    useLoginStore.getState().logoutUser();
+    window.location.href = '/login?sessionExpired=true';
+  }
+
+  const error = new Error('Votre session a expiré');
+  error.isAuthError = true;
+  error.status = 401;
+  throw error;
 };
 
 export default fetchWithAuth;
