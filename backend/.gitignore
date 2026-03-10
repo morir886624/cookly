@@ -9,6 +9,7 @@ node_modules
 
 # Tests
 coverage
+reports
 
 *.log
 *.env.local
@@ -17,3 +18,6 @@ hash.js
 
 # Personnal js playground
 test.js
+
+# stryker temp files
+.stryker-tmp
