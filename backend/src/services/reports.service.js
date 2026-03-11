@@ -168,7 +168,6 @@ const resolveReport = async (reportId, type, action, adminId) => {
         // Review may already be deleted by a previous report in the same group
       }
     }
-    // TODO: delete recipe (soft delete for now)
   }
 
   if (!ADMIN_ACTIONS.includes(action)) {

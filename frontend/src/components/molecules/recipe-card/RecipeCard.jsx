@@ -10,7 +10,6 @@ import { getRecipePlaceholder } from '@/utils/recipePlaceholders';
 import { cloudinarySrcset, cloudinaryUrl } from '@/utils/cloudinaryUrl';
 import { useRef } from 'react';
 import ConfirmModal from '../confirm-modal/ConfirmModal';
-//TODO: Check logic for choosibng declared vs perceived difficulty
 
 /**
  * Recipe card component - displays recipe info with conditional actions menu

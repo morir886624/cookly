@@ -17,7 +17,6 @@ import { fetchRecipeForEdit } from '@/services/api';
  * RecipeCreate page
  *
  * @returns {JSX.Element}
- * @todo points d'étapes
  */
 const RecipeCreate = () => {
   const [step, setStep] = useState(1);
@@ -134,6 +133,7 @@ const RecipeCreate = () => {
   if (isLoadingRecipe) {
     return (
       <>
+        <title>Modifier une recette | Cookly</title>
         <PageHeader
           title="Modifier une recette"
           subtitle="Chargement des données de la recette..."
@@ -150,6 +150,15 @@ const RecipeCreate = () => {
 
   return (
     <>
+      <title>Création de recette | Cookly</title>
+      <meta
+        name="description"
+        content={
+          isEditMode
+            ? 'Modifiez votre recette existante.'
+            : 'Partagez une nouvelle recette avec la communauté Cookly.'
+        }
+      />
       {/* TODO : add état avancement */}
       <PageHeader
         title={isEditMode ? 'Modifier une recette' : 'Créer une recette'}

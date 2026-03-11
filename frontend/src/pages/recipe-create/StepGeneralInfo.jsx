@@ -21,7 +21,6 @@ import { toast } from 'react-toastify';
  * @param {object} props
  * @param {function} props.setStep - Navigate to a different step
  * @returns {JSX.Element}
- * @todo validation des champs, gestion des erreurs, upload de photo
  */
 const StepGeneralInfo = ({ setStep }) => {
   const { recipe, setRecipeFields, addTag, removeTag } = useCreateRecipeStore();

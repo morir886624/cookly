@@ -53,6 +53,8 @@ const ResetPassword = () => {
 
   return (
     <div className={styles.resetPassword}>
+      <title>Nouveau mot de passe | Cookly</title>
+      <meta name="description" content="Choisissez un nouveau mot de passe pour votre compte Cookly." />
       <h1>Nouveau mot de passe</h1>
       <form className={styles.resetForm} onSubmit={handleSubmit(onSubmit)}>
         <FormGroup

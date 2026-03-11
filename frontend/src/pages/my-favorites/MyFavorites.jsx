@@ -58,6 +58,7 @@ const MyFavorites = () => {
   return (
     <>
       <title>Favoris | Cookly</title>
+      <meta name="description" content="Retrouvez toutes vos recettes favorites sauvegardées sur Cookly." />
       <div className={styles.myFavorites}>
         <Filter tags={tags} selectedFilters={selectedFilters} onFilterChange={setSelectedFilters} />
 

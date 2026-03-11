@@ -17,8 +17,6 @@ import { useMyRecipesStore } from '@/stores/recipeStore';
 const useRecipeActions = (context, { onBadgeAction } = {}) => {
   const navigate = useNavigate();
   const removeRecipe = useMyRecipesStore((state) => state.removeRecipe);
-  // TODO: implement when store is ready
-  // const hideRecipe = useRecipeStore((state) => state.hideRecipe);
 
   const handleRecipeAction = async (actionLabel, recipeId) => {
     if (context === 'myRecipes') {

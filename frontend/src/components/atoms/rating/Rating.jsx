@@ -10,7 +10,6 @@ import styles from './Rating.module.css';
  * @param {number} props.totalReviews - Total number of reviews
  * @returns {JSX.Element}
  *
- * @todo Replace hardcoded values with store props
  *
  * @example
  * <Rating rating={4.5} totalReviews={23} />

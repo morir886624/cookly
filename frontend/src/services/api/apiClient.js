@@ -27,7 +27,6 @@ const handleResponse = async (response) => {
   }
   return response.json();
 };
-
 /**
  * Authenticated fetch wrapper with automatic token refresh and request queuing.
  * Cookies are handled by the browser — no token injection needed.

@@ -31,8 +31,6 @@ import { DateTime } from 'luxon';
  *
  * @returns {JSX.Element} User profile page with sections and action buttons
  *
- * @todo Build fetchPendingReports() in recipeStore - currently needs implementation
- * @todo Enable real user data from useLoginStore when auth is fully implemented
  */
 const Profile = () => {
   const { user, logoutUser } = useLoginStore();
@@ -130,6 +128,11 @@ const Profile = () => {
 
   return (
     <div className={styles.profile}>
+      <title>Mon profil | Cookly</title>
+      <meta
+        name="description"
+        content="Consultez vos statistiques, recettes créées et avis sur Cookly."
+      />
       {hiddenRecipesCount > 0 && (
         <section className={`${styles.banner} ${styles.userHiddenWarning}`}>
           <div className={styles.heading}>

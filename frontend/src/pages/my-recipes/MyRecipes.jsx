@@ -77,6 +77,7 @@ const MyRecipes = () => {
   return (
     <>
       <title>Mes recettes | Cookly</title>
+      <meta name="description" content="Gérez vos recettes publiées et brouillons sur Cookly." />
       <Filter tags={tags} selectedFilters={selectedFilters} onFilterChange={handleFilterChange} />
       <div className={styles.myRecipes}>
         <PageHeader

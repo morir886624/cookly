@@ -364,6 +364,8 @@ const ShoppingList = () => {
 
   return (
     <div className={styles.shoppingList}>
+      <title>Liste de courses | Cookly</title>
+      <meta name="description" content="Gérez votre liste de courses consolidée à partir de vos recettes de batch cooking." />
       <PageHeader
         title="Ma liste de course"
         subtitle={

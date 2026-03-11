@@ -86,6 +86,8 @@ const Session = () => {
 
   return (
     <div className={styles.session}>
+      <title>Ma session | Cookly</title>
+      <meta name="description" content="Organisez votre session de batch cooking : sélectionnez vos recettes et planifiez votre préparation." />
       <PageHeader
         title="Ma session"
         subtitle={

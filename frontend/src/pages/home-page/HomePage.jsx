@@ -90,6 +90,7 @@ const HomePage = () => {
       <Filter tags={tags} selectedFilters={selectedFilters} onFilterChange={handleFilterChange} />
       <div className={styles.heading}>
         <title>Recettes | Cookly</title>
+        <meta name="description" content="Découvrez des recettes de batch cooking, filtrez par tags, difficulté et temps de préparation." />
         <h1>Découvrez nos recettes</h1>
         <p>Batch cooking simplifié : recettes + liste de courses automatique</p>
       </div>

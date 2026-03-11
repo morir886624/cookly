@@ -221,12 +221,16 @@ const RecipeDetails = () => {
   // ---------------------- Render ----------------------
   return (
     <div className={styles.recipeDetails}>
+      <title>Détails de recette | Cookly</title>
+      <meta
+        name="description"
+        content={`Recette "${recipe.title}" — ingrédients, étapes de préparation et avis de la communauté Cookly.`}
+      />
       <RecipeBanner
         status={recipe.status}
         reasons={recipe.moderationReasons}
         userRole={user?.role}
       />
-      <title>Détails | Cookly</title>
       {/* Hero image */}
       <div className={styles.imageHero}>
         <img
@@ -366,8 +370,8 @@ const RecipeDetails = () => {
                       {reviews.map((review) => {
                         return (
                           <ReviewCard
-                            key={review.id || review.reviewId}
-                            reviewId={review.id || review.reviewId}
+                            key={review.reviewsId}
+                            reviewId={review.reviewsId}
                             author={review.author}
                             createdAt={review.createdAt}
                             rating={review.qualityRating}

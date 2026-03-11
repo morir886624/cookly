@@ -50,6 +50,8 @@ const AdministrationPage = () => {
 
   return (
     <div className={styles.adminPage}>
+      <title>Administration | Cookly</title>
+      <meta name="description" content="Panneau d'administration Cookly : validation des recettes, gestion des signalements et des utilisateurs." />
       <div className={styles.heading}>
         <Settings size={48} />
         <h1>Administration</h1>

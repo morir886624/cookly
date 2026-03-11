@@ -30,7 +30,6 @@ app.use(cookieParser());
 
 app.use(express.json());
 
-// Login dev TODO: à retirer un jour
 app.use(requestLogger);
 
 app.use(

@@ -174,7 +174,11 @@ const UpdateProfil = () => {
   return (
     <div className={styles.updateProfil}>
       <form onSubmit={onSubmit}>
-        <title>Modification profil - Cookly</title>
+        <title>Modification du profil | Cookly</title>
+        <meta
+          name="description"
+          content="Modifiez vos informations personnelles, votre avatar et vos préférences de compte."
+        />
         <h1>Modification du profil</h1>
         <div className={styles.avatar}>
           <h2>Photo de profil</h2>
@@ -200,7 +204,6 @@ const UpdateProfil = () => {
               <Button variant="ghost" onClick={() => fileInputRef.current?.click()}>
                 {selectedFile ? `${selectedFile.name} ✓` : 'Choisir un fichier...'}
               </Button>
-              {/* TODO: Voir pour ajouter la fonctionnalité de récupérer un fichier image (.png, .jpg, .jpeg...) et de traiter ce fichier. */}
             </div>
           </div>
         </div>
@@ -260,7 +263,6 @@ const UpdateProfil = () => {
           <Button className={styles.button} variant="primary" type="submit">
             Enregistrer
           </Button>{' '}
-          {/* TODO: Ajouter la fonctionnalité pour le submit du formulaire et implémentation dans la database. */}
           <Button
             className={styles.button}
             variant="ghost"

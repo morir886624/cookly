@@ -24,8 +24,7 @@ const LoginPage = () => {
 
   const loginSchema = {
     email: [required('Email requis'), emailCheck()],
-    // TODO: set minLenght to 12 for prod, and cpaital letter and number
-    password: [required('Mot de passe requis'), minLength(3)],
+    password: [required('Mot de passe requis'), minLength(4)],
   };
 
   const { values, errors, touched, handleChange, handleBlur, handleSubmit } = useFormControl(
@@ -75,6 +74,10 @@ const LoginPage = () => {
   return (
     <div className={styles.loginpage}>
       <title>Connexion | Cookly</title>
+      <meta
+        name="description"
+        content="Connectez-vous à votre compte Cookly ou créez-en un pour accéder à vos recettes et listes de courses."
+      />
       <h1>Connexion</h1>
       <form className={styles.loginForm} onSubmit={handleSubmit(handleLoginSubmit)}>
         <FormGroup

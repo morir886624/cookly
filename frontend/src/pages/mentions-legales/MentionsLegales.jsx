@@ -3,6 +3,8 @@ import styles from './MentionsLegales.module.css';
 const MentionsLegales = () => {
   return (
     <div className={styles.mentionsLegales}>
+      <title>Mentions légales | Cookly</title>
+      <meta name="description" content="Mentions légales de la plateforme Cookly : éditeur, hébergeur, propriété intellectuelle et responsabilités." />
       <h1>Mentions Légales</h1>
 
       <section className={styles.section}>

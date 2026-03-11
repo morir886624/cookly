@@ -49,6 +49,8 @@ const Moderation = () => {
   if (error) return <div>Erreur : {error}</div>;
   return (
     <div className={styles.moderation}>
+      <title>Modération | Cookly</title>
+      <meta name="description" content="Tableau de bord de modération des signalements de recettes et d'avis." />
       <div className={styles.heading}>
         <ShieldHalf size={48} />
         <h1>Modération</h1>

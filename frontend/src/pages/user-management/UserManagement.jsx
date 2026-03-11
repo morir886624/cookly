@@ -31,6 +31,8 @@ const UserManagement = () => {
 
   return (
     <div className={styles.userManagement}>
+      <title>Gestion des utilisateurs | Cookly</title>
+      <meta name="description" content="Administration des comptes utilisateurs : rôles, bans et suppressions." />
       <h1>Gestion des utilisateurs</h1>
       <div className={styles.userList}>
         {users.map((user) => (

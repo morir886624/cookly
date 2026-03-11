@@ -3,6 +3,8 @@ import styles from './Rgpd.module.css';
 const Rgpd = () => {
   return (
     <div className={styles.rgpd}>
+      <title>RGPD & Cookies | Cookly</title>
+      <meta name="description" content="Politique de protection des données personnelles et des cookies de la plateforme Cookly." />
       <h1>Politique de Protection des Données & Cookies</h1>
 
       <section className={styles.section}>

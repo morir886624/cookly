@@ -7,37 +7,8 @@ import {
 } from '../repositories/reviews.repository.js';
 import { updateReportStatus } from '../repositories/reports.repository.js';
 import { ConflictError, ForbiddenError, NotFoundError } from '../utils/errors.js';
+import { snakeToCamel } from '../utils/formatKeys.js';
 
-/**
- * Transform DB review to API review (camelCase)
- *
- * @param {object} dbReview
- * @returns {object}
- */
-const transformReview = (dbReview) => ({
-  id: dbReview.reviews_id,
-  recipeId: dbReview.recipe_id,
-  userId: dbReview.user_id,
-  qualityRating: dbReview.quality_rating,
-  perceivedDifficulty: dbReview.perceived_difficulty,
-  comment: dbReview.comment_text,
-  createdAt: dbReview.created_at,
-  updatedAt: dbReview.updated_at,
-  author: {
-    authorId: dbReview.users.user_id,
-    pseudonyme: dbReview.users.pseudonyme,
-  },
-  recipe: dbReview.recipes
-    ? {
-        id: dbReview.recipes.recipe_id,
-        title: dbReview.recipes.title,
-      }
-    : null,
-});
-
-/**
- * Fetch a single review by ID with full details
- */
 const fetchReviewById = async (reviewId) => {
   const review = await findReviewById(reviewId);
 
@@ -45,7 +16,8 @@ const fetchReviewById = async (reviewId) => {
     throw new NotFoundError('Avis non trouvé');
   }
 
-  return transformReview(review);
+  const { users, recipes, ...rest } = snakeToCamel(review);
+  return { ...rest, author: users, recipe: recipes };
 };
 
 /**

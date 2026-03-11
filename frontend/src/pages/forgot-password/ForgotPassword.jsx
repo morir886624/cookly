@@ -47,6 +47,8 @@ const ForgotPassword = () => {
 
   return (
     <div className={styles.forgotPassword}>
+      <title>Mot de passe oublié | Cookly</title>
+      <meta name="description" content="Réinitialisez votre mot de passe Cookly en recevant un lien par e-mail." />
       <h1>Mot de passe oublié ?</h1>
       <form className={styles.loginForm} onSubmit={handleSubmit(onSubmit)}>
         <p>Entrer votre adresse e-mail pour recevoir un lien de réinitialisation.</p>

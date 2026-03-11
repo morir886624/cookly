@@ -121,6 +121,7 @@ describe('reports.service - getReportById', () => {
     expect(result.reportId).toBe(1);
     expect(result.recipeId).toBe(3);
     expect(result.recipes.userId).toBe(5);
+    expect(result.createdAt).toBeInstanceOf(Date);
   });
 });
 

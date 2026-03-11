@@ -60,6 +60,11 @@ const VerifyEmail = () => {
   }
   return (
     <div className={styles.verifyEmail}>
+      <title>Vérification de l&apos;adresse e-mail | Cookly</title>
+      <meta
+        name="description"
+        content="Confirmez votre adresse e-mail pour activer ou mettre à jour votre compte Cookly."
+      />
       <div className={styles.container}>
         <h1>Vérification de votre email</h1>
 
