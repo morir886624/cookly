@@ -171,10 +171,6 @@ const RecipeDetails = () => {
       return next;
     });
 
-  const formatMinutes = (m) => `${Number(m ?? 0)} min`;
-
-  const preparationTimeStr = formatMinutes(recipe.preparationTime);
-
   const handleTabChange = (tab) => setActiveTab(tab);
 
   // Added by thomas 10/02
@@ -273,7 +269,7 @@ const RecipeDetails = () => {
           <div className={styles.diffRating}>
             <PortionsCounter portions={portions} onIncrement={handleInc} onDecrement={handleDec} />
 
-            <CookingTime cookingTime={preparationTimeStr} />
+            <CookingTime cookingTime={recipe.cookTime} preparationTime={recipe.prepTime} />
 
             <DifficultyHats difficulty={recipe.difficulty} className={styles.difficultyWrapper} />
 
