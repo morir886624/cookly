@@ -38,7 +38,7 @@ const MyRecipes = () => {
     if (!myRecipes || myRecipes.length === 0) return [];
     return filterRecipes(myRecipes, selectedFilters);
   }, [myRecipes, selectedFilters]);
-  const recipesNumber = filterRecipes.length;
+  const recipesNumber = myRecipes.length;
   const publishedRecipes = filteredRecipes.filter((r) => r.statusId === 3);
   const pendingRecipes = filteredRecipes.filter((r) => r.statusId === 2);
   const hiddenRecipes = filteredRecipes.filter((r) => r.statusId === 4);
