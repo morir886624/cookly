@@ -12,8 +12,9 @@ footer: Modélisation statique - Projet CDA - Page ${pageNo} / ${totalPages}
 ---
 
 **Date de création :** 11/01/2026 - V. KOCHER
-**Date de modification :** 22/02/2026 - T. KARCHER
+**Date de modification :** 12/03/2026 - T. KARCHER
 **Matière :** Documentation
+**Source de vérité :** `backend/prisma/schema.prisma`
 
 ---
 
@@ -33,10 +34,10 @@ Ce document regroupe les documents concernant la modélisation statique. C'est �
 
 #### 2.1.1 Tags
 
-| Attribut | Type        | Contraintes | Description        |
-| -------- | ----------- | ----------- | ------------------ |
-| tag_id   | SERIAL      | PRIMARY KEY | Identifiant unique |
-| label    | VARCHAR(50) | NOT NULL    | Libellé du tag     |
+| Attribut | Type        | Contraintes     | Description        |
+| -------- | ----------- | --------------- | ------------------ |
+| tag_id   | SERIAL      | PRIMARY KEY     | Identifiant unique |
+| label    | VARCHAR(50) | NOT NULL, UNIQUE | Libellé du tag     |
 
 #### 2.1.2 Status
 
@@ -49,10 +50,10 @@ Ce document regroupe les documents concernant la modélisation statique. C'est �
 
 #### 2.1.3 Categories
 
-| Attribut    | Type        | Contraintes | Description             |
-| ----------- | ----------- | ----------- | ----------------------- |
-| category_id | SERIAL      | PRIMARY KEY | Identifiant unique      |
-| label       | VARCHAR(50) | NOT NULL    | Libellé de la catégorie |
+| Attribut    | Type        | Contraintes     | Description             |
+| ----------- | ----------- | --------------- | ----------------------- |
+| category_id | SERIAL      | PRIMARY KEY     | Identifiant unique      |
+| label       | VARCHAR(50) | NOT NULL, UNIQUE | Libellé de la catégorie |
 
 **Usage :** Catégories d'ingrédients pour le tri de la liste de courses.
 
@@ -89,6 +90,7 @@ Ce document regroupe les documents concernant la modélisation statique. C'est �
 | surname                | VARCHAR(50)  | NOT NULL                  | Prénom                                                    |
 | pseudonyme             | VARCHAR(50)  | NOT NULL, UNIQUE          | Pseudonyme                                                |
 | email                  | VARCHAR(50)  | NOT NULL, UNIQUE          | Email                                                     |
+| avatar_url             | TEXT         | NULL                      | URL de l'avatar (Cloudinary)                              |
 | password_hash          | VARCHAR(255) | NOT NULL                  | Hash du mot de passe                                      |
 | is_active              | BOOLEAN      | DEFAULT TRUE              | Compte actif (suspension/déactivation utilisateur)        |
 | created_at             | TIMESTAMP    | DEFAULT CURRENT_TIMESTAMP | Date de création                                          |
@@ -101,6 +103,9 @@ Ce document regroupe les documents concernant la modélisation statique. C'est �
 | email_verified         | BOOLEAN      | DEFAULT FALSE             | Email vérifié via lien de confirmation                    |
 | email_verify_token     | VARCHAR(255) | NULL                      | Token temporaire pour vérification d'email                |
 | email_verify_expires   | TIMESTAMP    | NULL                      | Expiration du token de vérification                       |
+| password_reset_token   | VARCHAR(255) | NULL                      | Token pour réinitialisation du mot de passe               |
+| password_reset_expires | TIMESTAMP    | NULL                      | Expiration du token de réinitialisation                   |
+| pending_email          | VARCHAR(50)  | NULL                      | Email en attente de vérification (changement d'email)     |
 | role_id                | INTEGER      | NOT NULL, FK → Roles      | Rôle de l'utilisateur                                     |
 
 **Notes :**
@@ -139,6 +144,8 @@ Ce document regroupe les documents concernant la modélisation statique. C'est �
 | description         | TEXT         |                           | Description                    |
 | created_at          | TIMESTAMP    | DEFAULT CURRENT_TIMESTAMP | Date de création               |
 | updated_at          | TIMESTAMP    | DEFAULT CURRENT_TIMESTAMP | Date de modification           |
+| deleted_at          | TIMESTAMP    | NULL                      | Date de suppression (soft delete) |
+| marked_for_deletion_at | TIMESTAMP | NULL                      | Date de marquage pour suppression (30j RGPD) |
 | photo_url           | TEXT         |                           | URL de la photo                |
 | is_official         | BOOLEAN      | DEFAULT FALSE             | Badge officiel                 |
 | is_sponsored        | BOOLEAN      | DEFAULT FALSE             | Badge sponsored                |
@@ -169,11 +176,11 @@ Ce document regroupe les documents concernant la modélisation statique. C'est �
 
 #### 2.4.1 Ingredients
 
-| Attribut      | Type        | Contraintes               | Description                     |
-| ------------- | ----------- | ------------------------- | ------------------------------- |
-| ingredient_id | SERIAL      | PRIMARY KEY               | Identifiant unique              |
-| name          | VARCHAR(50) | NOT NULL                  | Nom de l'ingrédient             |
-| category_id   | INTEGER     | NOT NULL, FK → Categories | Catégorie pour liste de courses |
+| Attribut      | Type        | Contraintes                   | Description                     |
+| ------------- | ----------- | ----------------------------- | ------------------------------- |
+| ingredient_id | SERIAL      | PRIMARY KEY                   | Identifiant unique              |
+| name          | VARCHAR(50) | NOT NULL, UNIQUE              | Nom de l'ingrédient             |
+| category_id   | INTEGER     | NOT NULL, FK → Categories     | Catégorie pour liste de courses |
 
 #### 2.4.2 Ingredient_units
 
@@ -210,6 +217,8 @@ Ce document regroupe les documents concernant la modélisation statique. C'est �
 | created_at           | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date de création     |
 | updated_at           | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date de modification |
 | is_edited            | BOOLEAN   | DEFAULT FALSE             | Avis modifié         |
+| is_hidden            | BOOLEAN   | DEFAULT FALSE             | Avis masqué (modérateur) |
+| is_deleted           | BOOLEAN   | DEFAULT FALSE             | Avis supprimé (soft delete) |
 | recipe_id            | INTEGER   | NOT NULL, FK → Recipes    | Recette concernée    |
 | user_id              | INTEGER   | NOT NULL, FK → Users      | Auteur de l'avis     |
 
@@ -222,8 +231,9 @@ Ce document regroupe les documents concernant la modélisation statique. C'est �
 
 | Attribut   | Type        | Contraintes               | Description                                             |
 | ---------- | ----------- | ------------------------- | ------------------------------------------------------- |
-| recipe_id  | INTEGER     | PRIMARY KEY, FK → Recipes | Recette signalée                                        |
-| user_id    | INTEGER     | PRIMARY KEY, FK → Users   | Auteur du signalement                                   |
+| report_id  | SERIAL      | PRIMARY KEY               | Identifiant unique du signalement                       |
+| recipe_id  | INTEGER     | NOT NULL, FK → Recipes    | Recette signalée                                        |
+| user_id    | INTEGER     | NOT NULL, FK → Users      | Auteur du signalement                                   |
 | reason     | TEXT        | NOT NULL                  | Motif du signalement                                    |
 | details    | TEXT        |                           | Détails supplémentaires (optionnel)                     |
 | status     | VARCHAR(20) | DEFAULT 'pending'         | Statut (pending, hidden, dismissed, resolved)           |
@@ -231,13 +241,16 @@ Ce document regroupe les documents concernant la modélisation statique. C'est �
 | treated_at | TIMESTAMP   | NULL                      | Date de traitement                                      |
 | resolution | VARCHAR(20) | NULL                      | Action effectuée (hidden, restored, deleted, dismissed) |
 | created_at | TIMESTAMP   | DEFAULT CURRENT_TIMESTAMP | Date du signalement                                     |
+
+**Contrainte :** UNIQUE(recipe_id, user_id)
 
 #### 2.5.3 Comment_reports
 
 | Attribut   | Type        | Contraintes               | Description                                             |
 | ---------- | ----------- | ------------------------- | ------------------------------------------------------- |
-| reviews_id | INTEGER     | PRIMARY KEY, FK → Reviews | Commentaire signalé                                     |
-| user_id    | INTEGER     | PRIMARY KEY, FK → Users   | Auteur du signalement                                   |
+| report_id  | SERIAL      | PRIMARY KEY               | Identifiant unique du signalement                       |
+| reviews_id | INTEGER     | NOT NULL, FK → Reviews    | Commentaire signalé                                     |
+| user_id    | INTEGER     | NOT NULL, FK → Users      | Auteur du signalement                                   |
 | reason     | TEXT        | NOT NULL                  | Motif du signalement                                    |
 | details    | TEXT        |                           | Détails supplémentaires (optionnel)                     |
 | status     | VARCHAR(20) | DEFAULT 'pending'         | Statut (pending, hidden, dismissed, resolved)           |
@@ -245,6 +258,8 @@ Ce document regroupe les documents concernant la modélisation statique. C'est �
 | treated_at | TIMESTAMP   | NULL                      | Date de traitement                                      |
 | resolution | VARCHAR(20) | NULL                      | Action effectuée (hidden, restored, deleted, dismissed) |
 | created_at | TIMESTAMP   | DEFAULT CURRENT_TIMESTAMP | Date du signalement                                     |
+
+**Contrainte :** UNIQUE(reviews_id, user_id)
 
 <div style="page-break-after:always"></div>
 
@@ -297,9 +312,24 @@ Ce document regroupe les documents concernant la modélisation statique. C'est �
 | data       | JSONB     | NOT NULL                  | Liste de courses        |
 | updated_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Date de modification    |
 
-### 2.8 Notifications
+### 2.8 Authentification et sécurité
 
-#### 2.8.1 Notifications
+#### 2.8.1 Refresh_tokens
+
+| Attribut   | Type         | Contraintes               | Description                       |
+| ---------- | ------------ | ------------------------- | --------------------------------- |
+| id         | SERIAL       | PRIMARY KEY               | Identifiant unique                |
+| user_id    | INTEGER      | NOT NULL, FK → Users      | Propriétaire du token             |
+| token_hash | VARCHAR(64)  | NOT NULL                  | Hash du token (stocké en BDD)      |
+| expires_at | TIMESTAMP    | NOT NULL                  | Date d'expiration du token        |
+| revoked_at | TIMESTAMP    | NULL                      | Date de révocation (NULL = actif) |
+| created_at | TIMESTAMP    | DEFAULT CURRENT_TIMESTAMP | Date de création                  |
+
+**Indexes :** token_hash, user_id
+
+### 2.9 Notifications
+
+#### 2.9.1 Notifications
 
 | Attribut        | Type        | Contraintes               | Description                               |
 | --------------- | ----------- | ------------------------- | ----------------------------------------- |

@@ -207,7 +207,7 @@ CREATE TABLE Recipe_tags(
 );
 
 CREATE TABLE Recipe_reports(
-   report_id SERIAl,
+   report_id SERIAL,
    recipe_id INTEGER,
    user_id INTEGER,
    reason TEXT NOT NULL,
