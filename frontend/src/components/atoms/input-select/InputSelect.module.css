@@ -17,6 +17,7 @@
 .small .dropdownMenu {
   width: clamp(150px, 50vw, 250px);
 }
+
 .small .formSelect {
   padding: var(--spacing-1) var(--spacing-2);
   height: 36px;
@@ -36,10 +37,12 @@
 .inline {
   width: 100%;
 }
+
 .inline .formSelect,
 .inline .dropdownMenu {
   width: 100%;
 }
+
 .inline .formSelect {
   padding: var(--spacing-1) var(--spacing-2);
   height: 36px;
@@ -186,4 +189,21 @@
     transform: translateY(0);
     opacity: 1;
   }
+}
+
+
+.searchInput {
+  all: unset;
+  width: 100%;
+  cursor: text;
+  color: var(--color-neutral-700);
+  font-size: inherit;
+  font-weight: 400;
+}
+
+.noResults {
+  padding: var(--spacing-2) var(--spacing-3);
+  color: var(--color-neutral-500);
+  font-size: var(--font-size-sm);
+  font-style: italic;
 }

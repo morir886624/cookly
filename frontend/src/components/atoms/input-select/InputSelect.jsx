@@ -27,7 +27,7 @@ import { useState, useRef, useEffect } from 'react';
  * @param {'small'|'medium'|'large'} [props.size="medium"] - Size variant of the select.
  * @param {boolean} [props.disabled=false] - Whether the select is disabled.
  * @param {string} [props.className] - Additional CSS classes.
- *
+ * @param {boolean} props.searchable
  * @returns {JSX.Element} Custom dropdown select component.
  */
 function InputSelect({
@@ -38,12 +38,14 @@ function InputSelect({
   size = 'medium',
   disabled = false,
   className,
+  searchable = false,
 }) {
   /** Controls the dropdown open state */
   const [isOpen, setIsOpen] = useState(false);
-
+  const [query, setQuery] = useState('');
   /** Reference used to detect outside clicks */
   const dropdownRef = useRef(null);
+  const searchInputRef = useRef(null);
 
   /**
    * Closes the dropdown when clicking outside of the component
@@ -54,10 +56,23 @@ function InputSelect({
         setIsOpen(false);
       }
     };
-
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  useEffect(() => {
+    if (isOpen && searchable) {
+      searchInputRef.current?.focus();
+    } else {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setQuery('');
+    }
+  }, [isOpen, searchable]);
+
+  const filteredOptions =
+    searchable && query
+      ? options.filter((O) => O.toLowerCase().includes(query.toLowerCase()))
+      : options;
 
   /**
    * Handles option selection
@@ -79,10 +94,24 @@ function InputSelect({
           value ? styles.hasValue : ''
         }`}
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
-        role="listbox"
+        role="combobox"
         aria-expanded={isOpen}
+        aria-haspopup="listbox"
+        aria-autocomplete={searchable ? 'list' : undefined}
       >
-        {value || placeholder}
+        {isOpen && searchable ? (
+          <input
+            ref={searchInputRef}
+            className={styles.searchInput}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onClick={(e) => e.stopPropagation()} // ne ferme pas le dropdown
+            placeholder="Rechercher..."
+            autoComplete="off"
+          />
+        ) : (
+          value || placeholder
+        )}
       </div>
 
       <div className={`${styles.selectArrow} ${isOpen ? styles.open : ''}`}>
@@ -90,18 +119,22 @@ function InputSelect({
       </div>
 
       <div className={`${styles.dropdownMenu} ${isOpen ? styles.open : ''}`}>
-        {options.map((option, index) => (
-          <div
-            key={index}
-            role="option"
-            tabIndex={0}
-            className={`${styles.dropdownOption} ${value === option ? styles.selected : ''}`}
-            onClick={() => handleSelect(option)}
-            onKeyDown={(e) => e.key === 'Enter' && handleSelect(option)}
-          >
-            {option}
-          </div>
-        ))}
+        {filteredOptions.length > 0 ? (
+          filteredOptions.map((option, index) => (
+            <div
+              key={index}
+              role="option"
+              tabIndex={0}
+              className={`${styles.dropdownOption} ${value === option ? styles.selected : ''}`}
+              onClick={() => handleSelect(option)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSelect(option)}
+            >
+              {option}
+            </div>
+          ))
+        ) : (
+          <div className={styles.noResults}>Aucun résultat</div>
+        )}
       </div>
     </div>
   );

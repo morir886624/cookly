@@ -22,7 +22,9 @@ const StepIngredients = ({ setStep }) => {
   const isIngredientEmpty = (ingredient) => {
     const nameEmpty = !ingredient?.name?.trim?.();
     const quantityEmpty =
-      ingredient?.quantity === '' || ingredient?.quantity === null || ingredient?.quantity === undefined;
+      ingredient?.quantity === '' ||
+      ingredient?.quantity === null ||
+      ingredient?.quantity === undefined;
     const unitEmpty = !ingredient?.unit;
     return nameEmpty && quantityEmpty && unitEmpty;
   };
@@ -131,6 +133,7 @@ const StepIngredients = ({ setStep }) => {
                 }}
                 placeholder="Liste"
                 size="inline"
+                searchable
               />
             </div>
             <div className={styles.ingredientQuantity}>
