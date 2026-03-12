@@ -208,7 +208,6 @@ const Profile = () => {
           <Button
             onClick={() => {
               navigate('/profil-update');
-              if (import.meta.env.DEV) console.error("Vérifier logique d'accés, route");
             }}
             variant="ghost"
           >
