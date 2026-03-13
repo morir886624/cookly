@@ -9,7 +9,7 @@ import {
   storeRefreshToken,
   findRefreshToken,
   revokeRefreshToken,
-  revokeAllUserTokens,
+  // revokeAllUserTokens,
   storeForgottenPasswordResetToken,
   resetUserForgottenPassword,
 } from '../repositories/auth.repository.js';
@@ -174,7 +174,10 @@ const refreshTokenService = async (refreshToken) => {
   }
 
   if (stored.revoked_at) {
-    await revokeAllUserTokens(stored.user_id);
+    //TODO: check. It is good safety, anti-theft protection
+    // but kills multi-devices use in this set-up. Find stronger
+    // management flow or keep commented
+    // await revokeAllUserTokens(stored.user_id);
     throw new UnauthorizedError('Refresh token invalide');
   }
 
