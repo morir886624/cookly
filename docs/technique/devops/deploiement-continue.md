@@ -12,7 +12,7 @@ footer: Déploiement Continue - Projet CDA - Page ${pageNo} / ${totalPages}
 ---
 
 **Date de création :** 12/02/2026 - T. KARCHER
-**Date de modification :** 12/02/2026 - T.KARCHER
+**Date de modification :** 14/03/2026 - T. KARCHER
 **Matière :** Documentation
 
 ---
@@ -46,6 +46,7 @@ Il y a un problème concernant la sécurité, notamment de ma clef SSH. La seule
 stages:
   - build
   - deploy
+  - smoke
   
 # Variables globales — raccourcis pour les noms d'images dans le registre GitLab
 # $CI_REGISTRY_IMAGE est fourni automatiquement par GitLab (ex: registry.gitlab.com/kitadeve/projet-cda)
@@ -137,6 +138,27 @@ deploy-production:
     # --remove-orphans : supprime les conteneurs de services retirés du compose
     - ssh -p 47832 thomas@141.227.165.114 "cd /opt/cookly && docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY && docker compose pull && docker compose up -d --force-recreate
 --remove-orphans"
+  only:
+    - main
+
+# ──────────────────────────────────────────────
+# SMOKE TEST — Vérification post-déploiement
+# ──────────────────────────────────────────────
+
+smoke-test:
+  stage: smoke
+  # Alpine léger avec curl pour les requêtes HTTP
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache curl
+  script:
+    # Attendre que les conteneurs soient prêts (délai de démarrage)
+    - sleep 15
+    # Vérification que l'API répond correctement
+    # GET /api/health retourne 200 si le serveur Express est up et la DB accessible
+    - curl --fail --silent --show-error https://cookly.thomas-karcher.fr/api/health
+    # Vérification que le frontend est servi par Nginx
+    - curl --fail --silent --show-error --output /dev/null https://cookly.thomas-karcher.fr
   only:
     - main
 

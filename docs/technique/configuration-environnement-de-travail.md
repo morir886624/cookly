@@ -12,7 +12,7 @@ footer: Configuration de l'environnement de développement - Projet CDA - Page $
 ---
 
 **Date de création :** 10/01/2026 - T. KARCHER
-**Date de modification :** 20/01/2026 - T. KARCHER
+**Date de modification :** 14/03/2026 - T. KARCHER
 **Matière :** Documentation
 
 ---
@@ -59,7 +59,7 @@ cookly/
 - zustand 5.0.9
 - react-toastify 11.0.5
 - luxon 3.7.2
-- lucid-react 0.562.0
+- lucide-react 0.562.0
 
 ### 3.2 Installation
 
@@ -162,12 +162,27 @@ npx json-server db.json --host 0.0.0.0
 
 - Node.js 20+ (LTS)
 - Express 5.2.1
-- Prisma ORM 7.2.0 (avec adapter PostgreSQL)
+- Prisma ORM 7.3.0 (avec adapter PostgreSQL)
 - PostgreSQL 17 (via Docker)
-- Babel 7.28+ (transpilation ES modules)
+- tsx 4.21+ (exécution ES modules en dev)
+- Babel 7.28+ (transpilation pour Jest)
 - ESLint 9.39+ (linting)
 - Jest 30.2+ (testing)
 - Prettier 3.7+ (formatting)
+
+**Dépendances métier :**
+- bcrypt 6.0+ (hachage mots de passe)
+- jsonwebtoken 9.0+ (JWT)
+- cookie-parser 1.4+ (lecture cookies httpOnly)
+- zod 4.3+ (validation des entrées)
+- helmet 8.1+ (headers de sécurité)
+- express-rate-limit 8.2+ (limitation de débit)
+- cloudinary 2.9+ (upload et transformation d'images)
+- multer 2.1+ (gestion multipart/form-data)
+- nodemailer 7.0+ (envoi d'emails)
+- node-cron 4.2+ (tâches planifiées)
+- jszip 3.10+ (export ZIP pour RGPD)
+- luxon 3.7+ (manipulation des dates)
 
 ### 5.2 Installation
 
@@ -295,10 +310,9 @@ LOG_LEVEL=debug
 ### 5.7 Scripts
 
 ```bash
-npm run dev     # Démarrage serveur de dev (à implémenter)
-npm run build   # Compilation (futur TypeScript)
-npm test        # Lancer tests avec coverage
-npm run lint    # Vérification ESLint
+npm run dev      # Démarrage serveur de dev (tsx --watch)
+npm test         # Lancer tests avec coverage
+npm run lint     # Vérification ESLint
 npm run lint:fix # Auto-correction ESLint
 ```
 
@@ -364,29 +378,18 @@ npx prisma studio      # Interface web pour explorer les données
 
 ## 7. Environnement Docker
 
-### 7.1 Services
+La configuration Docker (services, volumes, troubleshooting, déploiement production) est documentée dans le dossier DevOps :
 
-- **postgres** : PostgreSQL 17 (port 5432)
-- **backend** : Node.js/Express (port 5000)
-- **frontend** : React + Vite (port 5173)
-- **mock-api** : json-server (port 3000, optionnel)
+- `docs/technique/devops/configuration-docker.md` — configuration dev et prod
+- `docs/technique/devops/deploiement-continue.md` — pipeline GitLab CI/CD
+- `docs/technique/devops/configuration-serveur.md` — configuration du serveur de production
 
-### 7.2 Commandes
+**Commande de démarrage rapide :**
 
 ```bash
 cd infra
-docker compose -f docker-compose.dev.yml up -d      # Démarre les services
-docker compose -f docker-compose.dev.yml down       # Arrête les services
-docker compose -f docker-compose.dev.yml down -v    # Arrête et supprime volumes
-docker compose -f docker-compose.dev.yml logs -f    # Logs en direct
-docker compose -f docker-compose.dev.yml logs -f postgres  # Logs PostgreSQL
+docker compose -f docker-compose.dev.yml up -d
 ```
-
-### 7.3 Troubleshooting
-
-- `postgres failed to start` : vérifier les logs - généralement problème de schéma SQL
-- `backend cannot connect` : vérifier `.env` DATABASE_URL = `postgresql://user:password@localhost:5432/cookly`
-- Reconstruire : `docker compose -f docker-compose.dev.yml up -d --build`
 
 ## 8. Conventions de code
 
