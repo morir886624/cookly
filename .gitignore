@@ -23,3 +23,5 @@ plans
 
 # Automated DB backups from prod
 backups
+
+/v2/*
